@@ -1479,12 +1479,6 @@ button:disabled {
   color: var(--ochre);
 }
 
-.drill-format-tag.tone-voice {
-  background: #f3f0fc;
-  border-color: #d6ccf5;
-  color: #5b21b6;
-}
-
 .drill-grade-tag {
   display: inline-flex;
   align-items: center;
@@ -1557,7 +1551,7 @@ button:disabled {
 }
 
 /* ==========================================================================
-   Irregular Verbs Drills — Tile Spelling & Voice Rhythm
+   Irregular Verbs Drills — Tile Spelling
    ========================================================================== */
 .verb-triplet-grid {
   display: grid;
@@ -1616,12 +1610,6 @@ button:disabled {
   background: var(--ochre-soft);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(180, 101, 21, 0.18);
-}
-
-.verb-card-voice-slot.is-listening-slot {
-  border-color: var(--brand);
-  border-style: dashed;
-  background: var(--brand-soft);
 }
 
 .verb-card-label {
@@ -1759,137 +1747,6 @@ button:disabled {
   background: var(--paper-tinted);
   border-color: var(--line);
   box-shadow: none;
-}
-
-/* 音声リズムコンソール */
-.voice-console {
-  padding: 20px 18px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  background: var(--paper-subtle);
-  text-align: center;
-}
-
-.voice-prompt-guide {
-  margin: 0 0 16px;
-  font-size: 14px;
-  color: var(--ink-secondary);
-}
-
-.voice-prompt-guide strong {
-  color: var(--ink);
-}
-
-.mic-trigger-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 340px;
-  padding: 16px 24px;
-  border-radius: 999px;
-  border: 2px solid var(--ink);
-  background: var(--ink);
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 800;
-  box-shadow: 0 4px 0 #000000;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.mic-trigger-btn:hover {
-  background: #272b33;
-}
-
-.mic-trigger-btn.is-listening {
-  background: var(--ng);
-  border-color: var(--ng);
-  box-shadow: 0 0 0 6px rgba(184, 50, 39, 0.18);
-  animation: micPulse 1.2s ease infinite;
-}
-
-@keyframes micPulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 4px rgba(184, 50, 39, 0.24);
-  }
-  50% {
-    box-shadow: 0 0 0 12px rgba(184, 50, 39, 0.04);
-  }
-}
-
-.transcript-box {
-  margin: 16px auto 0;
-  max-width: 440px;
-  padding: 10px 14px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--line);
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-}
-
-.transcript-label {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-  flex-shrink: 0;
-}
-
-.transcript-value {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
-  word-break: break-word;
-}
-
-.mic-notice-banner {
-  margin: 12px auto 0;
-  max-width: 480px;
-  padding: 9px 12px;
-  border-radius: var(--radius-xs);
-  background: var(--ochre-soft);
-  border: 1px solid var(--ochre-border);
-  color: var(--ochre);
-  font-size: 12.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-align: left;
-}
-
-.voice-unsupported-box {
-  margin-bottom: 18px;
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
-  background: var(--ng-soft);
-  border: 1px solid var(--ng-border);
-  color: var(--ng);
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13.5px;
-}
-
-.heard-summary {
-  margin: 0 0 6px;
-  font-size: 12.5px;
-  color: var(--ink-secondary);
-}
-
-.heard-summary code {
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: rgba(23, 25, 28, 0.07);
-  color: var(--ink);
-  font-family: var(--font-mono), monospace;
-  font-weight: 700;
 }
 
 /* 不規則動詞リストモーダル */

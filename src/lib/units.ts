@@ -8,7 +8,7 @@ export interface HomeworkUnitMeta {
   unitName: string;
   shortTitle: string;
   formatTag: string;
-  formatTone: "default" | "tile" | "voice";
+  formatTone: "default" | "tile";
   summary: string;
   topics: string[];
   poolCount: number;
@@ -43,20 +43,6 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     summary:
       "文字タイルをタップして過去形・過去分詞を組み立て。回答後に英語音声で3拍子読み上げ。",
     topics: ["AAA / ABA / ABB / ABC", "スペル定着", "英語音声付き"],
-    poolCount: IRREGULAR_VERBS.length,
-    targetStreak: IRREGULAR_TARGET_STREAK,
-  },
-  {
-    slug: "irregular-voice",
-    href: "/drills/irregular-voice",
-    grade: "中2〜3英語",
-    unitName: "中2〜3英語・不規則動詞（音声リズム）",
-    shortTitle: "不規則動詞（音声リズムチャレンジ）",
-    formatTag: "マイク音声判定",
-    formatTone: "voice",
-    summary:
-      "画面の原形を見て「go, went, gone」と声に出して回答。口と耳でリズミカルに完全定着。",
-    topics: ["発声判定", "3拍子リズム", "同音異義語補正"],
     poolCount: IRREGULAR_VERBS.length,
     targetStreak: IRREGULAR_TARGET_STREAK,
   },
