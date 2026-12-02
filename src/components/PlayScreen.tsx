@@ -26,6 +26,7 @@ interface PlayScreenProps {
   studentName: string;
   targetStreak: number;
   reviewHintButtonLabel: string;
+  hideJaBeforeAnswer?: boolean;
   streak: number;
   totalAnswered: number;
   missCount: number;
@@ -59,6 +60,7 @@ export function PlayScreen({
   studentName,
   targetStreak,
   reviewHintButtonLabel,
+  hideJaBeforeAnswer = false,
   streak,
   totalAnswered,
   missCount,
@@ -90,8 +92,10 @@ export function PlayScreen({
   const isHot = streak >= Math.ceil(targetStreak * 0.5) && !isReach;
   const nextStreakNum = streak + 1;
 
-  // 長い選択肢（例：the most interesting）が含まれるときは2列グリッドにして読みやすくする
-  const hasLongChoices = choices.some((c) => c.length >= 13);
+  // 4択または長い選択肢（例：the most interesting）が含まれるときは2列グリッドにして読みやすくする
+  const useTwoColGrid = choices.length === 4 || choices.some((c) => c.length >= 13);
+  const lastChoiceLetter = CHOICE_LETTERS[Math.max(0, choices.length - 1)] ?? "F";
+  const isDialogue = Boolean(question.speaker || question.dialogueBefore || question.dialogueAfter);
 
   let progressMsg = `${targetStreak}問連続正解でクリア`;
   if (streak > 0) {
@@ -282,33 +286,85 @@ export function PlayScreen({
             )}
           </AnimatePresence>
 
-          {/* 英文・日本語訳 */}
+          {/* 英文・（通常ドリルは日本語訳） */}
           <div className="prompt-area">
-            <div className="en-sentence">
-              {question.before && <span>{question.before}</span>}
-              <motion.span
-                key={answered ? "revealed" : "blank"}
-                className={`blank-slot${
-                  answered
-                    ? lastResult?.isCorrect
-                      ? " is-correct"
-                      : " is-wrong"
-                    : ""
-                }`}
-                initial={answered ? { y: -4, opacity: 0.4 } : false}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.18 }}
-              >
-                {answered ? question.answer : "\u00A0"}
-              </motion.span>
-              {question.after && <span>{question.after}</span>}
-            </div>
-            <p className="ja-translation">{question.ja}</p>
+            {isDialogue ? (
+              <div className="dialogue-box">
+                {question.dialogueBefore && (
+                  <div className="dialogue-row">
+                    <span className="dialogue-speaker font-mono">
+                      {question.dialogueBefore.speaker}:
+                    </span>
+                    <span className="en-sentence dialogue-text">
+                      {question.dialogueBefore.text}
+                    </span>
+                  </div>
+                )}
+
+                <div className="dialogue-row">
+                  {question.speaker && (
+                    <span className="dialogue-speaker font-mono">{question.speaker}:</span>
+                  )}
+                  <div className="en-sentence dialogue-text">
+                    {question.before && <span>{question.before}</span>}
+                    <motion.span
+                      key={answered ? "revealed" : "blank"}
+                      className={`blank-slot${
+                        answered
+                          ? lastResult?.isCorrect
+                            ? " is-correct"
+                            : " is-wrong"
+                          : ""
+                      }`}
+                      initial={answered ? { y: -4, opacity: 0.4 } : false}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ duration: 0.18 }}
+                    >
+                      {answered ? question.answer : "\u00A0"}
+                    </motion.span>
+                    {question.after && <span>{question.after}</span>}
+                  </div>
+                </div>
+
+                {question.dialogueAfter && (
+                  <div className="dialogue-row">
+                    <span className="dialogue-speaker font-mono">
+                      {question.dialogueAfter.speaker}:
+                    </span>
+                    <span className="en-sentence dialogue-text">
+                      {question.dialogueAfter.text}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="en-sentence">
+                {question.before && <span>{question.before}</span>}
+                <motion.span
+                  key={answered ? "revealed" : "blank"}
+                  className={`blank-slot${
+                    answered
+                      ? lastResult?.isCorrect
+                        ? " is-correct"
+                        : " is-wrong"
+                      : ""
+                  }`}
+                  initial={answered ? { y: -4, opacity: 0.4 } : false}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {answered ? question.answer : "\u00A0"}
+                </motion.span>
+                {question.after && <span>{question.after}</span>}
+              </div>
+            )}
+
+            {!hideJaBeforeAnswer && <p className="ja-translation">{question.ja}</p>}
           </div>
 
-          {/* 6択キートップボタン */}
+          {/* 選択肢キートップボタン */}
           <div
-            className={`choices-grid${hasLongChoices ? " choices-grid-wide" : ""}`}
+            className={`choices-grid${useTwoColGrid ? " choices-grid-wide" : ""}`}
             role="group"
             aria-label="選択肢"
           >
@@ -395,6 +451,13 @@ export function PlayScreen({
                     </p>
                   )}
 
+                  {hideJaBeforeAnswer && (
+                    <p className="feedback-ja">
+                      <span className="feedback-ja-label">和訳</span>
+                      <span>{question.ja}</span>
+                    </p>
+                  )}
+
                   <p className="explanation-body">{question.explanation}</p>
                 </div>
 
@@ -442,8 +505,10 @@ export function PlayScreen({
 
           <div className="kbd-footer">
             <span>
-              キー操作：<span className="kbd-chip">A</span>–<span className="kbd-chip">F</span>
-              または <span className="kbd-chip">1</span>–<span className="kbd-chip">6</span> で選択
+              キー操作：<span className="kbd-chip">A</span>–
+              <span className="kbd-chip">{lastChoiceLetter}</span>
+              または <span className="kbd-chip">1</span>–
+              <span className="kbd-chip">{choices.length}</span> で選択
             </span>
             <span>
               <span className="kbd-chip">Enter</span> で次へ

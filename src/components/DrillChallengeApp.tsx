@@ -355,6 +355,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
             studentName={studentName}
             targetStreak={targetStreak}
             reviewHintButtonLabel={drill.reviewHintButtonLabel}
+            hideJaBeforeAnswer={Boolean(drill.hideJaBeforeAnswer)}
             streak={streak}
             totalAnswered={totalAnswered}
             missCount={missCount}

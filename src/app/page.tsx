@@ -27,7 +27,7 @@ export default function PortalHomePage() {
           <div className="eyebrow font-en">ONLINE ENGLISH HOMEWORK</div>
           <h1 className="portal-title">20問連続正解チャレンジ</h1>
           <p className="portal-lead">
-            挑戦する単元を選んでください。各単元とも全50問からランダム出題され、20問連続正解で自動提出＆ランキング登録されます。
+            挑戦する単元を選んでください。各単元の問題プールからランダム出題され、20問連続正解で自動提出＆ランキング登録されます。
           </p>
         </header>
 

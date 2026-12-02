@@ -92,9 +92,13 @@ export function StartScreen({
           <div className="rules-grid">
             <div className="rule-cell">
               <div className="rule-index font-mono">01 / FORMAT</div>
-              <p className="rule-heading">全{drill.questions.length}問からランダム6択</p>
+              <p className="rule-heading">
+                全{drill.questions.length}問からランダム{drill.choiceCount ?? 6}択
+              </p>
               <p className="rule-desc">
-                1問ごとに画面が切り替わります。文法ルールと瞬発力の両方を鍛えよう。
+                {drill.hideJaBeforeAnswer
+                  ? "英検の大問1形式。和訳なしで英文から正解を導き、解答後に和訳と解説を確認できます。"
+                  : "1問ごとに画面が切り替わります。文法ルールと瞬発力の両方を鍛えよう。"}
               </p>
             </div>
 

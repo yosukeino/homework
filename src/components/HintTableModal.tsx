@@ -23,6 +23,49 @@ const COMPARISON_CHANGE_ROWS = [
   { rule: "不規則③（多い）", base: "many / much", comp: "more", sup: "the most" },
 ];
 
+const J1_GRAMMAR_ROWS = [
+  {
+    unit: "be動詞（現在・過去）",
+    form: "am / is / are → was / were",
+    point: "主語に合わせて変化（I→am/was、複数→are/were）",
+  },
+  {
+    unit: "一般動詞・三単現",
+    form: "plays / watches / studies / has",
+    point: "Does・doesn't の後ろは必ず動詞の原形",
+  },
+  {
+    unit: "現在進行形",
+    form: "be動詞 + 動詞-ing",
+    point: "Look! / now が目印（write→writing, run→running）",
+  },
+  {
+    unit: "助動詞 can",
+    form: "can / can't + 動詞の原形",
+    point: "主語が三人称単数でも動詞に s をつけない",
+  },
+  {
+    unit: "命令文・Let's",
+    form: "動詞の原形〜 / Don't〜 / Let's〜",
+    point: "be動詞の命令文は Be quiet. のように Be で始める",
+  },
+  {
+    unit: "疑問詞",
+    form: "What / Who / Where / When / Whose / Which / How many",
+    point: "返答の内容（人・場所・時刻・所有・数）から選ぶ",
+  },
+  {
+    unit: "前置詞（時・手段）",
+    form: "at 時刻 / on 曜日・日付 / in 月・季節 / by 乗り物",
+    point: "on Tuesday morning のように曜日が入ると on",
+  },
+  {
+    unit: "過去形（規則・不規則）",
+    form: "visited / studied / went / ate / saw / bought",
+    point: "Did・didn't の後ろは必ず動詞の原形",
+  },
+];
+
 export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -41,6 +84,19 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
   }, [open, onClose]);
 
   const isComparison = kind === "comparison";
+  const isJ1Grammar = kind === "j1-grammar";
+
+  const modalTitle = isJ1Grammar
+    ? "中1英文法・語彙まとめ表"
+    : isComparison
+      ? "比較の変化・トラップ対策表"
+      : "人称代名詞の変化表";
+
+  const modalSubtitle = isJ1Grammar
+    ? "中1の重要文法と英検大問1で狙われやすいポイントを確認しよう"
+    : isComparison
+      ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
+      : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";
 
   return (
     <AnimatePresence>
@@ -68,13 +124,9 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
             <div className="modal-header">
               <div>
                 <h2 id="hint-modal-title" className="modal-title">
-                  {isComparison ? "比較の変化・トラップ対策表" : "人称代名詞の変化表"}
+                  {modalTitle}
                 </h2>
-                <p className="modal-subtitle">
-                  {isComparison
-                    ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
-                    : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう"}
-                </p>
+                <p className="modal-subtitle">{modalSubtitle}</p>
               </div>
               <button
                 type="button"
@@ -87,7 +139,48 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
             </div>
 
             <div className="modal-body">
-              {isComparison ? (
+              {isJ1Grammar ? (
+                <>
+                  <div className="table-wrap">
+                    <table className="pronoun-table">
+                      <thead>
+                        <tr>
+                          <th>単元</th>
+                          <th>基本の形</th>
+                          <th>最重要ポイント</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {J1_GRAMMAR_ROWS.map((row) => (
+                          <tr key={row.unit}>
+                            <td>{row.unit}</td>
+                            <td>{row.form}</td>
+                            <td>{row.point}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="tips-box">
+                    <p className="tips-box-title">英検大問1スタイルを解くコツ</p>
+                    <ul>
+                      <li>
+                        <strong>まず「時を表す語」を探す</strong>：<code>now / Look!</code> → 進行形、<code>every day / usually</code> → 現在形、<code>yesterday / last 〜</code> → 過去形。
+                      </li>
+                      <li>
+                        <strong>助動詞・疑問文・否定文の後ろは原形</strong>：<code>Does / doesn&apos;t / Did / didn&apos;t / can / Let&apos;s</code> の後ろに <code>-s</code> や過去形はつけない。
+                      </li>
+                      <li>
+                        <strong>会話文は返答（Bのセリフ）が最大のヒント</strong>：<code>Yes, I do.</code> なら <code>Do</code>、<code>It&apos;s mine.</code> なら <code>Whose</code>、<code>By bus.</code> なら <code>How</code>。
+                      </li>
+                      <li>
+                        <strong>語彙問題は前後の名詞・動詞のペアで判断</strong>：<code>listen to music</code>、<code>look at 〜</code>、<code>good at 〜</code>、<code>a lot of 〜</code> などの定番表現を覚えよう。
+                      </li>
+                    </ul>
+                  </div>
+                </>
+              ) : isComparison ? (
                 <>
                   <div className="table-wrap">
                     <table className="pronoun-table">

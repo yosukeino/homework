@@ -8,7 +8,7 @@ export interface HomeworkUnitMeta {
   unitName: string;
   shortTitle: string;
   formatTag: string;
-  formatTone: "default" | "tile";
+  formatTone: "default" | "tile" | "marathon";
   summary: string;
   topics: string[];
   poolCount: number;
@@ -25,8 +25,10 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: drill.grade,
     unitName: drill.unitName,
     shortTitle: drill.shortTitle,
-    formatTag: "6択ドリル",
-    formatTone: "default" as const,
+    formatTag: drill.formatTag ?? `${drill.choiceCount ?? 6}択ドリル`,
+    formatTone: (drill.hideJaBeforeAnswer ? "marathon" : "default") as
+      | "default"
+      | "marathon",
     summary: drill.summary,
     topics: drill.topics,
     poolCount: drill.questions.length,
