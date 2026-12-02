@@ -27,3 +27,31 @@ create index if not exists idx_homework_clears_unit_student
 -- セキュリティ: RLSを有効化し、ブラウザからの直接書き込み・改ざんを禁止
 -- （Next.js のサーバー側 API Route のみが Service Role Key で安全に読み書きします）
 alter table public.homework_clears enable row level security;
+
+-- ============================================================================
+-- 先生用リアルタイム実況ボード（/live）テーブル定義
+-- 生徒の解答進捗・連続正解数・間違えた問題と解説をリアルタイム同期します。
+-- ============================================================================
+
+create table if not exists public.homework_live_sessions (
+  session_id text primary key,
+  unit_slug text not null,
+  unit_name text not null,
+  student_name text not null,
+  status text not null default 'playing',
+  streak integer not null default 0,
+  best_streak integer not null default 0,
+  target_streak integer not null default 20,
+  total_answered integer not null default 0,
+  miss_count integer not null default 0,
+  started_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  current_question jsonb,
+  last_event jsonb,
+  miss_history jsonb not null default '[]'::jsonb
+);
+
+create index if not exists idx_homework_live_updated
+  on public.homework_live_sessions (updated_at desc);
+
+alter table public.homework_live_sessions enable row level security;

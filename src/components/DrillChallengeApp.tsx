@@ -6,6 +6,13 @@ import type { ClearSubmissionPayload, SubmitApiResponse } from "@/app/api/submit
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import { playSoundEffect } from "@/lib/sound";
 import type { DrillDefinition, DrillQuestion } from "@/types/drill";
+import type {
+  LiveAnswerEvent,
+  LiveMissRecord,
+  LiveQuestionSnapshot,
+  LiveSessionPayload,
+  LiveSessionStatus,
+} from "@/types/live";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { HintTableModal } from "./HintTableModal";
 import { LastAnswerResult, PlayScreen } from "./PlayScreen";
@@ -42,6 +49,32 @@ function generateSubmissionId(): string {
   return `CLR-${ts}-${rand}`;
 }
 
+function generateLiveSessionId(): string {
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const ts = Date.now().toString(36).toUpperCase();
+  return `LIVE-${ts}-${rand}`;
+}
+
+function toLiveQuestionSnapshot(
+  q: DrillQuestion,
+  displayedChoices: string[]
+): LiveQuestionSnapshot {
+  return {
+    id: q.id,
+    category: q.category,
+    badgeTone: q.badgeTone,
+    before: q.before,
+    after: q.after,
+    answer: q.answer,
+    ja: q.ja,
+    choices: displayedChoices,
+    explanation: q.explanation,
+    speaker: q.speaker,
+    dialogueBefore: q.dialogueBefore,
+    dialogueAfter: q.dialogueAfter,
+  };
+}
+
 interface DrillChallengeAppProps {
   drill: DrillDefinition;
   isGasConfigured: boolean;
@@ -60,6 +93,57 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
   const deckRef = useRef<DrillQuestion[]>([]);
   const lastQuestionIdRef = useRef<number | null>(null);
   const startedAtRef = useRef<number>(0);
+
+  // 先生用リアルタイム実況（/live）同期用のセッション参照
+  const liveSessionIdRef = useRef<string>("");
+  const liveStartedIsoRef = useRef<string>("");
+  const liveStudentNameRef = useRef<string>("");
+  const liveBestStreakRef = useRef<number>(0);
+  const liveMissHistoryRef = useRef<LiveMissRecord[]>([]);
+  const liveLastEventRef = useRef<LiveAnswerEvent | null>(null);
+
+  const pushLiveUpdate = useCallback(
+    (params: {
+      status: LiveSessionStatus;
+      streak: number;
+      totalAnswered: number;
+      missCount: number;
+      currentQuestion: LiveQuestionSnapshot | null;
+      lastEvent: LiveAnswerEvent | null;
+      missHistory: LiveMissRecord[];
+    }) => {
+      const sessionId = liveSessionIdRef.current;
+      const name = liveStudentNameRef.current;
+      if (!sessionId || !name) return;
+
+      const payload: LiveSessionPayload = {
+        sessionId,
+        unitSlug: drill.slug,
+        unitName: drill.unitName,
+        studentName: name,
+        status: params.status,
+        streak: params.streak,
+        bestStreak: liveBestStreakRef.current,
+        targetStreak,
+        totalAnswered: params.totalAnswered,
+        missCount: params.missCount,
+        startedAtIso: liveStartedIsoRef.current,
+        currentQuestion: params.currentQuestion,
+        lastEvent: params.lastEvent,
+        missHistory: params.missHistory,
+      };
+
+      void fetch("/api/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {
+        // 実況送信失敗でも生徒の演習体験を止めない
+      });
+    },
+    [drill.slug, drill.unitName, targetStreak]
+  );
 
   const [questionIndex, setQuestionIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState<DrillQuestion | null>(null);
@@ -139,12 +223,23 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
 
   const loadNextQuestion = useCallback(() => {
     const q = drawNextQuestion();
+    const shuffled = shuffleArray(q.choices);
     setCurrentQuestion(q);
-    setCurrentChoices(shuffleArray(q.choices));
+    setCurrentChoices(shuffled);
     setAnswered(false);
     setLastResult(null);
     setQuestionIndex((prev) => prev + 1);
-  }, [drawNextQuestion]);
+
+    pushLiveUpdate({
+      status: "playing",
+      streak,
+      totalAnswered,
+      missCount,
+      currentQuestion: toLiveQuestionSnapshot(q, shuffled),
+      lastEvent: liveLastEventRef.current,
+      missHistory: liveMissHistoryRef.current,
+    });
+  }, [drawNextQuestion, pushLiveUpdate, streak, totalAnswered, missCount]);
 
   const startChallenge = useCallback(
     (name: string) => {
@@ -161,15 +256,33 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
       setHintModalOpen(false);
 
       const firstQ = drawNextQuestion();
+      const firstChoices = shuffleArray(firstQ.choices);
       setCurrentQuestion(firstQ);
-      setCurrentChoices(shuffleArray(firstQ.choices));
+      setCurrentChoices(firstChoices);
       setAnswered(false);
       setLastResult(null);
       setQuestionIndex(1);
       setScreen("play");
       window.scrollTo({ top: 0, behavior: "instant" });
+
+      liveSessionIdRef.current = generateLiveSessionId();
+      liveStartedIsoRef.current = new Date().toISOString();
+      liveStudentNameRef.current = name;
+      liveBestStreakRef.current = 0;
+      liveMissHistoryRef.current = [];
+      liveLastEventRef.current = null;
+
+      pushLiveUpdate({
+        status: "playing",
+        streak: 0,
+        totalAnswered: 0,
+        missCount: 0,
+        currentQuestion: toLiveQuestionSnapshot(firstQ, firstChoices),
+        lastEvent: null,
+        missHistory: [],
+      });
     },
-    [drawNextQuestion]
+    [drawNextQuestion, pushLiveUpdate]
   );
 
   const submitClearRecord = useCallback(async (record: ClearSubmissionPayload) => {
@@ -214,14 +327,41 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
       if (selectedWord === undefined) return;
 
       const isCorrect = selectedWord === currentQuestion.answer;
+      const nextTotalAnswered = totalAnswered + 1;
+      const snapshot = toLiveQuestionSnapshot(currentQuestion, currentChoices);
+      const answeredAtIso = new Date().toISOString();
+
       setAnswered(true);
-      setTotalAnswered((prev) => prev + 1);
+      setTotalAnswered(nextTotalAnswered);
 
       if (isCorrect) {
         const nextStreak = streak + 1;
         setStreak(nextStreak);
         updateBestStreak(nextStreak);
+        if (nextStreak > liveBestStreakRef.current) {
+          liveBestStreakRef.current = nextStreak;
+        }
         setLastResult({ isCorrect: true, selectedWord, lostStreak: 0 });
+
+        const event: LiveAnswerEvent = {
+          isCorrect: true,
+          selectedWord,
+          lostStreak: 0,
+          answeredAtIso,
+          questionNumber: nextTotalAnswered,
+          question: snapshot,
+        };
+        liveLastEventRef.current = event;
+
+        pushLiveUpdate({
+          status: nextStreak >= targetStreak ? "cleared" : "correct",
+          streak: nextStreak,
+          totalAnswered: nextTotalAnswered,
+          missCount,
+          currentQuestion: snapshot,
+          lastEvent: event,
+          missHistory: liveMissHistoryRef.current,
+        });
 
         if (nextStreak >= targetStreak) {
           playSoundEffect("clear", soundEnabled);
@@ -232,13 +372,56 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
         }
       } else {
         const lost = streak;
+        const nextMissCount = missCount + 1;
         setStreak(0);
-        setMissCount((prev) => prev + 1);
+        setMissCount(nextMissCount);
         setLastResult({ isCorrect: false, selectedWord, lostStreak: lost });
+
+        const event: LiveAnswerEvent = {
+          isCorrect: false,
+          selectedWord,
+          lostStreak: lost,
+          answeredAtIso,
+          questionNumber: nextTotalAnswered,
+          question: snapshot,
+        };
+        liveLastEventRef.current = event;
+
+        const missRecord: LiveMissRecord = {
+          questionNumber: nextTotalAnswered,
+          selectedWord,
+          lostStreak: lost,
+          missedAtIso: answeredAtIso,
+          question: snapshot,
+        };
+        const updatedMissHistory = [missRecord, ...liveMissHistoryRef.current].slice(0, 50);
+        liveMissHistoryRef.current = updatedMissHistory;
+
+        pushLiveUpdate({
+          status: "wrong",
+          streak: 0,
+          totalAnswered: nextTotalAnswered,
+          missCount: nextMissCount,
+          currentQuestion: snapshot,
+          lastEvent: event,
+          missHistory: updatedMissHistory,
+        });
+
         playSoundEffect("wrong", soundEnabled);
       }
     },
-    [answered, currentQuestion, currentChoices, streak, targetStreak, soundEnabled, updateBestStreak]
+    [
+      answered,
+      currentQuestion,
+      currentChoices,
+      streak,
+      totalAnswered,
+      missCount,
+      targetStreak,
+      soundEnabled,
+      updateBestStreak,
+      pushLiveUpdate,
+    ]
   );
 
   const handleNext = useCallback(() => {
