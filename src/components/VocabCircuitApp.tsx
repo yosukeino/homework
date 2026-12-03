@@ -23,7 +23,7 @@ import {
 import type { ClearSubmissionPayload, SubmitApiResponse } from "@/app/api/submit/route";
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import { playSoundEffect } from "@/lib/sound";
-import { speakEnglishText, stopSpeech } from "@/lib/speech";
+import { playVocabAudio, stopSpeech } from "@/lib/speech";
 import type {
   LiveAnswerEvent,
   LiveMissRecord,
@@ -346,6 +346,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
   // 音設定（初回未選択時は null で確認カードを表示）
   const [audioPref, setAudioPref] = useState<AudioPreference>(null);
   const [audioError, setAudioError] = useState("");
+  const [audioTestPlayed, setAudioTestPlayed] = useState(false);
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [bestTimeSec, setBestTimeSec] = useState<number | null>(null);
   const [wordModalOpen, setWordModalOpen] = useState(false);
@@ -422,20 +423,28 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
     }
   }, [course.storageKey]);
 
-  const setAudioMode = useCallback((mode: "on" | "off") => {
-    setAudioPref(mode);
-    setAudioError("");
-    try {
-      localStorage.setItem(STORAGE_AUDIO_KEY, mode);
-    } catch {
-      // ignore
-    }
-    if (mode === "off") {
-      stopSpeech();
-    } else {
-      playSoundEffect("correct", true);
-    }
-  }, []);
+  const setAudioMode = useCallback(
+    (mode: "on" | "off", playTestWord = false) => {
+      setAudioPref(mode);
+      setAudioError("");
+      try {
+        localStorage.setItem(STORAGE_AUDIO_KEY, mode);
+      } catch {
+        // ignore
+      }
+      if (mode === "off") {
+        setAudioTestPlayed(false);
+        stopSpeech();
+      } else if (playTestWord) {
+        const sampleWord = course.words.find((w) => w.word === "enjoy")?.word ?? course.words[0]?.word ?? "study";
+        setAudioTestPlayed(true);
+        playVocabAudio(course.slug, sampleWord);
+      } else {
+        playSoundEffect("correct", true);
+      }
+    },
+    [course.slug, course.words]
+  );
 
   const pushLiveUpdate = useCallback(
     (params: {
@@ -603,11 +612,11 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
       if (audioEnabled) {
         if (step.kind === "speed-choice" || step.kind === "audio-choice" || step.kind === "revenge-choice") {
-          speakEnglishText(step.word.word, { rate: 0.92 });
+          playVocabAudio(course.slug, step.word.word);
         }
       }
     },
-    [audioEnabled]
+    [audioEnabled, course.slug]
   );
 
   // プレイ中に音OFFにした場合、現在または後続のSTAGE 3（耳＆文脈）をスキップ
@@ -801,7 +810,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
         playSoundEffect(nextCombo % 5 === 0 ? "combo" : "correct", audioEnabled);
         if (audioEnabled && (step.kind === "cloze-choice" || step.kind === "tile-spell")) {
-          speakEnglishText(step.word.word, { rate: 0.94 });
+          playVocabAudio(course.slug, step.word.word);
         }
 
         const ev: LiveAnswerEvent = {
@@ -836,7 +845,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
         playSoundEffect("wrong", audioEnabled);
         if (audioEnabled) {
-          speakEnglishText(step.word.word, { rate: 0.92 });
+          playVocabAudio(course.slug, step.word.word);
         }
 
         const displayPicked = timedOut ? "（時間切れ）" : selectedLabel;
@@ -879,6 +888,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       clearedWords,
       combo,
       audioEnabled,
+      course.slug,
       plannedTotalWords,
       missCount,
       pushLiveUpdate,
@@ -1127,7 +1137,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
         playSoundEffect("correct", audioEnabled);
         if (audioEnabled) {
-          speakEnglishText(leftWord.word, { rate: 0.96 });
+          playVocabAudio(course.slug, leftWord.word);
         }
 
         pushLiveUpdate({
@@ -1211,6 +1221,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       clearedWords,
       combo,
       audioEnabled,
+      course.slug,
       plannedTotalWords,
       missCount,
       pushLiveUpdate,
@@ -1371,12 +1382,12 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                     <button
                       type="button"
                       className={`vocab-audio-card${audioPref === "on" ? " is-selected" : ""}`}
-                      onClick={() => setAudioMode("on")}
+                      onClick={() => setAudioMode("on", true)}
                     >
                       <Volume2 size={18} />
                       <div>
                         <strong>音を出せる（フルコース）</strong>
-                        <span>音声読み上げ＋「耳＆文脈チャレンジ」あり（全23語）</span>
+                        <span>ネイティブ音声＋「耳＆文脈チャレンジ」あり（全23語）</span>
                       </div>
                     </button>
 
@@ -1392,6 +1403,24 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                       </div>
                     </button>
                   </div>
+
+                  {audioPref === "on" && (
+                    <div className="vocab-audio-test-bar">
+                      <span>
+                        {audioTestPlayed
+                          ? "♪ テスト音声（enjoy）を再生しました。聞こえましたか？"
+                          : "ネイティブ音声ON（ボタンを押してテスト再生できます）"}
+                      </span>
+                      <button
+                        type="button"
+                        className="ghost-toggle"
+                        onClick={() => setAudioMode("on", true)}
+                      >
+                        <Volume2 size={13} />
+                        <span>テスト再生</span>
+                      </button>
+                    </div>
+                  )}
                   {audioError && (
                     <p className="error-msg" role="alert" style={{ marginTop: 8 }}>
                       {audioError}
@@ -1730,7 +1759,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                           <button
                             type="button"
                             className="vocab-big-speaker-btn"
-                            onClick={() => speakEnglishText(currentStep.word.word, { rate: 0.9 })}
+                            onClick={() => playVocabAudio(course.slug, currentStep.word.word)}
                           >
                             <Volume2 size={28} />
                             <span>
@@ -1775,7 +1804,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                                 type="button"
                                 className="ghost-toggle"
                                 onClick={() =>
-                                  speakEnglishText(currentStep.word.word, { rate: 0.92 })
+                                  playVocabAudio(course.slug, currentStep.word.word)
                                 }
                               >
                                 <Volume2 size={14} />
@@ -2054,6 +2083,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
       <VocabWordListModal
         open={wordModalOpen}
+        courseSlug={course.slug}
         title={course.shortTitle}
         words={course.words}
         audioEnabled={audioPref !== "off"}

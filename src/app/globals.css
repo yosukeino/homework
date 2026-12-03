@@ -4069,3 +4069,19 @@ button:disabled {
     padding: 14px 12px 14px;
   }
 }
+
+.vocab-audio-test-bar {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--brand-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+}

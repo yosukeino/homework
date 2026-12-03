@@ -1,30 +1,113 @@
 import type { IrregularVerb } from "@/data/irregularVerbs";
 
-/**
- * ブラウザ内蔵の英語読み上げ（Web Speech API: speechSynthesis）
- * 外部API不要・無料で不規則動詞の3変化をリズミカルに再生します。
- */
+let sharedAudio: HTMLAudioElement | null = null;
+let speakDelayTimer: ReturnType<typeof setTimeout> | null = null;
+// Chrome で発話中に GC（回収）されて無音化するのを防ぐ参照保持
+let activeUtterances: SpeechSynthesisUtterance[] = [];
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = "auto";
+  }
+  return sharedAudio;
+}
+
 function pickEnglishVoice(): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices.length) return null;
 
   return (
-    voices.find((v) => v.lang === "en-US" && /Samantha|Google US English|Alex|Aaron/i.test(v.name)) ||
+    voices.find(
+      (v) => v.lang === "en-US" && /Samantha|Google US English|Alex|Aaron/i.test(v.name)
+    ) ||
     voices.find((v) => v.lang === "en-US") ||
     voices.find((v) => v.lang.startsWith("en")) ||
     null
   );
 }
 
+/**
+ * 再生中の MP3 / 音声合成をすべて停止します。
+ */
 export function stopSpeech() {
+  if (speakDelayTimer) {
+    clearTimeout(speakDelayTimer);
+    speakDelayTimer = null;
+  }
+
+  if (sharedAudio) {
+    try {
+      sharedAudio.onended = null;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
+
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+  activeUtterances = [];
+}
+
+/**
+ * 収録済みネイティブ音声 MP3（/audio/<courseSlug>/<word>.mp3）を最優先で再生します。
+ * ファイルが存在しない・再生失敗時のみ Web Speech API に自動フォールバックします。
+ */
+export function playVocabAudio(
+  courseSlug: string,
+  word: string,
+  options?: { onEnd?: () => void }
+) {
+  stopSpeech();
+
+  const audio = getSharedAudio();
+  const cleanWord = word.trim().toLowerCase();
+  const src = `/audio/${encodeURIComponent(courseSlug)}/${encodeURIComponent(cleanWord)}.mp3`;
+
+  if (!audio) {
+    speakEnglishText(word, { onEnd: options?.onEnd });
+    return;
+  }
+
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    options?.onEnd?.();
+  };
+
+  audio.onended = finish;
+  audio.onerror = () => {
+    if (settled) return;
+    settled = true;
+    speakEnglishText(word, { onEnd: options?.onEnd });
+  };
+
+  audio.src = src;
+  audio.currentTime = 0;
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      if (settled) return;
+      settled = true;
+      speakEnglishText(word, { onEnd: options?.onEnd });
+    });
   }
 }
 
 /**
- * 英単語または英文をネイティブ音声で1回読み上げます。
+ * ブラウザ内蔵の英語読み上げ（Web Speech API）
+ * Chrome / Safari の cancel() 直後に speak() が潰れるバグを回避するため短い待機と resume() を挟みます。
  */
 export function speakEnglishText(
   text: string,
@@ -35,18 +118,36 @@ export function speakEnglishText(
     return;
   }
 
-  window.speechSynthesis.cancel();
-  const voice = pickEnglishVoice();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "en-US";
-  utter.rate = options?.rate ?? 0.94;
-  utter.pitch = 1.0;
-  if (voice) utter.voice = voice;
-  if (options?.onEnd) {
-    utter.onend = options.onEnd;
-    utter.onerror = options.onEnd;
-  }
-  window.speechSynthesis.speak(utter);
+  stopSpeech();
+
+  const runSpeak = () => {
+    const synth = window.speechSynthesis;
+    try {
+      synth.resume();
+    } catch {
+      // ignore
+    }
+    const voice = pickEnglishVoice();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = options?.rate ?? 0.94;
+    utter.pitch = 1.0;
+    if (voice) utter.voice = voice;
+
+    activeUtterances = [utter];
+    utter.onend = () => {
+      activeUtterances = [];
+      options?.onEnd?.();
+    };
+    utter.onerror = () => {
+      activeUtterances = [];
+      options?.onEnd?.();
+    };
+    synth.speak(utter);
+  };
+
+  // cancel() 完了後に speak() させることで Chrome/Safari の無音化を防止
+  speakDelayTimer = setTimeout(runSpeak, 65);
 }
 
 /**
@@ -61,28 +162,47 @@ export function speakVerbTriplet(
     return;
   }
 
-  window.speechSynthesis.cancel();
-  const voice = pickEnglishVoice();
+  stopSpeech();
 
-  // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
-  const spokenWords = [
-    verb.base,
-    verb.base === "read" ? "red" : verb.past,
-    verb.base === "read" ? "red" : verb.pp,
-  ];
-
-  spokenWords.forEach((word, idx) => {
-    const utter = new SpeechSynthesisUtterance(word);
-    utter.lang = "en-US";
-    utter.rate = 0.96;
-    utter.pitch = 1.0;
-    if (voice) utter.voice = voice;
-
-    utter.onstart = () => onBeat?.(idx);
-    if (idx === spokenWords.length - 1) {
-      utter.onend = () => onBeat?.(null);
-      utter.onerror = () => onBeat?.(null);
+  speakDelayTimer = setTimeout(() => {
+    const synth = window.speechSynthesis;
+    try {
+      synth.resume();
+    } catch {
+      // ignore
     }
-    window.speechSynthesis.speak(utter);
-  });
+    const voice = pickEnglishVoice();
+
+    // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
+    const spokenWords = [
+      verb.base,
+      verb.base === "read" ? "red" : verb.past,
+      verb.base === "read" ? "red" : verb.pp,
+    ];
+
+    const list: SpeechSynthesisUtterance[] = [];
+    spokenWords.forEach((word, idx) => {
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "en-US";
+      utter.rate = 0.96;
+      utter.pitch = 1.0;
+      if (voice) utter.voice = voice;
+
+      utter.onstart = () => onBeat?.(idx);
+      if (idx === spokenWords.length - 1) {
+        utter.onend = () => {
+          activeUtterances = [];
+          onBeat?.(null);
+        };
+        utter.onerror = () => {
+          activeUtterances = [];
+          onBeat?.(null);
+        };
+      }
+      list.push(utter);
+    });
+
+    activeUtterances = list;
+    list.forEach((u) => synth.speak(u));
+  }, 65);
 }

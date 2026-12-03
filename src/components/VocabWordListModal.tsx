@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, X } from "lucide-react";
-import { speakEnglishText, stopSpeech } from "@/lib/speech";
+import { playVocabAudio, stopSpeech } from "@/lib/speech";
 import type { VocabItem, VocabPos } from "@/types/vocab";
 
 interface VocabWordListModalProps {
   open: boolean;
+  courseSlug: string;
   title: string;
   words: VocabItem[];
   audioEnabled: boolean;
@@ -24,6 +25,7 @@ const POS_FILTERS: { key: "all" | VocabPos; label: string }[] = [
 
 export function VocabWordListModal({
   open,
+  courseSlug,
   title,
   words,
   audioEnabled,
@@ -54,7 +56,7 @@ export function VocabWordListModal({
   const handleSpeak = (item: VocabItem) => {
     if (!audioEnabled) return;
     setSpeakingId(item.id);
-    speakEnglishText(item.word, {
+    playVocabAudio(courseSlug, item.word, {
       onEnd: () => setSpeakingId((curr) => (curr === item.id ? null : curr)),
     });
   };
