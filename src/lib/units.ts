@@ -2,10 +2,49 @@ import { ALL_DRILLS } from "@/data/drills";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
 import { ALL_VOCAB_COURSES } from "@/data/vocab";
 
+export type GradeKey = "j1" | "j2" | "j3";
+
+export interface GradeSectionMeta {
+  key: GradeKey;
+  label: string;
+  enLabel: string;
+  eikenTag: string;
+  description: string;
+  accent: "j1" | "j2" | "j3";
+}
+
+export const GRADE_SECTIONS: GradeSectionMeta[] = [
+  {
+    key: "j1",
+    label: "中学1年",
+    enLabel: "GRADE 1",
+    eikenTag: "英検5級目安",
+    description: "英語の基礎固め。英単語サーキット・文法マラソン・人称代名詞をテンポよく演習。",
+    accent: "j1",
+  },
+  {
+    key: "j2",
+    label: "中学2年",
+    enLabel: "GRADE 2",
+    eikenTag: "英検4級目安",
+    description: "差がつく重要単元。比較のトラップ対策や不規則動詞のスペル定着にチャレンジ。",
+    accent: "j2",
+  },
+  {
+    key: "j3",
+    label: "中学3年",
+    enLabel: "GRADE 3",
+    eikenTag: "英検3級目安",
+    description: "入試・英検3級に向けた仕上げ演習。不規則動詞3変化ほか、新単元を順次追加予定。",
+    accent: "j3",
+  },
+];
+
 export interface HomeworkUnitMeta {
   slug: string;
   href: string;
   grade: string;
+  gradeKeys: GradeKey[];
   unitName: string;
   shortTitle: string;
   formatTag: string;
@@ -18,6 +57,16 @@ export interface HomeworkUnitMeta {
   goalLabel?: string;
 }
 
+function inferGradeKeys(slug: string, grade: string): GradeKey[] {
+  if (slug === "vocab-j1" || slug === "j1-grammar" || slug === "pronouns") return ["j1"];
+  if (slug === "comparison") return ["j2"];
+  if (grade.includes("中1")) return ["j1"];
+  if (grade.includes("中2") && grade.includes("3")) return ["j2", "j3"];
+  if (grade.includes("中2")) return ["j2"];
+  if (grade.includes("中3")) return ["j3"];
+  return ["j1"];
+}
+
 /**
  * サイト内の全宿題単元メタ情報（ポータル・ランキングページ共通）
  */
@@ -26,6 +75,7 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     slug: course.slug,
     href: `/drills/vocab/${course.slug}`,
     grade: `${course.grade}・${course.eikenLevel}`,
+    gradeKeys: inferGradeKeys(course.slug, course.grade),
     unitName: course.unitName,
     shortTitle: course.shortTitle,
     formatTag: "サーキット＋リベンジ",
@@ -40,6 +90,7 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     slug: drill.slug,
     href: `/drills/${drill.slug}`,
     grade: drill.grade,
+    gradeKeys: inferGradeKeys(drill.slug, drill.grade),
     unitName: drill.unitName,
     shortTitle: drill.shortTitle,
     formatTag: drill.formatTag ?? `${drill.choiceCount ?? 6}択ドリル`,
@@ -55,6 +106,7 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     slug: "irregular-tiles",
     href: "/drills/irregular-tiles",
     grade: "中2〜3英語",
+    gradeKeys: ["j2", "j3"],
     unitName: "中2〜3英語・不規則動詞（スペル組み立て）",
     shortTitle: "不規則動詞（スペル組み立て）",
     formatTag: "文字タイル＋音声",

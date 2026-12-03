@@ -24,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "中学英語 20問連続チャレンジ | オンライン宿題",
+  title: "Inoclass | 中学英語 オンライン演習",
   description:
-    "全50問からランダム出題。20問連続正解でクリア＆自動提出できる中学生向けオンライン英語宿題アプリです。",
+    "中1・中2・中3の英文法・英単語・不規則動詞をテンポよく定着させるオンライン英語演習プラットフォーム「Inoclass」。",
 };
 
 export default function RootLayout({

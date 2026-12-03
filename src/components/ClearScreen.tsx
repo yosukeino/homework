@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Check,
+  Home,
   Loader2,
   RefreshCw,
   RotateCcw,
@@ -42,6 +43,7 @@ export function ClearScreen({
   onReturnToStart,
 }: ClearScreenProps) {
   const rankingHref = `/rankings?unit=${encodeURIComponent(record.unitSlug)}&highlight=${encodeURIComponent(record.studentName)}`;
+  const isVocabCircuit = record.unitSlug.startsWith("vocab-");
 
   return (
     <>
@@ -58,8 +60,12 @@ export function ClearScreen({
           {/* 証明書ヘッダー＋スタンプ */}
           <div className="cert-top">
             <div>
-              <div className="cert-kicker font-mono">COMPLETION CERTIFICATE</div>
-              <h2 className="cert-title">{record.targetStreak}問連続正解 クリア</h2>
+              <div className="cert-kicker font-mono">INOCLASS / COMPLETION CERTIFICATE</div>
+              <h2 className="cert-title">
+                {isVocabCircuit
+                  ? "英単語サーキット完走 クリア"
+                  : `${record.targetStreak}問連続正解 クリア`}
+              </h2>
               <p className="cert-subtitle">
                 {record.studentName} さん、お疲れさまでした。今日のオンライン宿題は完了です。
               </p>
@@ -206,7 +212,18 @@ export function ClearScreen({
             </Link>
           </div>
 
-          <div style={{ marginTop: "10px", textAlign: "center" }}>
+          <div style={{ marginTop: "10px" }}>
+            <Link
+              href="/"
+              className="btn-paper-outline"
+              style={{ textDecoration: "none", width: "100%" }}
+            >
+              <Home size={15} />
+              <span>Inoclass トップに戻る</span>
+            </Link>
+          </div>
+
+          <div className="cert-secondary-links">
             <button
               type="button"
               className="ghost-toggle"

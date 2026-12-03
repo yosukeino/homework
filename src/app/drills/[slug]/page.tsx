@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: DrillPageProps): Promise<Meta
     return { title: "単元が見つかりません" };
   }
   return {
-    title: `${drill.title} | ${drill.grade} オンライン宿題`,
+    title: `${drill.title} | Inoclass`,
     description: drill.lead,
   };
 }

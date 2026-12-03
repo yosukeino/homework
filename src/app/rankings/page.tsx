@@ -4,9 +4,9 @@ import { RankingBoard } from "@/components/RankingBoard";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ランキング | 中学英語 20問連続チャレンジ",
+  title: "ランキング | Inoclass",
   description:
-    "各単元の20問連続正解クリアランキング。ノーミス優先・最速タイム順でリアルタイムに更新されます。",
+    "Inoclass 各単元のクリアランキング。ノーミス優先・最速タイム順でリアルタイムに更新されます。",
 };
 
 interface RankingsPageProps {

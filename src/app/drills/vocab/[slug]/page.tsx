@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: VocabPageProps): Promise<Meta
     return { title: "英単語コースが見つかりません" };
   }
   return {
-    title: `${course.title} | ${course.grade} オンライン宿題`,
+    title: `${course.title} | Inoclass`,
     description: course.lead,
   };
 }

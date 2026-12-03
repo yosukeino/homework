@@ -3730,3 +3730,342 @@ button:disabled {
     font-size: 18px;
   }
 }
+
+
+/* ==========================================================================
+   Inoclass トップページ＆学年別アコーディオン
+   ========================================================================== */
+
+.inoclass-home-shell {
+  max-width: 820px;
+}
+
+.inoclass-topbar {
+  margin-bottom: 14px;
+}
+
+.inoclass-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inoclass-logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+}
+
+.inoclass-brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.inoclass-wordmark {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.inoclass-brand-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.inoclass-portal-sheet {
+  padding: 26px 26px 28px;
+}
+
+.inoclass-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 20px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.inoclass-hero-copy {
+  flex: 1;
+}
+
+.inoclass-hero-title {
+  margin: 6px 0 8px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.inoclass-hero-stats {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.inoclass-stat-box {
+  min-width: 84px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+  text-align: center;
+}
+
+.inoclass-stat-num {
+  display: block;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.inoclass-stat-label {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.grade-catalog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.grade-catalog-hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.grade-accordion-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grade-acc-item {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.grade-acc-item.is-open.accent-j1 {
+  border-color: #b7cef8;
+  box-shadow: 0 4px 16px rgba(29, 78, 216, 0.06);
+}
+
+.grade-acc-item.is-open.accent-j2 {
+  border-color: #a9dfc0;
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.06);
+}
+
+.grade-acc-item.is-open.accent-j3 {
+  border-color: #cfc1fb;
+  box-shadow: 0 4px 16px rgba(109, 40, 217, 0.06);
+}
+
+.grade-acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.grade-acc-trigger:hover {
+  background: var(--paper-subtle);
+}
+
+.grade-acc-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.grade-badge {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.grade-badge.accent-j1 {
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+}
+
+.grade-badge.accent-j2 {
+  background: #edf9f1;
+  border: 1px solid #b6e3c6;
+  color: #166534;
+}
+
+.grade-badge.accent-j3 {
+  background: #f3effe;
+  border: 1px solid #d4c6fb;
+  color: #5b21b6;
+}
+
+.grade-acc-titles {
+  min-width: 0;
+}
+
+.grade-acc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.grade-acc-en {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.grade-acc-eiken {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  color: var(--ink-secondary);
+}
+
+.grade-acc-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.grade-acc-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.grade-count-pill {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  color: var(--ink-secondary);
+}
+
+.grade-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink-secondary);
+  transition: transform 0.2s ease;
+}
+
+.grade-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.grade-acc-body {
+  overflow: hidden;
+}
+
+.grade-acc-inner {
+  padding: 2px 18px 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  background: #fbfbfc;
+}
+
+.grade-coming-note {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line);
+  background: #ffffff;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cert-secondary-links {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .inoclass-portal-sheet {
+    padding: 20px 16px 22px;
+  }
+
+  .inoclass-hero {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .inoclass-hero-title {
+    font-size: 22px;
+  }
+
+  .grade-acc-trigger {
+    padding: 14px 14px;
+    align-items: flex-start;
+  }
+
+  .grade-acc-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .grade-count-pill {
+    display: none;
+  }
+
+  .grade-acc-inner {
+    padding: 14px 12px 14px;
+  }
+}
