@@ -147,7 +147,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
                         <div className="grade-coming-note">
                           <Sparkles size={14} />
                           <span>
-                            中3英語文法マラソン・英検3級英単語サーキットも順次追加予定です。
+                            中3英語文法マラソン（入試・英検3級レベル）も順次追加予定です。
                           </span>
                         </div>
                       )}

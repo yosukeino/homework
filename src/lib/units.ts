@@ -59,7 +59,8 @@ export interface HomeworkUnitMeta {
 
 function inferGradeKeys(slug: string, grade: string): GradeKey[] {
   if (slug === "vocab-j1" || slug === "j1-grammar" || slug === "pronouns") return ["j1"];
-  if (slug === "comparison") return ["j2"];
+  if (slug === "vocab-j2" || slug === "comparison") return ["j2"];
+  if (slug === "vocab-j3") return ["j3"];
   if (grade.includes("中1")) return ["j1"];
   if (grade.includes("中2") && grade.includes("3")) return ["j2", "j3"];
   if (grade.includes("中2")) return ["j2"];
