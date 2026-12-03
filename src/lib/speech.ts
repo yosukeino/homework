@@ -60,22 +60,21 @@ export function stopSpeech() {
 }
 
 /**
- * 収録済みネイティブ音声 MP3（/audio/<courseSlug>/<word>.mp3）を最優先で再生します。
- * ファイルが存在しない・再生失敗時のみ Web Speech API に自動フォールバックします。
+ * 指定パスの MP3 音声ファイル（例：/audio/relm-test.mp3）を再生します。
  */
-export function playVocabAudio(
-  courseSlug: string,
-  word: string,
-  options?: { onEnd?: () => void }
+export function playAudioUrl(
+  url: string,
+  options?: { onEnd?: () => void; fallbackText?: string }
 ) {
   stopSpeech();
 
   const audio = getSharedAudio();
-  const cleanWord = word.trim().toLowerCase();
-  const src = `/audio/${encodeURIComponent(courseSlug)}/${encodeURIComponent(cleanWord)}.mp3`;
-
   if (!audio) {
-    speakEnglishText(word, { onEnd: options?.onEnd });
+    if (options?.fallbackText) {
+      speakEnglishText(options.fallbackText, { onEnd: options?.onEnd });
+    } else {
+      options?.onEnd?.();
+    }
     return;
   }
 
@@ -90,19 +89,41 @@ export function playVocabAudio(
   audio.onerror = () => {
     if (settled) return;
     settled = true;
-    speakEnglishText(word, { onEnd: options?.onEnd });
+    if (options?.fallbackText) {
+      speakEnglishText(options.fallbackText, { onEnd: options?.onEnd });
+    } else {
+      options?.onEnd?.();
+    }
   };
 
-  audio.src = src;
+  audio.src = url;
   audio.currentTime = 0;
   const playPromise = audio.play();
   if (playPromise && typeof playPromise.catch === "function") {
     playPromise.catch(() => {
       if (settled) return;
       settled = true;
-      speakEnglishText(word, { onEnd: options?.onEnd });
+      if (options?.fallbackText) {
+        speakEnglishText(options.fallbackText, { onEnd: options?.onEnd });
+      } else {
+        options?.onEnd?.();
+      }
     });
   }
+}
+
+/**
+ * 収録済みネイティブ音声 MP3（/audio/<courseSlug>/<word>.mp3）を最優先で再生します。
+ * ファイルが存在しない・再生失敗時のみ Web Speech API に自動フォールバックします。
+ */
+export function playVocabAudio(
+  courseSlug: string,
+  word: string,
+  options?: { onEnd?: () => void }
+) {
+  const cleanWord = word.trim().toLowerCase();
+  const src = `/audio/${encodeURIComponent(courseSlug)}/${encodeURIComponent(cleanWord)}.mp3`;
+  playAudioUrl(src, { onEnd: options?.onEnd, fallbackText: word });
 }
 
 /**

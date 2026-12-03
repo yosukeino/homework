@@ -23,7 +23,7 @@ import {
 import type { ClearSubmissionPayload, SubmitApiResponse } from "@/app/api/submit/route";
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import { playSoundEffect } from "@/lib/sound";
-import { playVocabAudio, stopSpeech } from "@/lib/speech";
+import { playAudioUrl, playVocabAudio, stopSpeech } from "@/lib/speech";
 import type {
   LiveAnswerEvent,
   LiveMissRecord,
@@ -346,7 +346,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
   // 音設定（初回未選択時は null で確認カードを表示）
   const [audioPref, setAudioPref] = useState<AudioPreference>(null);
   const [audioError, setAudioError] = useState("");
-  const [audioTestPlayed, setAudioTestPlayed] = useState(false);
+  const [audioTestState, setAudioTestState] = useState<"idle" | "playing" | "done">("idle");
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [bestTimeSec, setBestTimeSec] = useState<number | null>(null);
   const [wordModalOpen, setWordModalOpen] = useState(false);
@@ -424,7 +424,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
   }, [course.storageKey]);
 
   const setAudioMode = useCallback(
-    (mode: "on" | "off", playTestWord = false) => {
+    (mode: "on" | "off", playTestVoice = false) => {
       setAudioPref(mode);
       setAudioError("");
       try {
@@ -433,17 +433,19 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         // ignore
       }
       if (mode === "off") {
-        setAudioTestPlayed(false);
+        setAudioTestState("idle");
         stopSpeech();
-      } else if (playTestWord) {
-        const sampleWord = course.words.find((w) => w.word === "enjoy")?.word ?? course.words[0]?.word ?? "study";
-        setAudioTestPlayed(true);
-        playVocabAudio(course.slug, sampleWord);
+      } else if (playTestVoice) {
+        setAudioTestState("playing");
+        playAudioUrl("/audio/relm-test.mp3", {
+          fallbackText: "Hi! I'm Relm, your English voice partner!",
+          onEnd: () => setAudioTestState("done"),
+        });
       } else {
         playSoundEffect("correct", true);
       }
     },
-    [course.slug, course.words]
+    []
   );
 
   const pushLiveUpdate = useCallback(
@@ -1407,18 +1409,36 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                   {audioPref === "on" && (
                     <div className="vocab-audio-test-bar">
                       <span>
-                        {audioTestPlayed
-                          ? "♪ テスト音声（enjoy）を再生しました。聞こえましたか？"
-                          : "ネイティブ音声ON（ボタンを押してテスト再生できます）"}
+                        {audioTestState === "playing"
+                          ? "♪ 音声担当 Relm がお話し中… きちんと聞こえていますか？"
+                          : audioTestState === "done"
+                            ? "♪ Relm の音声テスト完了！聞こえたらそのままスタートしよう"
+                            : "音声担当 Relm のネイティブ音声ON（テスト再生できます）"}
                       </span>
-                      <button
-                        type="button"
-                        className="ghost-toggle"
-                        onClick={() => setAudioMode("on", true)}
-                      >
-                        <Volume2 size={13} />
-                        <span>テスト再生</span>
-                      </button>
+                      <div style={{ display: "inline-flex", gap: 6 }}>
+                        {audioTestState === "playing" ? (
+                          <button
+                            type="button"
+                            className="ghost-toggle"
+                            onClick={() => {
+                              stopSpeech();
+                              setAudioTestState("done");
+                            }}
+                          >
+                            <VolumeX size={13} />
+                            <span>停止</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="ghost-toggle"
+                            onClick={() => setAudioMode("on", true)}
+                          >
+                            <Volume2 size={13} />
+                            <span>Relm の声をテスト再生</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                   {audioError && (
