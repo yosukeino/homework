@@ -60,7 +60,10 @@ export default function PortalHomePage() {
 
                 <div className="drill-card-foot">
                   <span className="font-mono">
-                    {item.poolCount}問プール / {item.targetStreak}問連続
+                    {item.poolCount}
+                    {item.goalLabel
+                      ? `語プール / ${item.goalLabel}`
+                      : `問プール / ${item.targetStreak}問連続`}
                   </span>
                   <span className="drill-go-label">
                     <span>挑戦する</span>

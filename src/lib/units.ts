@@ -1,5 +1,6 @@
 import { ALL_DRILLS } from "@/data/drills";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
+import { ALL_VOCAB_COURSES } from "@/data/vocab";
 
 export interface HomeworkUnitMeta {
   slug: string;
@@ -8,17 +9,33 @@ export interface HomeworkUnitMeta {
   unitName: string;
   shortTitle: string;
   formatTag: string;
-  formatTone: "default" | "tile" | "marathon";
+  formatTone: "default" | "tile" | "marathon" | "vocab";
   summary: string;
   topics: string[];
   poolCount: number;
   targetStreak: number;
+  /** ポータル右下の単位表記（省略時は「〜問連続」） */
+  goalLabel?: string;
 }
 
 /**
  * サイト内の全宿題単元メタ情報（ポータル・ランキングページ共通）
  */
 export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
+  ...ALL_VOCAB_COURSES.map((course) => ({
+    slug: course.slug,
+    href: `/drills/vocab/${course.slug}`,
+    grade: `${course.grade}・${course.eikenLevel}`,
+    unitName: course.unitName,
+    shortTitle: course.shortTitle,
+    formatTag: "サーキット＋リベンジ",
+    formatTone: "vocab" as const,
+    summary: course.summary,
+    topics: course.topics,
+    poolCount: course.words.length,
+    targetStreak: 23,
+    goalLabel: "サーキット完走",
+  })),
   ...ALL_DRILLS.map((drill) => ({
     slug: drill.slug,
     href: `/drills/${drill.slug}`,

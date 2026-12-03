@@ -24,6 +24,32 @@ export function stopSpeech() {
 }
 
 /**
+ * 英単語または英文をネイティブ音声で1回読み上げます。
+ */
+export function speakEnglishText(
+  text: string,
+  options?: { rate?: number; onEnd?: () => void }
+) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    options?.onEnd?.();
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const voice = pickEnglishVoice();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-US";
+  utter.rate = options?.rate ?? 0.94;
+  utter.pitch = 1.0;
+  if (voice) utter.voice = voice;
+  if (options?.onEnd) {
+    utter.onend = options.onEnd;
+    utter.onerror = options.onEnd;
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+/**
  * 3拍子で「原形 → 過去形 → 過去分詞」を読み上げ、現在の拍(0, 1, 2)をコールバック通知します。
  */
 export function speakVerbTriplet(
