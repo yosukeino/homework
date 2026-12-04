@@ -20,7 +20,7 @@ export interface IrregularVerb {
   };
 }
 
-export const IRREGULAR_TARGET_STREAK = 20;
+export const IRREGULAR_TARGET_STREAK = 10;
 
 /**
  * 中学英語 必修不規則動詞 50語プール

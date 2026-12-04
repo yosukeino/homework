@@ -42,6 +42,7 @@ export function stopSpeech() {
     try {
       sharedAudio.onended = null;
       sharedAudio.onerror = null;
+      sharedAudio.ontimeupdate = null;
       sharedAudio.pause();
       sharedAudio.currentTime = 0;
     } catch {
@@ -199,57 +200,123 @@ export function speakEnglishText(
 
 /**
  * 3拍子で「原形 → 過去形 → 過去分詞」を読み上げ、現在の拍(0, 1, 2)をコールバック通知します。
+ * 1. ElevenLabs 収録済み MP3（/audio/irregular-verbs/<base>.mp3）を最優先で再生
+ * 2. 未生成・再生失敗時は Web Speech API に自動フォールバック
  */
 export function speakVerbTriplet(
   verb: Pick<IrregularVerb, "base" | "past" | "pp">,
-  onBeat?: (beatIndex: number | null) => void
+  onBeat?: (beatIndex: number | null) => void,
+  onEnd?: () => void
 ) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (typeof window === "undefined") {
     onBeat?.(null);
+    onEnd?.();
     return;
   }
 
   stopSpeech();
 
-  speakDelayTimer = setTimeout(() => {
-    const synth = window.speechSynthesis;
-    try {
-      synth.resume();
-    } catch {
-      // ignore
+  const fallbackWebSpeech = () => {
+    if (!("speechSynthesis" in window)) {
+      onBeat?.(null);
+      onEnd?.();
+      return;
     }
-    const voice = pickEnglishVoice();
 
-    // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
-    const spokenWords = [
-      verb.base,
-      verb.base === "read" ? "red" : verb.past,
-      verb.base === "read" ? "red" : verb.pp,
-    ];
-
-    const list: SpeechSynthesisUtterance[] = [];
-    spokenWords.forEach((word, idx) => {
-      const utter = new SpeechSynthesisUtterance(word);
-      utter.lang = "en-US";
-      utter.rate = 0.96;
-      utter.pitch = 1.0;
-      if (voice) utter.voice = voice;
-
-      utter.onstart = () => onBeat?.(idx);
-      if (idx === spokenWords.length - 1) {
-        utter.onend = () => {
-          activeUtterances = [];
-          onBeat?.(null);
-        };
-        utter.onerror = () => {
-          activeUtterances = [];
-          onBeat?.(null);
-        };
+    speakDelayTimer = setTimeout(() => {
+      const synth = window.speechSynthesis;
+      try {
+        synth.resume();
+      } catch {
+        // ignore
       }
-      list.push(utter);
-    });
+      const voice = pickEnglishVoice();
 
-    activeUtterances = list;
-    list.forEach((u) => synth.speak(u));
-  }, 65);
+      // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
+      const spokenWords = [
+        verb.base,
+        verb.base === "read" ? "red" : verb.past,
+        verb.base === "read" ? "red" : verb.pp,
+      ];
+
+      const list: SpeechSynthesisUtterance[] = [];
+      spokenWords.forEach((word, idx) => {
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = "en-US";
+        utter.rate = 0.96;
+        utter.pitch = 1.0;
+        if (voice) utter.voice = voice;
+
+        utter.onstart = () => onBeat?.(idx);
+        if (idx === spokenWords.length - 1) {
+          utter.onend = () => {
+            activeUtterances = [];
+            onBeat?.(null);
+            onEnd?.();
+          };
+          utter.onerror = () => {
+            activeUtterances = [];
+            onBeat?.(null);
+            onEnd?.();
+          };
+        }
+        list.push(utter);
+      });
+
+      activeUtterances = list;
+      list.forEach((u) => synth.speak(u));
+    }, 65);
+  };
+
+  const audio = getSharedAudio();
+  if (!audio) {
+    fallbackWebSpeech();
+    return;
+  }
+
+  const cleanBase = verb.base.trim().toLowerCase();
+  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3`;
+
+  let settled = false;
+  let lastBeat = -1;
+
+  audio.ontimeupdate = () => {
+    if (settled || !audio.duration || Number.isNaN(audio.duration)) return;
+    const ratio = audio.currentTime / audio.duration;
+    const beat = ratio < 0.34 ? 0 : ratio < 0.67 ? 1 : 2;
+    if (beat !== lastBeat) {
+      lastBeat = beat;
+      onBeat?.(beat);
+    }
+  };
+
+  audio.onended = () => {
+    if (settled) return;
+    settled = true;
+    audio.ontimeupdate = null;
+    onBeat?.(null);
+    onEnd?.();
+  };
+
+  audio.onerror = () => {
+    if (settled) return;
+    settled = true;
+    audio.ontimeupdate = null;
+    fallbackWebSpeech();
+  };
+
+  audio.src = src;
+  audio.currentTime = 0;
+  onBeat?.(0);
+  lastBeat = 0;
+
+  const playPromise = audio.play();
+  if (playPromise && typeof playPromise.catch === "function") {
+    playPromise.catch(() => {
+      if (settled) return;
+      settled = true;
+      audio.ontimeupdate = null;
+      fallbackWebSpeech();
+    });
+  }
 }

@@ -44,7 +44,7 @@ interface TileCheckResult {
   lostStreak: number;
 }
 
-const STORAGE_BEST_KEY = "irregular_tiles_20streak_best";
+const STORAGE_BEST_KEY = "irregular_tiles_10streak_best";
 const STORAGE_SOUND_KEY = "homework_sound_enabled";
 const UNIT_NAME = "中2〜3英語・不規則動詞（スペル組み立て）";
 
@@ -628,14 +628,23 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
                 </form>
 
                 <div className="start-footer">
-                  <button
-                    type="button"
-                    className="btn-paper-outline"
-                    onClick={() => setModalOpen(true)}
-                  >
-                    <BookOpen size={15} />
-                    <span>挑戦前に「不規則動詞 50語リスト（音声付き）」を確認</span>
-                  </button>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                    <Link
+                      href="/drills/irregular-tiles/list"
+                      className="btn-paper-outline"
+                      style={{ textDecoration: "none" }}
+                    >
+                      <BookOpen size={15} />
+                      <span>練習用・50語一覧表（音声＆暗記シート）</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="ghost-toggle"
+                      onClick={() => setModalOpen(true)}
+                    >
+                      <span>ポップアップ表</span>
+                    </button>
+                  </div>
                   <div className="record-stat">
                     <span>この端末の最高連続</span>
                     <strong className="font-mono">
