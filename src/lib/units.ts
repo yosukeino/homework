@@ -19,7 +19,7 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
     label: "中学1年",
     enLabel: "GRADE 1",
     eikenTag: "英検5級目安",
-    description: "英語の基礎固め。英単語サーキット・文法マラソン・人称代名詞をテンポよく演習。",
+    description: "英語の基礎固め。英単語サーキット・be動詞・文法マラソン・人称代名詞をテンポよく演習。",
     accent: "j1",
   },
   {
@@ -58,7 +58,9 @@ export interface HomeworkUnitMeta {
 }
 
 function inferGradeKeys(slug: string, grade: string): GradeKey[] {
-  if (slug === "vocab-j1" || slug === "j1-grammar" || slug === "pronouns") return ["j1"];
+  if (slug === "vocab-j1" || slug === "j1-grammar" || slug === "pronouns" || slug === "be-verb") {
+    return ["j1"];
+  }
   if (slug === "vocab-j2" || slug === "comparison") return ["j2"];
   if (slug === "vocab-j3") return ["j3"];
   if (grade.includes("中1")) return ["j1"];

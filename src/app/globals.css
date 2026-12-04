@@ -2486,6 +2486,18 @@ button:disabled {
     gap: 8px;
   }
 
+  .choices-grid.choices-grid-three {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .choices-grid.choices-grid-three .choice-key {
+    justify-content: center;
+    padding: 12px 6px;
+    gap: 6px;
+    font-size: 16px;
+  }
+
   .choice-key {
     padding: 11px 11px;
     min-height: 50px;

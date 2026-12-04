@@ -1,9 +1,11 @@
 import type { DrillDefinition } from "@/types/drill";
+import { BE_VERB_DRILL } from "./be-verb";
 import { COMPARISON_DRILL } from "./comparison";
 import { J1_GRAMMAR_DRILL } from "./j1Grammar";
 import { PRONOUN_DRILL } from "./pronouns";
 
 export const ALL_DRILLS: DrillDefinition[] = [
+  BE_VERB_DRILL,
   J1_GRAMMAR_DRILL,
   PRONOUN_DRILL,
   COMPARISON_DRILL,

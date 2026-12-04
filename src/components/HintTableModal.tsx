@@ -66,6 +66,33 @@ const J1_GRAMMAR_ROWS = [
   },
 ];
 
+const BE_VERB_ROWS = [
+  {
+    subject: "I（私）",
+    affirm: "am",
+    neg: "am not ('m not)",
+    quest: "Am I 〜?",
+  },
+  {
+    subject: "you（あなた・あなたたち）",
+    affirm: "are",
+    neg: "aren't (are not)",
+    quest: "Are you 〜?",
+  },
+  {
+    subject: "単数（he / she / it / this / that / 1人・1つ）",
+    affirm: "is",
+    neg: "isn't (is not)",
+    quest: "Is he / this 〜?",
+  },
+  {
+    subject: "複数（we / they / these / those / 2人以上）",
+    affirm: "are",
+    neg: "aren't (are not)",
+    quest: "Are they / these 〜?",
+  },
+];
+
 export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -83,20 +110,23 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
     };
   }, [open, onClose]);
 
-  const isComparison = kind === "comparison";
-  const isJ1Grammar = kind === "j1-grammar";
+  const modalTitle =
+    kind === "be-verb"
+      ? "be動詞（am / is / are）使い分け早見表"
+      : kind === "j1-grammar"
+        ? "中1英文法・語彙まとめ表"
+        : kind === "comparison"
+          ? "比較の変化・トラップ対策表"
+          : "人称代名詞の変化表";
 
-  const modalTitle = isJ1Grammar
-    ? "中1英文法・語彙まとめ表"
-    : isComparison
-      ? "比較の変化・トラップ対策表"
-      : "人称代名詞の変化表";
-
-  const modalSubtitle = isJ1Grammar
-    ? "中1の重要文法と英検大問1で狙われやすいポイントを確認しよう"
-    : isComparison
-      ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
-      : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";
+  const modalSubtitle =
+    kind === "be-verb"
+      ? "主語が「I」「you」「単数」「複数」のどれかで一瞬で見分けよう"
+      : kind === "j1-grammar"
+        ? "中1の重要文法と英検大問1で狙われやすいポイントを確認しよう"
+        : kind === "comparison"
+          ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
+          : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";
 
   return (
     <AnimatePresence>
@@ -139,7 +169,50 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
             </div>
 
             <div className="modal-body">
-              {isJ1Grammar ? (
+              {kind === "be-verb" ? (
+                <>
+                  <div className="table-wrap">
+                    <table className="pronoun-table">
+                      <thead>
+                        <tr>
+                          <th>主語のタイプ</th>
+                          <th>肯定文</th>
+                          <th>否定文</th>
+                          <th>疑問文</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {BE_VERB_ROWS.map((row) => (
+                          <tr key={row.subject}>
+                            <td>{row.subject}</td>
+                            <td>{row.affirm}</td>
+                            <td>{row.neg}</td>
+                            <td>{row.quest}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="tips-box">
+                    <p className="tips-box-title">中1が引っかかりやすい主語トラップ</p>
+                    <ul>
+                      <li>
+                        <strong>Tom and I → are</strong>：直前に I があっても「2人（複数）」なので am ではなく <strong>are</strong>！
+                      </li>
+                      <li>
+                        <strong>your dog / your father → is</strong>：your に引っ張られず、後ろの名詞が1つ（単数）なら <strong>is</strong>！
+                      </li>
+                      <li>
+                        <strong>This / That → is、These / Those → are</strong>：複数形の指示語（These / Those）に注意！
+                      </li>
+                      <li>
+                        <strong>What / Where / How old の後ろを見る</strong>：<code>Where are my keys?</code>（複数）と <code>How old is your sister?</code>（単数）のように、後ろの主語で決まります。
+                      </li>
+                    </ul>
+                  </div>
+                </>
+              ) : kind === "j1-grammar" ? (
                 <>
                   <div className="table-wrap">
                     <table className="pronoun-table">
@@ -180,7 +253,7 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
                     </ul>
                   </div>
                 </>
-              ) : isComparison ? (
+              ) : kind === "comparison" ? (
                 <>
                   <div className="table-wrap">
                     <table className="pronoun-table">

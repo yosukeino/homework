@@ -92,8 +92,9 @@ export function PlayScreen({
   const isHot = streak >= Math.ceil(targetStreak * 0.5) && !isReach;
   const nextStreakNum = streak + 1;
 
-  // 4択または長い選択肢（例：the most interesting）が含まれるときは2列グリッドにして読みやすくする
-  const useTwoColGrid = choices.length === 4 || choices.some((c) => c.length >= 13);
+  // 3択はスマホでも3列1行でスピード解答、4択または長い選択肢は2列グリッドで読みやすくする
+  const isThreeChoices = choices.length === 3;
+  const useTwoColGrid = !isThreeChoices && (choices.length === 4 || choices.some((c) => c.length >= 13));
   const lastChoiceLetter = CHOICE_LETTERS[Math.max(0, choices.length - 1)] ?? "F";
   const isDialogue = Boolean(question.speaker || question.dialogueBefore || question.dialogueAfter);
 
@@ -364,7 +365,9 @@ export function PlayScreen({
 
           {/* 選択肢キートップボタン */}
           <div
-            className={`choices-grid${useTwoColGrid ? " choices-grid-wide" : ""}`}
+            className={`choices-grid${
+              isThreeChoices ? " choices-grid-three" : useTwoColGrid ? " choices-grid-wide" : ""
+            }`}
             role="group"
             aria-label="選択肢"
           >
