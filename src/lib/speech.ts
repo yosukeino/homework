@@ -275,7 +275,7 @@ export function speakVerbTriplet(
   }
 
   const cleanBase = verb.base.trim().toLowerCase();
-  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3`;
+  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3?v=2`;
 
   let settled = false;
   let lastBeat = -1;

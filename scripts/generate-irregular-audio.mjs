@@ -32,7 +32,7 @@ function buildSpokenScript(verb) {
   // read は過去形・過去分詞を /red/ と発音させるため "red" を渡す
   const p2 = verb.base === "read" ? "red" : verb.past;
   const p3 = verb.base === "read" ? "red" : verb.pp;
-  return `${verb.base}. ${p2}. ${p3}.`;
+  return `${verb.base}, ${p2}, ${p3}`;
 }
 
 async function generateOne(verb) {
@@ -57,8 +57,8 @@ async function generateOne(verb) {
         text,
         model_id: MODEL_ID,
         voice_settings: {
-          stability: 0.6,
-          similarity_boost: 0.78,
+          stability: 0.5,
+          similarity_boost: 0.75,
           style: 0.0,
           use_speaker_boost: true,
         },
