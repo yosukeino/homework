@@ -2573,9 +2573,386 @@ button:disabled {
 }
 
 /* ==========================================================================
+   Upgraded 4-Stage Streak Gauge & Burst Animations (StreakHud)
+   ========================================================================== */
+.streak-readout.is-reach-pulse {
+  animation: sgReachPulse 1.1s ease infinite;
+}
+
+.sg-box {
+  background: var(--paper-elevated);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px 11px;
+  box-shadow: 0 4px 14px -6px rgba(23, 25, 28, 0.08);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: visible;
+}
+
+.sg-box.sg-stage-2 {
+  border-color: rgba(5, 150, 105, 0.32);
+}
+
+.sg-box.sg-stage-3 {
+  border-color: rgba(234, 88, 12, 0.38);
+}
+
+.sg-box.sg-stage-4 {
+  border-color: rgba(220, 38, 38, 0.45);
+  box-shadow: 0 6px 20px -6px rgba(220, 38, 38, 0.2);
+}
+
+.sg-box.sg-reach-glow {
+  animation: sgReachPulse 1.15s ease infinite;
+}
+
+@keyframes sgReachPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(220, 38, 38, 0);
+  }
+}
+
+.sg-box.sg-shake {
+  animation: sgBoxShake 0.4s ease;
+  border-color: var(--ng);
+}
+
+@keyframes sgBoxShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-7px);
+  }
+  42% {
+    transform: translateX(7px);
+  }
+  66% {
+    transform: translateX(-4px);
+  }
+  85% {
+    transform: translateX(4px);
+  }
+}
+
+.sg-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.sg-stage-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sg-stage-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.sg-status-msg {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sg-status-msg.is-reach {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+.sg-mini-stats {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.sg-track {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 7px;
+  overflow: visible;
+}
+
+.sg-seg {
+  position: relative;
+  height: 18px;
+  border-radius: 5px;
+  background: #e6e1d7;
+  overflow: visible;
+}
+
+.sg-seg.group-gap {
+  margin-right: 5px;
+}
+
+.sg-seg.is-next {
+  background: #dad3c6;
+  box-shadow: inset 0 0 0 1.5px rgba(74, 80, 88, 0.38);
+}
+
+.sg-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* 4段階カラー */
+.sg-stage-1 .sg-fill {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+}
+
+.sg-stage-2 .sg-fill {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.34);
+}
+
+.sg-stage-3 .sg-fill {
+  background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+  box-shadow: 0 2px 10px rgba(234, 88, 12, 0.4);
+}
+
+.sg-stage-4 .sg-fill {
+  background: linear-gradient(180deg, #fde047 0%, #f97316 48%, #dc2626 100%);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.5), 0 0 4px rgba(250, 204, 21, 0.65);
+}
+
+/* 新規点灯1マスの拡大バウンス */
+.sg-seg.is-just-filled .sg-fill {
+  animation: sgPop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+@keyframes sgPop {
+  0% {
+    transform: scale(0.35);
+    filter: brightness(1.85);
+  }
+  45% {
+    transform: scale(1.42, 1.52);
+    filter: brightness(1.35);
+  }
+  72% {
+    transform: scale(0.92, 0.94);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* ステージアップ時のドミノウェーブ */
+.sg-seg.is-wave .sg-fill {
+  animation: sgStageWave 0.44s ease forwards;
+  animation-delay: var(--sg-delay, 0ms);
+}
+
+@keyframes sgStageWave {
+  0% {
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+  40% {
+    transform: scaleY(1.48);
+    filter: brightness(1.55);
+  }
+  100% {
+    transform: scaleY(1);
+    filter: brightness(1);
+  }
+}
+
+/* 光の走り抜け（シマー） */
+.sg-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.68) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+}
+
+.sg-seg.is-shimmer .sg-fill::after {
+  animation: sgShimmer 0.55s ease forwards;
+  animation-delay: var(--sg-delay, 0ms);
+}
+
+@keyframes sgShimmer {
+  0% {
+    transform: translateX(-140%);
+  }
+  100% {
+    transform: translateX(160%);
+  }
+}
+
+/* 衝撃波・火花・+1飛び出しレイヤー */
+.sg-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 25;
+}
+
+.sg-burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.5px solid var(--sg-burst-color, #0284c7);
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: sgRingExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sgRingExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6);
+    opacity: 0;
+  }
+}
+
+.sg-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sg-burst-color, #fbbf24);
+  animation: sgSparkFly 0.56s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sgSparkFly {
+  0% {
+    transform: translate(-50%, -50%) translate(0, 0) scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.15);
+    opacity: 0;
+  }
+}
+
+.sg-float-label {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--sg-burst-color, #0284c7);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+  animation: sgFloatUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sgFloatUp {
+  0% {
+    transform: translate(-50%, 4px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -11px) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -32px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* マイルストーン目盛り */
+.sg-ticks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.sg-tick-col {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 4px;
+}
+
+.sg-tick-col:last-child {
+  padding-right: 0;
+}
+
+.sg-tick-first {
+  justify-content: space-between;
+}
+
+.sg-ticks .is-passed {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* ==========================================================================
    Responsive (Mobile)
    ========================================================================== */
 @media (max-width: 620px) {
+  .sg-box {
+    padding: 12px 12px 10px;
+  }
+
+  .sg-top-row {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-bottom: 9px;
+  }
+
+  .sg-track {
+    gap: 2.5px;
+  }
+
+  .sg-seg {
+    height: 15px;
+    border-radius: 4px;
+  }
+
+  .sg-seg.group-gap {
+    margin-right: 3px;
+  }
+
+  .sg-fill {
+    border-radius: 4px;
+  }
   .order-prompt-ja {
     font-size: 16.5px;
   }

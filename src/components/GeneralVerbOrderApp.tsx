@@ -29,6 +29,7 @@ import { speakEnglishSentence, stopSpeech } from "@/lib/speech";
 import type { BadgeTone } from "@/types/drill";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { MiniRankingCard } from "./MiniRankingCard";
+import { StreakHud } from "./StreakHud";
 
 type ScreenPhase = "start" | "play" | "clear";
 
@@ -678,7 +679,6 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
     setScreen("start");
   };
 
-  const remaining = targetStreak - streak;
   const isReach = streak === targetStreak - 1;
   const isHot = streak >= Math.ceil(targetStreak * 0.5) && !isReach;
 
@@ -827,93 +827,17 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
             transition={{ duration: 0.22 }}
           >
             {/* HUD */}
-            <header className="play-header">
-              <div className="play-topbar">
-                <div className="play-topbar-left">
-                  <button type="button" className="ghost-toggle" onClick={handleRequestExit}>
-                    <ArrowLeft size={14} />
-                    <span>終了</span>
-                  </button>
-                  <span className="player-tag">{studentName}</span>
-                </div>
-
-                <div className="play-topbar-right">
-                  <button type="button" className="ghost-toggle" onClick={toggleSound}>
-                    {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                    <span>{soundEnabled ? "音ON" : "音OFF"}</span>
-                  </button>
-                  <div
-                    className={`streak-readout${
-                      isReach ? " is-reach" : isHot ? " is-hot" : ""
-                    }`}
-                  >
-                    <span className="streak-readout-label font-mono">STREAK</span>
-                    <span style={{ display: "inline-flex", overflow: "hidden", height: "22px" }}>
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        <motion.span
-                          key={streak}
-                          className="streak-readout-num font-mono"
-                          initial={{ y: streak === 0 ? -18 : 18, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          exit={{ y: streak === 0 ? 18 : -18, opacity: 0 }}
-                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                        >
-                          {String(streak).padStart(2, "0")}
-                        </motion.span>
-                      </AnimatePresence>
-                    </span>
-                    <span className="streak-readout-total font-mono">/ {targetStreak}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="streak-track-wrap">
-                <div
-                  className="streak-track"
-                  style={{ gridTemplateColumns: `repeat(${targetStreak}, 1fr)` }}
-                >
-                  {Array.from({ length: targetStreak }).map((_, idx) => {
-                    const filled = idx < streak;
-                    const isCurrent = idx === streak && !answered;
-                    const isGroupEnd = (idx + 1) % 5 === 0 && idx + 1 < targetStreak;
-                    const fillTier =
-                      streak >= Math.ceil(targetStreak * 0.75)
-                        ? " tier-high"
-                        : streak >= Math.ceil(targetStreak * 0.5)
-                          ? " tier-mid"
-                          : "";
-                    return (
-                      <div
-                        key={idx}
-                        className={`streak-cell${isCurrent ? " is-current" : ""}${
-                          isGroupEnd ? " group-gap" : ""
-                        }`}
-                      >
-                        {filled && (
-                          <motion.div
-                            className={`streak-cell-fill${fillTier}`}
-                            initial={{ scaleX: 0 }}
-                            animate={{ scaleX: 1 }}
-                            transition={{ duration: 0.2 }}
-                            style={{ originX: 0 }}
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="streak-meta">
-                  <span className={`streak-meta-status${isReach ? " is-reach" : ""}`}>
-                    {remaining === 1
-                      ? "FINAL — あと1問正解で宿題クリア"
-                      : `残り ${remaining} 問連続正解でクリア`}
-                  </span>
-                  <span className="font-mono">
-                    解答 {totalAnswered} / ミス {missCount}
-                  </span>
-                </div>
-              </div>
-            </header>
+            <StreakHud
+              studentName={studentName}
+              streak={streak}
+              targetStreak={targetStreak}
+              totalAnswered={totalAnswered}
+              missCount={missCount}
+              answered={answered}
+              soundEnabled={soundEnabled}
+              onToggleSound={toggleSound}
+              onRequestExit={handleRequestExit}
+            />
 
             {/* 並び替えステージ */}
             <AnimatePresence mode="wait">

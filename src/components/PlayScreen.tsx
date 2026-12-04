@@ -3,18 +3,16 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
   Flame,
   RotateCcw,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import type { BadgeTone, DrillQuestion } from "@/types/drill";
+import { StreakHud } from "./StreakHud";
 
 export interface LastAnswerResult {
   isCorrect: boolean;
@@ -87,9 +85,6 @@ export function PlayScreen({
     }
   }, [answered]);
 
-  const remaining = targetStreak - streak;
-  const isReach = streak === targetStreak - 1;
-  const isHot = streak >= Math.ceil(targetStreak * 0.5) && !isReach;
   const nextStreakNum = streak + 1;
 
   // 3択はスマホでも3列1行でスピード解答、4択または長い選択肢は2列グリッドで読みやすくする
@@ -97,21 +92,6 @@ export function PlayScreen({
   const useTwoColGrid = !isThreeChoices && (choices.length === 4 || choices.some((c) => c.length >= 13));
   const lastChoiceLetter = CHOICE_LETTERS[Math.max(0, choices.length - 1)] ?? "F";
   const isDialogue = Boolean(question.speaker || question.dialogueBefore || question.dialogueAfter);
-
-  let progressMsg = `${targetStreak}問連続正解でクリア`;
-  if (streak > 0) {
-    if (remaining === 0) {
-      progressMsg = `${targetStreak}問連続正解を達成`;
-    } else if (remaining === 1) {
-      progressMsg = "FINAL — あと1問正解で宿題クリア";
-    } else if (remaining <= 5) {
-      progressMsg = `ゴール目前・残り ${remaining} 問`;
-    } else if (isHot) {
-      progressMsg = `後半戦・残り ${remaining} 問`;
-    } else {
-      progressMsg = `残り ${remaining} 問連続正解でクリア`;
-    }
-  }
 
   let milestoneMessage = "";
   if (answered && lastResult?.isCorrect) {
@@ -129,108 +109,18 @@ export function PlayScreen({
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.22 }}
     >
-      {/* 上部ミニマルヘッダー＋精密20マストラック */}
-      <header className="play-header">
-        <div className="play-topbar">
-          <div className="play-topbar-left">
-            <button
-              type="button"
-              className="ghost-toggle"
-              onClick={onRequestExit}
-              title="トップへ戻る"
-            >
-              <ArrowLeft size={14} />
-              <span>終了</span>
-            </button>
-            <span className="player-tag">{studentName}</span>
-          </div>
-
-          <div className="play-topbar-right">
-            <button
-              type="button"
-              className="ghost-toggle"
-              onClick={onToggleSound}
-              aria-label="効果音切替"
-            >
-              {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-              <span>{soundEnabled ? "音ON" : "音OFF"}</span>
-            </button>
-
-            <div
-              className={`streak-readout${
-                isReach ? " is-reach" : isHot ? " is-hot" : ""
-              }`}
-              aria-live="polite"
-            >
-              <span className="streak-readout-label font-mono">STREAK</span>
-              <span style={{ display: "inline-flex", overflow: "hidden", height: "22px" }}>
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span
-                    key={streak}
-                    className="streak-readout-num font-mono"
-                    initial={{ y: streak === 0 ? -18 : 18, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: streak === 0 ? 18 : -18, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                  >
-                    {String(streak).padStart(2, "0")}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <span className="streak-readout-total font-mono">/ {targetStreak}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 5問区切りの精密20マストラック */}
-        <div className="streak-track-wrap">
-          <div
-            className="streak-track"
-            style={{ gridTemplateColumns: `repeat(${targetStreak}, 1fr)` }}
-            aria-label="連続正解ゲージ"
-          >
-            {Array.from({ length: targetStreak }).map((_, idx) => {
-              const filled = idx < streak;
-              const isCurrent = idx === streak && !answered;
-              const isGroupEnd = (idx + 1) % 5 === 0 && idx + 1 < targetStreak;
-              const fillTier =
-                streak >= Math.ceil(targetStreak * 0.75)
-                  ? " tier-high"
-                  : streak >= Math.ceil(targetStreak * 0.5)
-                    ? " tier-mid"
-                    : "";
-
-              return (
-                <div
-                  key={idx}
-                  className={`streak-cell${isCurrent ? " is-current" : ""}${
-                    isGroupEnd ? " group-gap" : ""
-                  }`}
-                >
-                  {filled && (
-                    <motion.div
-                      className={`streak-cell-fill${fillTier}`}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.22, ease: "easeOut" }}
-                      style={{ originX: 0 }}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="streak-meta">
-            <span className={`streak-meta-status${isReach ? " is-reach" : ""}`}>
-              {progressMsg}
-            </span>
-            <span className="font-mono">
-              解答 {totalAnswered} / ミス {missCount}
-            </span>
-          </div>
-        </div>
-      </header>
+      {/* 上部4段階アニメーションHUD */}
+      <StreakHud
+        studentName={studentName}
+        streak={streak}
+        targetStreak={targetStreak}
+        totalAnswered={totalAnswered}
+        missCount={missCount}
+        answered={answered}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        onRequestExit={onRequestExit}
+      />
 
       {/* 1問1画面ステージ */}
       <AnimatePresence mode="wait">
