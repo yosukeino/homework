@@ -2942,6 +2942,38 @@ button:disabled {
    Responsive (Mobile)
    ========================================================================== */
 @media (max-width: 620px) {
+  .vocab-pair-grid {
+    gap: 32px;
+  }
+
+  .vocab-pair-btn {
+    padding: 11px 10px;
+    min-height: 52px;
+    font-size: 13.5px;
+  }
+
+  .vocab-pair-btn.is-en {
+    font-size: 15.5px;
+    padding-right: 16px;
+  }
+
+  .vocab-pair-btn.is-ja {
+    padding-left: 16px;
+  }
+
+  .vocab-pair-pin {
+    width: 10px;
+    height: 10px;
+  }
+
+  .vocab-pair-pin.is-right-pin {
+    right: -6px;
+  }
+
+  .vocab-pair-pin.is-left-pin {
+    left: -6px;
+  }
+
   .sg-box {
     padding: 12px 12px 10px;
   }
@@ -4141,39 +4173,123 @@ button:disabled {
   color: var(--ink-secondary);
 }
 
+.vocab-pair-board {
+  position: relative;
+}
+
+.vocab-pair-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
 .vocab-pair-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 58px;
 }
 
 .vocab-pair-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .vocab-pair-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
-  min-height: 56px;
+  min-height: 58px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--line-strong);
   background: #ffffff;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
+  box-shadow: var(--shadow-key);
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
 }
 
 .vocab-pair-btn.is-en {
   font-size: 18px;
   font-weight: 800;
+  padding-right: 22px;
+}
+
+.vocab-pair-btn.is-ja {
+  padding-left: 22px;
+}
+
+.vocab-pair-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.vocab-pair-check {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+/* カード左右の接続ピン（結び目ドット） */
+.vocab-pair-pin {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid var(--line-strong);
+  background: #ffffff;
+  transform: translateY(-50%);
+  z-index: 5;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vocab-pair-pin.is-right-pin {
+  right: -7px;
+}
+
+.vocab-pair-pin.is-left-pin {
+  left: -7px;
+}
+
+.vocab-pair-pin.is-waiting {
+  border-color: var(--brand);
+  background: var(--brand);
+  transform: translateY(-50%) scale(1.22);
+  box-shadow: 0 0 0 5px rgba(15, 104, 83, 0.22);
+  animation: pairPinPulse 1s ease infinite;
+}
+
+.vocab-pair-pin.is-linked {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.vocab-pair-pin.is-wrong {
+  border-color: var(--ng);
+  background: var(--ng);
+}
+
+@keyframes pairPinPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(15, 104, 83, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(15, 104, 83, 0.04);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -4187,15 +4303,20 @@ button:disabled {
   border-color: var(--brand);
   background: var(--brand-soft);
   color: var(--brand);
-  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
+  box-shadow: 0 0 0 2.5px rgba(15, 104, 83, 0.18);
 }
 
 .vocab-pair-btn.is-matched {
   border-color: #a6deb9;
   background: var(--ok-soft);
   color: var(--ok);
-  opacity: 0.45;
+  opacity: 0.94;
+  box-shadow: none;
   cursor: default;
+}
+
+.vocab-pair-btn.is-connected {
+  border-width: 2px;
 }
 
 .vocab-pair-btn.is-wrong {

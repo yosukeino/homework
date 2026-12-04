@@ -34,6 +34,7 @@ import type {
 import type { VocabCourseDefinition, VocabItem } from "@/types/vocab";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { MiniRankingCard } from "./MiniRankingCard";
+import { VocabPairMatchBoard } from "./VocabPairMatchBoard";
 import { VocabWordListModal } from "./VocabWordListModal";
 
 type ScreenPhase = "start" | "play" | "clear";
@@ -1161,7 +1162,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         if (nextMatched.length >= currentStep.words.length) {
           setTimeout(() => {
             advanceStep();
-          }, 520);
+          }, 780);
         }
       } else {
         const nextMiss = missCount + 1;
@@ -1693,78 +1694,20 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                   </div>
                 )}
 
-                {/* === MODE A: ペアマッチ早消し === */}
+                {/* === MODE A: ペアマッチ（糸でつなぐ） === */}
                 {currentStep.kind === "pair-match" && (
-                  <div className="vocab-pair-stage">
-                    <div className="vocab-pair-head">
-                      <p className="vocab-pair-instruction">
-                        英語と日本語のペアをタップして全部消そう！（ラウンド {currentStep.roundNum} /{" "}
-                        {currentStep.totalRounds}）
-                      </p>
-                    </div>
-
-                    <div className="vocab-pair-grid">
-                      <div className="vocab-pair-col">
-                        {currentStep.leftOrder.map((item) => {
-                          const isMatched = matchedIds.includes(item.id);
-                          const isSelected = selectedLeftId === item.id;
-                          const isWrong = wrongPairIds?.left === item.id;
-                          return (
-                            <motion.button
-                              key={`L-${item.id}`}
-                              type="button"
-                              disabled={isMatched}
-                              animate={isWrong ? { x: [0, -6, 6, -4, 4, 0] } : {}}
-                              transition={{ duration: 0.3 }}
-                              className={`vocab-pair-btn is-en${
-                                isMatched
-                                  ? " is-matched"
-                                  : isWrong
-                                    ? " is-wrong"
-                                    : isSelected
-                                      ? " is-selected"
-                                      : ""
-                              }`}
-                              onClick={() => handleTapLeft(item.id)}
-                            >
-                              <span className="font-en">{item.word}</span>
-                              {isMatched && <Check size={15} />}
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="vocab-pair-col">
-                        {currentStep.rightOrder.map((item) => {
-                          const isMatched = matchedIds.includes(item.id);
-                          const isSelected = selectedRightId === item.id;
-                          const isWrong = wrongPairIds?.right === item.id;
-                          return (
-                            <motion.button
-                              key={`R-${item.id}`}
-                              type="button"
-                              disabled={isMatched}
-                              animate={isWrong ? { x: [0, -6, 6, -4, 4, 0] } : {}}
-                              transition={{ duration: 0.3 }}
-                              className={`vocab-pair-btn is-ja${
-                                isMatched
-                                  ? " is-matched"
-                                  : isWrong
-                                    ? " is-wrong"
-                                    : isSelected
-                                      ? " is-selected"
-                                      : ""
-                              }`}
-                              onClick={() => handleTapRight(item.id)}
-                            >
-                              <span>{item.ja}</span>
-                              {isMatched && <Check size={15} />}
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
+                  <VocabPairMatchBoard
+                    roundNum={currentStep.roundNum}
+                    totalRounds={currentStep.totalRounds}
+                    leftOrder={currentStep.leftOrder}
+                    rightOrder={currentStep.rightOrder}
+                    matchedIds={matchedIds}
+                    selectedLeftId={selectedLeftId}
+                    selectedRightId={selectedRightId}
+                    wrongPairIds={wrongPairIds}
+                    onTapLeft={handleTapLeft}
+                    onTapRight={handleTapRight}
+                  />
                 )}
 
                 {/* === MODE B: スピード4択 / 音声4択 / 例文穴埋め / リベンジ4択 === */}
