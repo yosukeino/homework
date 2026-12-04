@@ -1,4 +1,10 @@
 import { ALL_DRILLS } from "@/data/drills";
+import {
+  GENERAL_VERB_QUESTIONS,
+  GENERAL_VERB_TARGET_STREAK,
+  GENERAL_VERB_UNIT_NAME,
+  GENERAL_VERB_UNIT_SLUG,
+} from "@/data/generalVerbOrder";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
 import { ALL_VOCAB_COURSES } from "@/data/vocab";
 
@@ -19,7 +25,7 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
     label: "中学1年",
     enLabel: "GRADE 1",
     eikenTag: "英検5級目安",
-    description: "英語の基礎固め。英単語サーキット・be動詞・文法マラソン・人称代名詞をテンポよく演習。",
+    description: "英語の基礎固め。英単語サーキット・be動詞・一般動詞並び替え・文法マラソン・人称代名詞をテンポよく演習。",
     accent: "j1",
   },
   {
@@ -105,6 +111,21 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     poolCount: drill.questions.length,
     targetStreak: drill.targetStreak,
   })),
+  {
+    slug: GENERAL_VERB_UNIT_SLUG,
+    href: `/drills/${GENERAL_VERB_UNIT_SLUG}`,
+    grade: "中1英語",
+    gradeKeys: ["j1"],
+    unitName: GENERAL_VERB_UNIT_NAME,
+    shortTitle: "一般動詞・三単現（語順ブロック並び替え）",
+    formatTag: "ブロック並び替え",
+    formatTone: "tile",
+    summary:
+      "肯定・三単現・否定・疑問文を単語ブロックのタップ＆ドラッグで組み立て。完成英文の英語音声付き。",
+    topics: ["三単現 -s / -es", "don't / doesn't", "Do / Does疑問文", "タップ＆ドラッグ"],
+    poolCount: GENERAL_VERB_QUESTIONS.length,
+    targetStreak: GENERAL_VERB_TARGET_STREAK,
+  },
   {
     slug: "irregular-tiles",
     href: "/drills/irregular-tiles",

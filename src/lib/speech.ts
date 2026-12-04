@@ -60,6 +60,32 @@ export function stopSpeech() {
 }
 
 /**
+ * 英文1文を自然なスピードで英語読み上げします。
+ */
+export function speakEnglishSentence(sentence: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  stopSpeech();
+  const voice = pickEnglishVoice();
+  const utter = new SpeechSynthesisUtterance(sentence);
+  utter.lang = "en-US";
+  utter.rate = 0.94;
+  utter.pitch = 1.0;
+  if (voice) utter.voice = voice;
+  activeUtterances = [utter];
+  utter.onend = () => {
+    activeUtterances = [];
+  };
+  utter.onerror = () => {
+    activeUtterances = [];
+  };
+  try {
+    window.speechSynthesis.speak(utter);
+  } catch {
+    activeUtterances = [];
+  }
+}
+
+/**
  * 指定パスの MP3 音声ファイル（例：/audio/relm-test.mp3）を再生します。
  */
 export function playAudioUrl(
