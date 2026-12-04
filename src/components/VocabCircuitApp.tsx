@@ -1865,11 +1865,14 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
                         return (
                           <button
-                            key={`${idx}-${choice}`}
+                            key={`${isRevengePhase ? "rev" : "main"}-${stepIdx}-${idx}-${choice}`}
                             type="button"
                             className={btnClass}
                             disabled={stepAnswered}
-                            onClick={() => handleSelectChoice(idx)}
+                            onClick={(e) => {
+                              e.currentTarget.blur();
+                              handleSelectChoice(idx);
+                            }}
                           >
                             <span className="keycap">{CHOICE_LETTERS[idx]}</span>
                             <span className="choice-text">{choice}</span>

@@ -799,11 +799,22 @@ button:disabled {
   transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.12s ease, transform 0.1s ease;
 }
 
-.choice-key:hover:not(:disabled) {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  box-shadow: var(--shadow-key-hover);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .choice-key:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper-subtle);
+    box-shadow: 0 3px 0 rgba(23, 25, 28, 0.22);
+    transform: translateY(-1px);
+  }
+}
+
+.choice-key:focus {
+  outline: none;
+}
+
+.choice-key:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .choice-key:active:not(:disabled) {
@@ -1787,11 +1798,13 @@ button:disabled {
   transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.1s ease, opacity 0.15s ease;
 }
 
-.letter-tile:hover:not(:disabled) {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  box-shadow: var(--shadow-key-hover);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .letter-tile:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper-subtle);
+    box-shadow: 0 3px 0 rgba(23, 25, 28, 0.22);
+    transform: translateY(-1px);
+  }
 }
 
 .letter-tile:active:not(:disabled) {
@@ -2495,10 +2508,12 @@ button:disabled {
   transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.12s ease, opacity 0.14s ease;
 }
 
-.word-block:hover {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  box-shadow: var(--shadow-key-hover);
+@media (hover: hover) and (pointer: fine) {
+  .word-block:hover {
+    border-color: var(--ink);
+    background: var(--paper-subtle);
+    box-shadow: 0 3px 0 rgba(23, 25, 28, 0.22);
+  }
 }
 
 .word-block:active {
@@ -4161,9 +4176,11 @@ button:disabled {
   font-weight: 800;
 }
 
-.vocab-pair-btn:hover:not(:disabled) {
-  border-color: var(--brand);
-  background: #f8fbff;
+@media (hover: hover) and (pointer: fine) {
+  .vocab-pair-btn:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper-subtle);
+  }
 }
 
 .vocab-pair-btn.is-selected {
@@ -4270,10 +4287,12 @@ button:disabled {
   transition: transform 0.1s ease, background 0.12s ease;
 }
 
-.vocab-letter-tile:hover:not(:disabled) {
-  border-color: var(--brand);
-  background: #f5f9ff;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .vocab-letter-tile:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--paper-subtle);
+    transform: translateY(-1px);
+  }
 }
 
 .vocab-letter-tile.is-used {

@@ -77,6 +77,13 @@ export function PlayScreen({
   const actionsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    // 問題が切り替わったら前問ボタンのフォーカス残りを確実に解除
+    if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }, [questionIndex]);
+
+  useEffect(() => {
     if (answered && actionsRef.current) {
       const timer = setTimeout(() => {
         actionsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
