@@ -348,11 +348,9 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
         playSoundEffect("correct", soundEnabled);
       }
 
-      // 正解直後に「原形 → 過去形 → 過去分詞」をリズミカルに英語読み上げ
+      // 正解直後に「原形, 過去形, 過去分詞」のElevenLabs音声を同期再生（Safariブロック防止）
       if (soundEnabled) {
-        setTimeout(() => {
-          speakVerbTriplet(currentVerb, setSpeakingBeat);
-        }, 180);
+        speakVerbTriplet(currentVerb, setSpeakingBeat);
       }
     } else {
       const lost = streak;
@@ -368,11 +366,9 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
       });
       playSoundEffect("wrong", soundEnabled);
 
-      // 不正解時も正しいリズムを耳で確認できるよう少し間を置いて再生
+      // 不正解時も正しいリズムを耳で確認できるよう同期再生
       if (soundEnabled) {
-        setTimeout(() => {
-          speakVerbTriplet(currentVerb, setSpeakingBeat);
-        }, 420);
+        speakVerbTriplet(currentVerb, setSpeakingBeat);
       }
     }
   }, [

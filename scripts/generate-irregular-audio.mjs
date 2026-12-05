@@ -17,7 +17,8 @@ import { IRREGULAR_VERBS } from "../src/data/irregularVerbs.ts";
 
 const API_KEY = (process.env.ELEVENLABS_API_KEY || "").trim();
 const VOICE_ID = (process.env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM").trim();
-const MODEL_ID = (process.env.ELEVENLABS_MODEL_ID || "eleven_multilingual_v2").trim();
+const MODEL_ID = (process.env.ELEVENLABS_MODEL_ID || "eleven_v3").trim();
+const SPEECH_SPEED = Number(process.env.ELEVENLABS_SPEED || "0.85");
 const FORCE_REGEN = process.env.FORCE_REGEN === "1";
 
 if (!API_KEY) {
@@ -59,8 +60,7 @@ async function generateOne(verb) {
         voice_settings: {
           stability: 0.5,
           similarity_boost: 0.75,
-          style: 0.0,
-          use_speaker_boost: true,
+          speed: SPEECH_SPEED,
         },
       }),
     }

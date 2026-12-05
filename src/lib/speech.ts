@@ -233,38 +233,28 @@ export function speakVerbTriplet(
       const voice = pickEnglishVoice();
 
       // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
-      const spokenWords = [
-        verb.base,
-        verb.base === "read" ? "red" : verb.past,
-        verb.base === "read" ? "red" : verb.pp,
-      ];
+      const p2 = verb.base === "read" ? "red" : verb.past;
+      const p3 = verb.base === "read" ? "red" : verb.pp;
+      const utter = new SpeechSynthesisUtterance(`${verb.base}, ${p2}, ${p3}`);
+      utter.lang = "en-US";
+      utter.rate = 0.85;
+      utter.pitch = 1.0;
+      if (voice) utter.voice = voice;
 
-      const list: SpeechSynthesisUtterance[] = [];
-      spokenWords.forEach((word, idx) => {
-        const utter = new SpeechSynthesisUtterance(word);
-        utter.lang = "en-US";
-        utter.rate = 0.96;
-        utter.pitch = 1.0;
-        if (voice) utter.voice = voice;
+      utter.onstart = () => onBeat?.(0);
+      utter.onend = () => {
+        activeUtterances = [];
+        onBeat?.(null);
+        onEnd?.();
+      };
+      utter.onerror = () => {
+        activeUtterances = [];
+        onBeat?.(null);
+        onEnd?.();
+      };
 
-        utter.onstart = () => onBeat?.(idx);
-        if (idx === spokenWords.length - 1) {
-          utter.onend = () => {
-            activeUtterances = [];
-            onBeat?.(null);
-            onEnd?.();
-          };
-          utter.onerror = () => {
-            activeUtterances = [];
-            onBeat?.(null);
-            onEnd?.();
-          };
-        }
-        list.push(utter);
-      });
-
-      activeUtterances = list;
-      list.forEach((u) => synth.speak(u));
+      activeUtterances = [utter];
+      synth.speak(utter);
     }, 65);
   };
 
@@ -275,7 +265,7 @@ export function speakVerbTriplet(
   }
 
   const cleanBase = verb.base.trim().toLowerCase();
-  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3?v=2`;
+  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3?v=3`;
 
   let settled = false;
   let lastBeat = -1;
