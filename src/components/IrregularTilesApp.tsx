@@ -22,6 +22,8 @@ import {
 } from "@/data/irregularVerbs";
 import { playSoundEffect } from "@/lib/sound";
 import { speakVerbTriplet, stopSpeech } from "@/lib/speech";
+import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
+import { useStudyTracker } from "@/lib/useStudyTracker";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { IrregularVerbListModal } from "./IrregularVerbListModal";
 import { MiniRankingCard } from "./MiniRankingCard";
@@ -104,6 +106,7 @@ interface IrregularTilesAppProps {
 
 export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
   const targetStreak = IRREGULAR_TARGET_STREAK;
+  const tracker = useStudyTracker("irregular-tiles");
 
   const [screen, setScreen] = useState<ScreenPhase>("start");
   const [nameInput, setNameInput] = useState("");
@@ -149,7 +152,17 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     } catch {
       // ignore
     }
-    return () => stopSpeech();
+    const saved = loadLocalStudent();
+    if (saved?.displayName) {
+      setNameInput(saved.displayName);
+    }
+    const unsub = subscribeLocalStudent((session) => {
+      if (session?.displayName) setNameInput(session.displayName);
+    });
+    return () => {
+      unsub();
+      stopSpeech();
+    };
   }, []);
 
   const updateBestStreak = useCallback((next: number) => {
@@ -196,23 +209,28 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     return v;
   }, []);
 
-  const prepareQuestion = useCallback((verb: IrregularVerb, nextIndex: number) => {
-    stopSpeech();
-    setSpeakingBeat(null);
-    setCurrentVerb(verb);
-    setPastTiles(buildTilesForWord(verb.past, `p-${nextIndex}`));
-    setPpTiles(buildTilesForWord(verb.pp, `pp-${nextIndex}`));
-    setPastPicked([]);
-    setPpPicked([]);
-    setActiveSlot("past");
-    setAnswered(false);
-    setLastResult(null);
-    setQuestionIndex(nextIndex);
-  }, []);
+  const prepareQuestion = useCallback(
+    (verb: IrregularVerb, nextIndex: number) => {
+      stopSpeech();
+      setSpeakingBeat(null);
+      setCurrentVerb(verb);
+      setPastTiles(buildTilesForWord(verb.past, `p-${nextIndex}`));
+      setPpTiles(buildTilesForWord(verb.pp, `pp-${nextIndex}`));
+      setPastPicked([]);
+      setPpPicked([]);
+      setActiveSlot("past");
+      setAnswered(false);
+      setLastResult(null);
+      setQuestionIndex(nextIndex);
+      tracker.markQuestionStart();
+    },
+    [tracker]
+  );
 
   const startChallenge = useCallback(
     (name: string) => {
       setStudentName(name);
+      tracker.beginSession(name);
       deckRef.current = [];
       lastVerbIdRef.current = null;
       startedAtRef.current = Date.now();
@@ -229,7 +247,7 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
       setScreen("play");
       window.scrollTo({ top: 0, behavior: "instant" });
     },
-    [drawNextVerb, prepareQuestion]
+    [drawNextVerb, prepareQuestion, tracker]
   );
 
   const submitClearRecord = useCallback(async (record: ClearSubmissionPayload) => {
@@ -326,6 +344,7 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
 
     setAnswered(true);
     setTotalAnswered((prev) => prev + 1);
+    tracker.recordAnswer(isCorrect);
 
     if (isCorrect) {
       const nextStreak = streak + 1;
@@ -381,6 +400,7 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     targetStreak,
     soundEnabled,
     updateBestStreak,
+    tracker,
   ]);
 
   const handleNext = useCallback(() => {
@@ -394,16 +414,23 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
         1,
         Math.round((finishedAt.getTime() - startedAtRef.current) / 1000)
       );
+      const elapsedText = formatElapsed(elapsedSeconds);
+      tracker.recordClear({
+        missCount,
+        elapsedSeconds,
+        elapsedText,
+      });
       const record: ClearSubmissionPayload = {
         submissionId: generateSubmissionId(),
         unitSlug: "irregular-tiles",
         studentName,
+        studentId: tracker.getStudentId(),
         unitName: UNIT_NAME,
         targetStreak,
         totalAnswered,
         missCount,
         elapsedSeconds,
-        elapsedText: formatElapsed(elapsedSeconds),
+        elapsedText,
         clearedAtIso: finishedAt.toISOString(),
         clearedAtDisplay: formatDateTimeJP(finishedAt),
       };
@@ -426,6 +453,7 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     drawNextVerb,
     prepareQuestion,
     questionIndex,
+    tracker,
   ]);
 
   // PCキーボード入力も文字タイルに連動させる

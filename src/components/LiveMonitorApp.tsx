@@ -375,6 +375,14 @@ export function LiveMonitorApp() {
         </div>
 
         <div className="live-toolbar">
+          <Link
+            href="/teacher"
+            className="ghost-toggle"
+            style={{ textDecoration: "none", color: "var(--ink)" }}
+          >
+            <span>生徒管理 (/teacher)</span>
+          </Link>
+
           <button
             type="button"
             className={`ghost-toggle${shareSafeMode ? " is-active-toggle" : ""}`}

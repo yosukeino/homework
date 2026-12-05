@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { GraduationCap, Trophy } from "lucide-react";
 import { PortalCatalog } from "@/components/PortalCatalog";
+import {
+  PortalHeaderAccountLink,
+  PortalStudentBanner,
+} from "@/components/PortalStudentBar";
 import { GRADE_SECTIONS, HOMEWORK_UNITS } from "@/lib/units";
 
 export const dynamic = "force-dynamic";
@@ -19,14 +23,17 @@ export default function PortalHomePage() {
           </div>
         </div>
 
-        <Link
-          href="/rankings"
-          className="ghost-toggle"
-          style={{ textDecoration: "none", color: "var(--ink)" }}
-        >
-          <Trophy size={14} color="var(--ochre)" />
-          <span>ランキング</span>
-        </Link>
+        <div className="inoclass-topbar-actions">
+          <PortalHeaderAccountLink />
+          <Link
+            href="/rankings"
+            className="ghost-toggle"
+            style={{ textDecoration: "none", color: "var(--ink)" }}
+          >
+            <Trophy size={14} color="var(--ochre)" />
+            <span>ランキング</span>
+          </Link>
+        </div>
       </header>
 
       <section className="sheet portal-sheet inoclass-portal-sheet">
@@ -52,6 +59,8 @@ export default function PortalHomePage() {
             </div>
           </div>
         </div>
+
+        <PortalStudentBanner />
 
         <PortalCatalog sections={GRADE_SECTIONS} units={HOMEWORK_UNITS} />
       </section>

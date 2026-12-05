@@ -6,6 +6,7 @@ export interface HomeworkClearRow {
   unit_slug: string;
   unit_name: string;
   student_name: string;
+  student_id?: string | null;
   target_streak: number;
   total_answered: number;
   miss_count: number;
@@ -17,6 +18,7 @@ export interface HomeworkClearRow {
 export interface RankingEntry {
   rank: number;
   studentName: string;
+  studentId?: string | null;
   missCount: number;
   elapsedSeconds: number;
   elapsedText: string;
@@ -71,8 +73,10 @@ export function buildBestRankings(rows: HomeworkClearRow[]): RankingEntry[] {
   >();
 
   for (const row of rows) {
-    const key = normalizeStudentKey(row.student_name);
-    if (!key) continue;
+    const key = row.student_id
+      ? `id:${row.student_id}`
+      : `name:${normalizeStudentKey(row.student_name)}`;
+    if (!row.student_id && !normalizeStudentKey(row.student_name)) continue;
 
     const existing = bestByStudent.get(key);
     if (!existing) {
@@ -104,6 +108,7 @@ export function buildBestRankings(rows: HomeworkClearRow[]): RankingEntry[] {
     return {
       rank: currentRank,
       studentName: best.student_name,
+      studentId: best.student_id ?? null,
       missCount: best.miss_count,
       elapsedSeconds: best.elapsed_seconds,
       elapsedText: best.elapsed_text,

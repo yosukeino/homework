@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
+  User,
 } from "lucide-react";
 import type { ClearSubmissionPayload } from "@/app/api/submit/route";
 import { ConfettiCanvas } from "./ConfettiCanvas";
@@ -212,11 +213,19 @@ export function ClearScreen({
             </Link>
           </div>
 
-          <div style={{ marginTop: "10px" }}>
+          <div className="cert-actions" style={{ marginTop: "10px" }}>
+            <Link
+              href="/me"
+              className="btn-paper-outline"
+              style={{ textDecoration: "none" }}
+            >
+              <User size={15} />
+              <span>マイページ（自分のきろく）</span>
+            </Link>
             <Link
               href="/"
               className="btn-paper-outline"
-              style={{ textDecoration: "none", width: "100%" }}
+              style={{ textDecoration: "none" }}
             >
               <Home size={15} />
               <span>Inoclass トップに戻る</span>

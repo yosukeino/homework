@@ -10,6 +10,7 @@ export interface ClearSubmissionPayload {
   submissionId: string;
   unitSlug: string;
   studentName: string;
+  studentId?: string | null;
   unitName: string;
   targetStreak: number;
   totalAnswered: number;
@@ -78,7 +79,14 @@ export async function POST(req: NextRequest) {
 
     // 1. Supabase への保存 & 最新順位計算
     if (supabase) {
-      const row: HomeworkClearRow = {
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const validStudentId =
+        typeof body.studentId === "string" && uuidRegex.test(body.studentId.trim())
+          ? body.studentId.trim()
+          : null;
+
+      const baseRow: HomeworkClearRow = {
         submission_id: submissionId,
         unit_slug: unitSlug,
         unit_name: unitName,
@@ -91,9 +99,21 @@ export async function POST(req: NextRequest) {
         cleared_at: clearedAtIso,
       };
 
-      const { error: upsertError } = await supabase
+      const rowToSave: HomeworkClearRow = validStudentId
+        ? { ...baseRow, student_id: validStudentId }
+        : baseRow;
+
+      let { error: upsertError } = await supabase
         .from("homework_clears")
-        .upsert(row, { onConflict: "submission_id", ignoreDuplicates: true });
+        .upsert(rowToSave, { onConflict: "submission_id", ignoreDuplicates: true });
+
+      // スキーマ未適用時でもクリア提出が壊れないようにフォールバック
+      if (upsertError && validStudentId && upsertError.message?.includes("student_id")) {
+        const retry = await supabase
+          .from("homework_clears")
+          .upsert(baseRow, { onConflict: "submission_id", ignoreDuplicates: true });
+        upsertError = retry.error;
+      }
 
       if (upsertError) {
         errors.push(`Supabase保存エラー: ${upsertError.message}`);
@@ -101,21 +121,45 @@ export async function POST(req: NextRequest) {
         savedToSupabase = true;
 
         // 該当単元の最新ランキングから本人の順位を取得
-        const { data: unitRows, error: rankError } = await supabase
+        let rankRows: HomeworkClearRow[] | null = null;
+        let rankError: { message: string } | null = null;
+
+        const primaryRankRes = await supabase
           .from("homework_clears")
           .select(
-            "submission_id, unit_slug, unit_name, student_name, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
+            "submission_id, unit_slug, unit_name, student_name, student_id, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
           )
           .eq("unit_slug", unitSlug)
           .order("miss_count", { ascending: true })
           .order("elapsed_seconds", { ascending: true })
           .limit(2000);
 
-        if (!rankError && unitRows) {
-          const rankings = buildBestRankings(unitRows as HomeworkClearRow[]);
+        if (primaryRankRes.error && primaryRankRes.error.message?.includes("student_id")) {
+          const fallbackRankRes = await supabase
+            .from("homework_clears")
+            .select(
+              "submission_id, unit_slug, unit_name, student_name, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
+            )
+            .eq("unit_slug", unitSlug)
+            .order("miss_count", { ascending: true })
+            .order("elapsed_seconds", { ascending: true })
+            .limit(2000);
+          rankRows = (fallbackRankRes.data as HomeworkClearRow[] | null) ?? null;
+          rankError = fallbackRankRes.error;
+        } else {
+          rankRows = (primaryRankRes.data as HomeworkClearRow[] | null) ?? null;
+          rankError = primaryRankRes.error;
+        }
+
+        if (!rankError && rankRows) {
+          const rankings = buildBestRankings(rankRows);
           totalPlayers = rankings.length;
           const myKey = normalizeStudentKey(studentName);
-          const myEntry = rankings.find((r) => normalizeStudentKey(r.studentName) === myKey);
+          const myEntry = rankings.find(
+            (r) =>
+              (validStudentId && r.studentId === validStudentId) ||
+              normalizeStudentKey(r.studentName) === myKey
+          );
           if (myEntry) {
             rank = myEntry.rank;
           }

@@ -44,16 +44,37 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const { data, error } = await supabase
+    let data: HomeworkClearRow[] | null = null;
+    let error: { message: string } | null = null;
+
+    const primaryRes = await supabase
       .from("homework_clears")
       .select(
-        "submission_id, unit_slug, unit_name, student_name, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
+        "submission_id, unit_slug, unit_name, student_name, student_id, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
       )
       .eq("unit_slug", unitSlug)
       .order("miss_count", { ascending: true })
       .order("elapsed_seconds", { ascending: true })
       .order("cleared_at", { ascending: true })
       .limit(2000);
+
+    if (primaryRes.error && primaryRes.error.message?.includes("student_id")) {
+      const fallbackRes = await supabase
+        .from("homework_clears")
+        .select(
+          "submission_id, unit_slug, unit_name, student_name, target_streak, total_answered, miss_count, elapsed_seconds, elapsed_text, cleared_at"
+        )
+        .eq("unit_slug", unitSlug)
+        .order("miss_count", { ascending: true })
+        .order("elapsed_seconds", { ascending: true })
+        .order("cleared_at", { ascending: true })
+        .limit(2000);
+      data = (fallbackRes.data as HomeworkClearRow[] | null) ?? null;
+      error = fallbackRes.error;
+    } else {
+      data = (primaryRes.data as HomeworkClearRow[] | null) ?? null;
+      error = primaryRes.error;
+    }
 
     if (error) {
       return NextResponse.json<RankingsApiResponse>(

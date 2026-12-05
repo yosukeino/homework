@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BookOpen, Volume2, VolumeX } from "lucide-react";
+import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
 import type { DrillDefinition } from "@/types/drill";
 import { MiniRankingCard } from "./MiniRankingCard";
 
@@ -28,6 +29,18 @@ export function StartScreen({
 }: StartScreenProps) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const saved = loadLocalStudent();
+    if (saved?.displayName) {
+      setName(saved.displayName);
+    }
+    return subscribeLocalStudent((session) => {
+      if (session?.displayName) {
+        setName(session.displayName);
+      }
+    });
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();

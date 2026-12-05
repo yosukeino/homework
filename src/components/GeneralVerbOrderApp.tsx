@@ -26,6 +26,8 @@ import {
 } from "@/data/generalVerbOrder";
 import { playSoundEffect } from "@/lib/sound";
 import { speakEnglishSentence, stopSpeech } from "@/lib/speech";
+import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
+import { useStudyTracker } from "@/lib/useStudyTracker";
 import type { BadgeTone } from "@/types/drill";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { MiniRankingCard } from "./MiniRankingCard";
@@ -165,6 +167,7 @@ interface GeneralVerbOrderAppProps {
 
 export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderAppProps) {
   const targetStreak = GENERAL_VERB_TARGET_STREAK;
+  const tracker = useStudyTracker(GENERAL_VERB_UNIT_SLUG);
 
   const [screen, setScreen] = useState<ScreenPhase>("start");
   const [nameInput, setNameInput] = useState("");
@@ -216,7 +219,17 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
     } catch {
       // ignore
     }
-    return () => stopSpeech();
+    const saved = loadLocalStudent();
+    if (saved?.displayName) {
+      setNameInput(saved.displayName);
+    }
+    const unsub = subscribeLocalStudent((session) => {
+      if (session?.displayName) setNameInput(session.displayName);
+    });
+    return () => {
+      unsub();
+      stopSpeech();
+    };
   }, []);
 
   const updateBestStreak = useCallback((next: number) => {
@@ -263,22 +276,27 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
     return q;
   }, []);
 
-  const prepareQuestion = useCallback((q: WordOrderQuestion, nextIdx: number) => {
-    stopSpeech();
-    dragRef.current = null;
-    setDragView(null);
-    placedItemRefs.current.clear();
-    setCurrentQuestion(q);
-    setBankTokens(buildShuffledTokens(q.words, nextIdx));
-    setPlacedTokens([]);
-    setAnswered(false);
-    setOutcome(null);
-    setQuestionIndex(nextIdx);
-  }, []);
+  const prepareQuestion = useCallback(
+    (q: WordOrderQuestion, nextIdx: number) => {
+      stopSpeech();
+      dragRef.current = null;
+      setDragView(null);
+      placedItemRefs.current.clear();
+      setCurrentQuestion(q);
+      setBankTokens(buildShuffledTokens(q.words, nextIdx));
+      setPlacedTokens([]);
+      setAnswered(false);
+      setOutcome(null);
+      setQuestionIndex(nextIdx);
+      tracker.markQuestionStart();
+    },
+    [tracker]
+  );
 
   const startChallenge = useCallback(
     (name: string) => {
       setStudentName(name);
+      tracker.beginSession(name);
       deckRef.current = [];
       lastQuestionIdRef.current = null;
       startedAtRef.current = Date.now();
@@ -295,7 +313,7 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
       setScreen("play");
       window.scrollTo({ top: 0, behavior: "instant" });
     },
-    [drawNextQuestion, prepareQuestion]
+    [drawNextQuestion, prepareQuestion, tracker]
   );
 
   const submitClearRecord = useCallback(async (record: ClearSubmissionPayload) => {
@@ -542,6 +560,7 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
 
     setAnswered(true);
     setTotalAnswered((prev) => prev + 1);
+    tracker.recordAnswer(isCorrect);
 
     if (isCorrect) {
       const nextStreak = streak + 1;
@@ -580,6 +599,7 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
     targetStreak,
     soundEnabled,
     updateBestStreak,
+    tracker,
   ]);
 
   const handleNext = useCallback(() => {
@@ -592,16 +612,23 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
         1,
         Math.round((finishedAt.getTime() - startedAtRef.current) / 1000)
       );
+      const elapsedText = formatElapsed(elapsedSeconds);
+      tracker.recordClear({
+        missCount,
+        elapsedSeconds,
+        elapsedText,
+      });
       const record: ClearSubmissionPayload = {
         submissionId: generateSubmissionId(),
         unitSlug: GENERAL_VERB_UNIT_SLUG,
         studentName,
+        studentId: tracker.getStudentId(),
         unitName: GENERAL_VERB_UNIT_NAME,
         targetStreak,
         totalAnswered,
         missCount,
         elapsedSeconds,
-        elapsedText: formatElapsed(elapsedSeconds),
+        elapsedText,
         clearedAtIso: finishedAt.toISOString(),
         clearedAtDisplay: formatDateTimeJP(finishedAt),
       };
@@ -624,6 +651,7 @@ export function GeneralVerbOrderApp({ isStorageConfigured }: GeneralVerbOrderApp
     drawNextQuestion,
     prepareQuestion,
     questionIndex,
+    tracker,
   ]);
 
   // キーボード操作（Backspaceで1語戻す / Enterで判定・次へ / Escでモーダル閉じる）

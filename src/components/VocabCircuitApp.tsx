@@ -24,6 +24,8 @@ import type { ClearSubmissionPayload, SubmitApiResponse } from "@/app/api/submit
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import { playSoundEffect } from "@/lib/sound";
 import { playAudioUrl, playVocabAudio, stopSpeech } from "@/lib/speech";
+import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
+import { useStudyTracker } from "@/lib/useStudyTracker";
 import type {
   LiveAnswerEvent,
   LiveMissRecord,
@@ -339,6 +341,7 @@ interface VocabCircuitAppProps {
 }
 
 export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProps) {
+  const tracker = useStudyTracker(course.slug);
   const [screen, setScreen] = useState<ScreenPhase>("start");
   const [nameInput, setNameInput] = useState("");
   const [nameError, setNameError] = useState("");
@@ -422,6 +425,13 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
     } catch {
       // ignore
     }
+    const saved = loadLocalStudent();
+    if (saved?.displayName) {
+      setNameInput(saved.displayName);
+    }
+    return subscribeLocalStudent((session) => {
+      if (session?.displayName) setNameInput(session.displayName);
+    });
   }, [course.storageKey]);
 
   const setAudioMode = useCallback(
@@ -538,16 +548,18 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         Math.round((finishedAt.getTime() - startedAtRef.current) / 1000)
       );
 
+      const elapsedText = formatElapsed(elapsedSeconds);
       const record: ClearSubmissionPayload = {
         submissionId: generateSubmissionId(),
         unitSlug: course.slug,
         studentName: liveStudentNameRef.current,
+        studentId: tracker.getStudentId(),
         unitName: course.unitName,
         targetStreak: finalCleared,
         totalAnswered: Math.max(finalCleared, finalTotalAnswered),
         missCount: finalMissCount,
         elapsedSeconds,
-        elapsedText: formatElapsed(elapsedSeconds),
+        elapsedText,
         clearedAtIso: finishedAt.toISOString(),
         clearedAtDisplay: formatDateTimeJP(finishedAt),
       };
@@ -570,6 +582,11 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
       if (timerEnabled) {
         setWasPracticeRun(false);
+        tracker.recordClear({
+          missCount: finalMissCount,
+          elapsedSeconds,
+          elapsedText,
+        });
         setBestTimeSec((prev) => {
           if (prev !== null && prev <= elapsedSeconds) return prev;
           try {
@@ -582,6 +599,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         void submitClearRecord(record);
       } else {
         setWasPracticeRun(true);
+        tracker.flush(false);
         setSubmitStatus("demo");
       }
     },
@@ -593,6 +611,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       pushLiveUpdate,
       submitClearRecord,
       timerEnabled,
+      tracker,
     ]
   );
 
@@ -607,6 +626,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       setMatchedIds([]);
       setWrongPairIds(null);
       stepStartedAtRef.current = Date.now();
+      tracker.markQuestionStart();
 
       if (step.kind !== "pair-match") {
         setTimeLeftRatio(1);
@@ -619,7 +639,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         }
       }
     },
-    [audioEnabled, course.slug]
+    [audioEnabled, course.slug, tracker]
   );
 
   // プレイ中に音OFFにした場合、現在または後続のSTAGE 3（耳＆文脈）をスキップ
@@ -689,6 +709,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       const totalWords = getWordCountOfSteps(freshQueue);
 
       setStudentName(name);
+      tracker.beginSession(name);
       setQueue(freshQueue);
       setStepIdx(0);
       setIsRevengePhase(false);
@@ -740,7 +761,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
         });
       }
     },
-    [audioPref, course.words, prepareStepState, pushLiveUpdate]
+    [audioPref, course.words, prepareStepState, pushLiveUpdate, tracker]
   );
 
   const handleStartSubmit = (e: FormEvent) => {
@@ -792,6 +813,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
       const nextTotalAnswered = totalAnswered + 1;
       setTotalAnswered(nextTotalAnswered);
+      tracker.recordAnswer(isCorrect);
 
       const modeLabel = isRevengePhase
         ? "FINAL・リベンジ戦"
@@ -895,6 +917,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       plannedTotalWords,
       missCount,
       pushLiveUpdate,
+      tracker,
     ]
   );
 
@@ -1126,6 +1149,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
 
       const nextTotalAnswered = totalAnswered + 1;
       setTotalAnswered(nextTotalAnswered);
+      tracker.recordAnswer(leftId === rightId);
 
       if (leftId === rightId) {
         const nextMatched = [...matchedIds, leftId];
@@ -1229,6 +1253,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
       missCount,
       pushLiveUpdate,
       advanceStep,
+      tracker,
     ]
   );
 

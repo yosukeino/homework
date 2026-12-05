@@ -5,6 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import type { ClearSubmissionPayload, SubmitApiResponse } from "@/app/api/submit/route";
 import { CHOICE_LETTERS } from "@/data/pronouns";
 import { playSoundEffect } from "@/lib/sound";
+import { useStudyTracker } from "@/lib/useStudyTracker";
 import type { DrillDefinition, DrillQuestion } from "@/types/drill";
 import type {
   LiveAnswerEvent,
@@ -82,6 +83,7 @@ interface DrillChallengeAppProps {
 
 export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppProps) {
   const targetStreak = drill.targetStreak;
+  const tracker = useStudyTracker(drill.slug);
 
   const [screen, setScreen] = useState<ScreenPhase>("start");
   const [studentName, setStudentName] = useState("");
@@ -229,6 +231,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
     setAnswered(false);
     setLastResult(null);
     setQuestionIndex((prev) => prev + 1);
+    tracker.markQuestionStart();
 
     pushLiveUpdate({
       status: "playing",
@@ -239,11 +242,12 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
       lastEvent: liveLastEventRef.current,
       missHistory: liveMissHistoryRef.current,
     });
-  }, [drawNextQuestion, pushLiveUpdate, streak, totalAnswered, missCount]);
+  }, [drawNextQuestion, pushLiveUpdate, streak, totalAnswered, missCount, tracker]);
 
   const startChallenge = useCallback(
     (name: string) => {
       setStudentName(name);
+      tracker.beginSession(name);
       deckRef.current = [];
       lastQuestionIdRef.current = null;
       startedAtRef.current = Date.now();
@@ -282,7 +286,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
         missHistory: [],
       });
     },
-    [drawNextQuestion, pushLiveUpdate]
+    [drawNextQuestion, pushLiveUpdate, tracker]
   );
 
   const submitClearRecord = useCallback(async (record: ClearSubmissionPayload) => {
@@ -333,6 +337,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
 
       setAnswered(true);
       setTotalAnswered(nextTotalAnswered);
+      tracker.recordAnswer(isCorrect);
 
       if (isCorrect) {
         const nextStreak = streak + 1;
@@ -421,6 +426,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
       soundEnabled,
       updateBestStreak,
       pushLiveUpdate,
+      tracker,
     ]
   );
 
@@ -432,16 +438,23 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
         1,
         Math.round((finishedAt.getTime() - startedAtRef.current) / 1000)
       );
+      const elapsedText = formatElapsed(elapsedSeconds);
+      tracker.recordClear({
+        missCount,
+        elapsedSeconds,
+        elapsedText,
+      });
       const record: ClearSubmissionPayload = {
         submissionId: generateSubmissionId(),
         unitSlug: drill.slug,
         studentName,
+        studentId: tracker.getStudentId(),
         unitName: drill.unitName,
         targetStreak,
         totalAnswered,
         missCount,
         elapsedSeconds,
-        elapsedText: formatElapsed(elapsedSeconds),
+        elapsedText,
         clearedAtIso: finishedAt.toISOString(),
         clearedAtDisplay: formatDateTimeJP(finishedAt),
       };
@@ -463,6 +476,7 @@ export function DrillChallengeApp({ drill, isGasConfigured }: DrillChallengeAppP
     missCount,
     submitClearRecord,
     loadNextQuestion,
+    tracker,
   ]);
 
   const openHintIfAllowed = useCallback(() => {
