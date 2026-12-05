@@ -232,10 +232,12 @@ export function speakVerbTriplet(
       }
       const voice = pickEnglishVoice();
 
-      // "read" の過去形・過去分詞は音声合成に /red/ と読ませるため "red" を渡す
-      const p2 = verb.base === "read" ? "red" : verb.past;
-      const p3 = verb.base === "read" ? "red" : verb.pp;
-      const utter = new SpeechSynthesisUtterance(`${verb.base}, ${p2}, ${p3}`);
+      // "read" は原形 /riːd/、過去・過去分詞 /red/ を確実に読み分けさせる
+      const spokenLine =
+        verb.base === "read"
+          ? "reed, red, red"
+          : `${verb.base}, ${verb.past}, ${verb.pp}`;
+      const utter = new SpeechSynthesisUtterance(spokenLine);
       utter.lang = "en-US";
       utter.rate = 0.85;
       utter.pitch = 1.0;
@@ -265,7 +267,7 @@ export function speakVerbTriplet(
   }
 
   const cleanBase = verb.base.trim().toLowerCase();
-  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3?v=3`;
+  const src = `/audio/irregular-verbs/${encodeURIComponent(cleanBase)}.mp3?v=4`;
 
   let settled = false;
   let lastBeat = -1;

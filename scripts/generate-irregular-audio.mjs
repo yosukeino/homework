@@ -30,10 +30,11 @@ const outDir = path.resolve(process.cwd(), "public/audio/irregular-verbs");
 fs.mkdirSync(outDir, { recursive: true });
 
 function buildSpokenScript(verb) {
-  // read は過去形・過去分詞を /red/ と発音させるため "red" を渡す
-  const p2 = verb.base === "read" ? "red" : verb.past;
-  const p3 = verb.base === "read" ? "red" : verb.pp;
-  return `${verb.base}, ${p2}, ${p3}`;
+  // read は原形 /riːd/、過去・過去分詞 /red/ を確実に読み分けさせるため "reed, red, red" を渡す
+  if (verb.base === "read") {
+    return "reed, red, red";
+  }
+  return `${verb.base}, ${verb.past}, ${verb.pp}`;
 }
 
 async function generateOne(verb) {
