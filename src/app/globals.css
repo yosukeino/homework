@@ -6699,3 +6699,50 @@ button:disabled {
     font-size: 12px;
   }
 }
+
+
+/* Primary Brand Button & Field Error (shared across /me, /teacher, portal) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 0 #094436;
+  transition: background-color 0.14s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-hover);
+  }
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #094436;
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ng);
+}
+
+.choice-key.is-slot-picked .keycap {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+}

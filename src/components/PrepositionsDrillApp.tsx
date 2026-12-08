@@ -792,50 +792,58 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                   </div>
                 </div>
 
-                <form className="start-form-box" onSubmit={handleStartSubmit} noValidate>
-                  <label htmlFor="prep-student-name" className="field-label">
-                    生徒氏名（ランキング・提出確認用）
-                  </label>
+                <form className="entry-form" onSubmit={handleStartSubmit} noValidate>
+                  <div>
+                    <div className="field-head">
+                      <label htmlFor="prep-student-name" className="field-label">
+                        氏名
+                      </label>
+                      <span className="field-note">提出確認・ランキング表示に使います</span>
+                    </div>
 
-                  <div className="name-form-row">
-                    <input
-                      id="prep-student-name"
-                      type="text"
-                      className="name-input"
-                      placeholder="例：山田 太郎"
-                      value={nameInput}
-                      onChange={(e) => {
-                        setNameInput(e.target.value);
-                        if (nameError) setNameError("");
-                      }}
-                      maxLength={40}
-                      autoComplete="name"
-                    />
-                    <button type="submit" className="btn-primary">
-                      <span>スタート</span>
-                      <ArrowRight size={16} />
-                    </button>
-                  </div>
+                    <div className="name-row">
+                      <input
+                        id="prep-student-name"
+                        type="text"
+                        className={`name-input${nameError ? " input-error" : ""}`}
+                        placeholder="例：山田 太郎"
+                        value={nameInput}
+                        onChange={(e) => {
+                          setNameInput(e.target.value);
+                          if (nameError) setNameError("");
+                        }}
+                        maxLength={40}
+                        autoComplete="name"
+                      />
+                      <button type="submit" className="btn-ink">
+                        <span>開始する</span>
+                        <ArrowRight size={17} />
+                      </button>
+                    </div>
 
-                  {nameError && <p className="field-error">{nameError}</p>}
-
-                  <div className="start-footer-bar">
-                    <button
-                      type="button"
-                      className="ghost-toggle"
-                      onClick={() => setHintModalOpen(true)}
-                    >
-                      <BookOpen size={14} />
-                      <span>開始前に「前置詞ルール表」を見る</span>
-                    </button>
-
-                    {bestStreak > 0 && (
-                      <span className="best-record-pill font-mono">
-                        自己ベスト {bestStreak}/{targetStreak}
-                      </span>
-                    )}
+                    <p className="error-msg" role="alert">
+                      {nameError}
+                    </p>
                   </div>
                 </form>
+
+                <div className="start-footer">
+                  <button
+                    type="button"
+                    className="btn-paper-outline"
+                    onClick={() => setHintModalOpen(true)}
+                  >
+                    <BookOpen size={15} />
+                    <span>前置詞ルール表を確認</span>
+                  </button>
+
+                  <div className="record-stat">
+                    <span>この端末の最高連続</span>
+                    <strong className="font-mono">
+                      {String(bestStreak).padStart(2, "0")} / {targetStreak}
+                    </strong>
+                  </div>
+                </div>
 
                 <MiniRankingCard unitSlug={PREPOSITIONS_UNIT_SLUG} />
               </div>
@@ -868,66 +876,115 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
             />
 
             <AnimatePresence mode="wait">
-              <motion.div
+              <motion.article
                 key={`prep-q-${questionIndex}`}
-                className="sheet question-sheet"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
+                className={`sheet question-stage${
+                  answered
+                    ? outcome?.isCorrect
+                      ? " state-correct"
+                      : " state-wrong"
+                    : ""
+                }`}
+                initial={{ opacity: 0, x: 18 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
               >
                 {/* カテゴリ＆形式ヘッダー */}
-                <div className="q-meta-row">
-                  <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
-                    <span className={`category-tag ${getToneTagClass(currentQuestion.badgeTone)}`}>
-                      {currentQuestion.category}
+                <div className="stage-head">
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span
+                      className={`stage-kicker${
+                        !answered && streak + 1 === targetStreak
+                          ? " is-reach"
+                          : !answered && streak + 1 >= Math.ceil(targetStreak * 0.75)
+                            ? " is-hot"
+                            : ""
+                      }`}
+                    >
+                      {answered
+                        ? outcome?.isCorrect
+                          ? `STEP ${String(streak).padStart(2, "0")} CLEARED`
+                          : "STREAK RESET"
+                        : streak + 1 === targetStreak
+                          ? `FINAL QUESTION (${streak + 1} / ${targetStreak})`
+                          : `STEP ${String(streak + 1).padStart(2, "0")} / ${targetStreak}`}
                     </span>
                     {renderFormatBadge(currentQuestion)}
                   </div>
-                  <span className="q-num font-mono">Q.{questionIndex}</span>
+
+                  <span className="stage-qnum font-mono">
+                    Q.{String(questionIndex).padStart(2, "0")}
+                  </span>
                 </div>
 
                 {/* ---------- 形式 1: 通常穴埋め ---------- */}
                 {currentQuestion.kind === "standard" && (
-                  <>
-                    {currentQuestion.dialogueBefore && (
-                      <div className="dialogue-prompt font-en">
-                        {currentQuestion.dialogueBefore}
+                  <div className="prompt-area">
+                    {currentQuestion.dialogueBefore ? (
+                      <div className="dialogue-box">
+                        <div className="dialogue-row">
+                          <span className="dialogue-speaker font-mono">
+                            {currentQuestion.dialogueBefore.split(":")[0]}:
+                          </span>
+                          <span className="en-sentence dialogue-text">
+                            {currentQuestion.dialogueBefore.replace(/^[^:]+:\s*/, "")}
+                          </span>
+                        </div>
+                        <div className="dialogue-row">
+                          {currentQuestion.speaker && (
+                            <span className="dialogue-speaker font-mono">
+                              {currentQuestion.speaker}
+                            </span>
+                          )}
+                          <div className="en-sentence dialogue-text">
+                            <span>{currentQuestion.before}</span>
+                            <span
+                              className={`blank-slot${
+                                answered
+                                  ? outcome?.isCorrect
+                                    ? " is-correct"
+                                    : " is-wrong"
+                                  : ""
+                              }`}
+                            >
+                              {answered ? currentQuestion.answer : "\u00A0"}
+                            </span>
+                            <span>{currentQuestion.after}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="en-sentence">
+                        <span>{currentQuestion.before}</span>
+                        <span
+                          className={`blank-slot${
+                            answered
+                              ? outcome?.isCorrect
+                                ? " is-correct"
+                                : " is-wrong"
+                              : ""
+                          }`}
+                        >
+                          {answered ? currentQuestion.answer : "\u00A0"}
+                        </span>
+                        <span>{currentQuestion.after}</span>
                       </div>
                     )}
 
-                    <div className="sentence-display font-en">
-                      {currentQuestion.speaker && (
-                        <span className="speaker-tag">{currentQuestion.speaker}</span>
-                      )}
-                      <span>{currentQuestion.before}</span>
-                      <span
-                        className={`blank-slot${
-                          answered
-                            ? outcome?.isCorrect
-                              ? " is-correct"
-                              : " is-wrong"
-                            : ""
-                        }`}
-                      >
-                        {answered ? currentQuestion.answer : "( ? )"}
-                      </span>
-                      <span>{currentQuestion.after}</span>
-                    </div>
-
-                    <p className="ja-prompt">{currentQuestion.ja}</p>
-                  </>
+                    <p className="ja-translation">{currentQuestion.ja}</p>
+                  </div>
                 )}
 
                 {/* ---------- 形式 2: ビジュアル図解クイズ ---------- */}
                 {currentQuestion.kind === "visual" && (
-                  <>
+                  <div className="prompt-area">
                     <div className="prep-visual-card">
                       <PrepositionVisualSvg sceneKey={currentQuestion.sceneKey} />
                       <div className="prep-visual-caption">{currentQuestion.sceneCaption}</div>
                     </div>
 
-                    <div className="sentence-display font-en">
+                    <div className="en-sentence">
                       <span>{currentQuestion.before}</span>
                       <span
                         className={`blank-slot${
@@ -938,20 +995,20 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                             : ""
                         }`}
                       >
-                        {answered ? currentQuestion.answer : "( ? )"}
+                        {answered ? currentQuestion.answer : "\u00A0"}
                       </span>
                       <span>{currentQuestion.after}</span>
                     </div>
 
-                    <p className="ja-prompt">{currentQuestion.ja}</p>
-                  </>
+                    <p className="ja-translation">{currentQuestion.ja}</p>
+                  </div>
                 )}
 
                 {/* ---------- 形式 3: ダブル空欄（2スロット） ---------- */}
                 {currentQuestion.kind === "double" && (
-                  <>
+                  <div className="prompt-area">
                     <div className="prep-double-guide">
-                      <Sparkles size={13} color="var(--ochre)" />
+                      <Sparkles size={14} color="var(--ochre)" />
                       <span>
                         {answered
                           ? "2つの空欄の答え合わせ"
@@ -961,7 +1018,7 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                       </span>
                     </div>
 
-                    <div className="sentence-display font-en">
+                    <div className="en-sentence">
                       <span>{currentQuestion.part1}</span>
                       <button
                         type="button"
@@ -1002,16 +1059,18 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                       <span>{currentQuestion.part3}</span>
                     </div>
 
-                    <p className="ja-prompt">{currentQuestion.ja}</p>
-                  </>
+                    <p className="ja-translation">{currentQuestion.ja}</p>
+                  </div>
                 )}
 
                 {/* ---------- 形式 4: 2文共通コアイメージ ---------- */}
                 {currentQuestion.kind === "common" && (
-                  <>
+                  <div className="prompt-area">
                     <div className="prep-common-guide">
                       <Link2 size={14} color="#5b3ea8" />
-                      <span>下の2つの文の (　) に<strong>共通して入る</strong>前置詞を1つ選ぼう！</span>
+                      <span>
+                        下の2つの文の空欄に<strong>共通して入る</strong>前置詞を1つ選ぼう！
+                      </span>
                     </div>
 
                     <div className="prep-common-stack">
@@ -1029,7 +1088,7 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                                   : ""
                               }`}
                             >
-                              {answered ? currentQuestion.answer : "( ? )"}
+                              {answered ? currentQuestion.answer : "\u00A0"}
                             </span>
                             <span>{currentQuestion.sentenceA.after}</span>
                           </div>
@@ -1051,7 +1110,7 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                                   : ""
                               }`}
                             >
-                              {answered ? currentQuestion.answer : "( ? )"}
+                              {answered ? currentQuestion.answer : "\u00A0"}
                             </span>
                             <span>{currentQuestion.sentenceB.after}</span>
                           </div>
@@ -1059,47 +1118,59 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                         </div>
                       </div>
                     </div>
-                  </>
+                  </div>
                 )}
 
-                {/* 4択ボタン（全形式共通・テンポ重視） */}
-                <div className="choices-grid choices-grid-4">
+                {/* 4択キートップボタン（2列×2行のすっきりグリッド） */}
+                <div className="choices-grid choices-grid-wide" role="group" aria-label="選択肢">
                   {currentChoices.map((choice, idx) => {
                     const isDouble = currentQuestion.kind === "double";
                     const isPickedSlot1 = isDouble && doublePicked[0] === choice;
                     const isPickedSlot2 = isDouble && doublePicked[1] === choice;
 
-                    let stateClass = "";
+                    let btnClass = "choice-key";
                     if (answered) {
                       if (isDouble) {
                         const isCorrectAnswer = currentQuestion.answers.includes(choice);
                         const wasPicked = isPickedSlot1 || isPickedSlot2;
-                        if (isCorrectAnswer) stateClass = " is-correct";
-                        else if (wasPicked) stateClass = " is-wrong";
-                        else stateClass = " is-dimmed";
+                        if (isCorrectAnswer && outcome?.isCorrect) {
+                          btnClass += " state-correct-picked";
+                        } else if (isCorrectAnswer) {
+                          btnClass += " state-correct-hint";
+                        } else if (wasPicked) {
+                          btnClass += " state-wrong-picked";
+                        } else {
+                          btnClass += " locked-neutral";
+                        }
                       } else {
                         const isCorrectAnswer = choice === currentQuestion.answer;
                         const wasSelected = outcome?.selectedLabel === choice;
-                        if (isCorrectAnswer) stateClass = " is-correct";
-                        else if (wasSelected) stateClass = " is-wrong";
-                        else stateClass = " is-dimmed";
+                        if (wasSelected && outcome?.isCorrect) {
+                          btnClass += " state-correct-picked";
+                        } else if (wasSelected && !outcome?.isCorrect) {
+                          btnClass += " state-wrong-picked";
+                        } else if (isCorrectAnswer) {
+                          btnClass += " state-correct-hint";
+                        } else {
+                          btnClass += " locked-neutral";
+                        }
                       }
                     } else if (isPickedSlot1) {
-                      stateClass = " is-slot-picked";
+                      btnClass += " is-slot-picked";
                     }
 
                     return (
                       <button
                         key={`prep-q${questionIndex}-c${idx}-${choice}`}
                         type="button"
-                        className={`choice-key${stateClass}`}
+                        className={btnClass}
                         disabled={answered}
                         onClick={() => handleSelectChoice(idx)}
                       >
-                        <span className="choice-letter font-mono">
+                        <span className="keycap">
                           {isPickedSlot1 ? "①" : CHOICE_LETTERS[idx]}
                         </span>
-                        <span className="choice-word font-en">{choice}</span>
+                        <span className="choice-text">{choice}</span>
                       </button>
                     );
                   })}
@@ -1108,87 +1179,108 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                 {/* 解答後のフィードバック＆解説 */}
                 {answered && outcome && (
                   <motion.div
-                    ref={actionsRef}
-                    className={`feedback-panel ${outcome.isCorrect ? "is-correct" : "is-wrong"}`}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.16 }}
+                    transition={{ duration: 0.18 }}
                   >
-                    <div className="feedback-head">
-                      <div className="feedback-verdict">
+                    <div
+                      className={`feedback-callout ${outcome.isCorrect ? "is-ok" : "is-ng"}`}
+                      aria-live="polite"
+                    >
+                      <div className="feedback-head">
                         {outcome.isCorrect ? (
-                          <>
+                          <span className="judge-text is-ok">
                             <Check size={17} strokeWidth={3} />
                             <span>
                               {streak >= targetStreak
-                                ? `${targetStreak}問連続正解達成！`
-                                : `正解！（連続 ${streak} 問）`}
+                                ? `${targetStreak}問連続正解を達成！`
+                                : `正解（連続 ${streak} 問目）`}
                             </span>
-                          </>
+                          </span>
                         ) : (
                           <>
-                            <X size={17} strokeWidth={3} />
-                            <span>
-                              {outcome.lostStreak > 0
-                                ? `不正解（連続 ${outcome.lostStreak} 問がリセット）`
-                                : "不正解"}
+                            <span className="judge-text is-ng">
+                              <X size={17} strokeWidth={3} />
+                              <span>不正解</span>
+                            </span>
+                            <span className="correct-answer-pill">
+                              {currentQuestion.kind === "double"
+                                ? `① ${currentQuestion.answers[0]} / ② ${currentQuestion.answers[1]}`
+                                : currentQuestion.answer}
                             </span>
                           </>
                         )}
+
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
+                          <button
+                            type="button"
+                            className="ghost-toggle"
+                            onClick={() => speakEnglishSentence(currentQuestion.spokenSentence)}
+                          >
+                            <Volume2 size={13} />
+                            <span>発音</span>
+                          </button>
+                          <span className={`case-tag ${getToneTagClass(currentQuestion.badgeTone)}`}>
+                            {currentQuestion.category}
+                          </span>
+                        </div>
                       </div>
 
-                      <button
-                        type="button"
-                        className="ghost-toggle"
-                        onClick={() => speakEnglishSentence(currentQuestion.spokenSentence)}
-                      >
-                        <Volume2 size={14} />
-                        <span>発音を聞く</span>
-                      </button>
+                      {!outcome.isCorrect && (
+                        <p className="reset-note">
+                          {outcome.lostStreak > 0
+                            ? `連続 ${outcome.lostStreak} 問でストップ。記録は 0 にリセットされました。`
+                            : "記録は 0 のままです。解説とルール表を確認してから再挑戦しましょう。"}
+                        </p>
+                      )}
+
+                      <p className="explanation-body">{currentQuestion.explanation}</p>
                     </div>
 
-                    {!outcome.isCorrect && (
-                      <div className="prep-correct-reveal font-en">
-                        正解：
-                        <strong>
-                          {currentQuestion.kind === "double"
-                            ? `① ${currentQuestion.answers[0]}　② ${currentQuestion.answers[1]}`
-                            : currentQuestion.answer}
-                        </strong>
-                        <span className="prep-your-pick">（あなた：{outcome.selectedLabel}）</span>
-                      </div>
-                    )}
-
-                    <p className="explanation-body">{currentQuestion.explanation}</p>
-
-                    <div className="feedback-actions">
+                    <div ref={actionsRef} className="stage-actions">
                       {!outcome.isCorrect && (
                         <button
                           type="button"
-                          className="ghost-toggle"
+                          className="btn-paper-outline"
                           onClick={() => setHintModalOpen(true)}
                         >
-                          <BookOpen size={14} />
+                          <BookOpen size={15} />
                           <span>前置詞ルール表で復習</span>
                         </button>
                       )}
 
                       <button
                         type="button"
-                        className="btn-primary feedback-next-btn"
+                        className={outcome.isCorrect ? "btn-brand" : "btn-retry-solid"}
                         onClick={handleNext}
                       >
-                        <span>
-                          {streak >= targetStreak ? "クリア画面へ進む" : "次の問題へ"}
-                        </span>
-                        <ArrowRight size={16} />
+                        {outcome.isCorrect ? (
+                          streak >= targetStreak ? (
+                            <>
+                              <span>クリア証明書を表示して提出する</span>
+                              <ArrowRight size={17} />
+                            </>
+                          ) : (
+                            <>
+                              <span>
+                                次の問題へ（{streak + 1} / {targetStreak}）
+                              </span>
+                              <ArrowRight size={17} />
+                            </>
+                          )
+                        ) : (
+                          <>
+                            <RotateCcw size={16} />
+                            <span>1問目から再挑戦する</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </motion.div>
                 )}
 
                 {!answered && currentQuestion.kind === "double" && doublePicked[0] && (
-                  <div style={{ marginTop: 10, display: "flex", justifyContent: "flex-end" }}>
+                  <div style={{ marginTop: 12, display: "flex", justifyContent: "flex-end" }}>
                     <button
                       type="button"
                       className="ghost-toggle"
@@ -1199,7 +1291,19 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                     </button>
                   </div>
                 )}
-              </motion.div>
+
+                <div className="kbd-footer">
+                  <span>
+                    キー操作：<span className="kbd-chip">A</span>–
+                    <span className="kbd-chip">D</span> または{" "}
+                    <span className="kbd-chip">1</span>–
+                    <span className="kbd-chip">4</span> で選択
+                  </span>
+                  <span>
+                    <span className="kbd-chip">Enter</span> で次へ
+                  </span>
+                </div>
+              </motion.article>
             </AnimatePresence>
           </motion.section>
         )}
@@ -1229,37 +1333,41 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
             if (e.target === e.currentTarget) setHintModalOpen(false);
           }}
         >
-          <div className="modal-card prep-rule-modal">
+          <div className="modal-dialog">
             <div className="modal-header">
               <div>
-                <div className="eyebrow font-en">PREPOSITIONS CHEAT SHEET</div>
                 <h2 className="modal-title">中1 前置詞まとめルール表</h2>
+                <p className="modal-subtitle">
+                  時・場所・方向・手段・動詞との定番セットを一覧で確認しよう
+                </p>
               </div>
               <button
                 type="button"
-                className="icon-close-btn"
+                className="modal-close-btn"
                 aria-label="閉じる"
                 onClick={() => setHintModalOpen(false)}
               >
-                <X size={18} />
+                <X size={20} />
               </button>
             </div>
 
-            <div className="prep-rule-groups">
-              {PREPOSITION_RULE_GROUPS.map((group) => (
-                <div key={group.title} className="prep-rule-group">
-                  <h3 className="prep-rule-group-title">{group.title}</h3>
-                  <div className="prep-rule-table">
-                    {group.rows.map((row) => (
-                      <div key={`${group.title}-${row.prep}`} className="prep-rule-row">
-                        <span className="prep-rule-word font-en">{row.prep}</span>
-                        <span className="prep-rule-meaning">{row.meaning}</span>
-                        <span className="prep-rule-example font-en">{row.example}</span>
-                      </div>
-                    ))}
+            <div className="modal-body">
+              <div className="prep-rule-groups">
+                {PREPOSITION_RULE_GROUPS.map((group) => (
+                  <div key={group.title} className="prep-rule-group">
+                    <h3 className="prep-rule-group-title">{group.title}</h3>
+                    <div className="prep-rule-table">
+                      {group.rows.map((row) => (
+                        <div key={`${group.title}-${row.prep}`} className="prep-rule-row">
+                          <span className="prep-rule-word font-en">{row.prep}</span>
+                          <span className="prep-rule-meaning">{row.meaning}</span>
+                          <span className="prep-rule-example font-en">{row.example}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
