@@ -28,7 +28,7 @@ import {
   type PrepositionQuestion,
 } from "@/data/prepositions";
 import { playSoundEffect } from "@/lib/sound";
-import { speakEnglishSentence, stopSpeech } from "@/lib/speech";
+import { playPrepositionAudio, stopSpeech } from "@/lib/speech";
 import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
 import { useStudyTracker } from "@/lib/useStudyTracker";
 import type { BadgeTone } from "@/types/drill";
@@ -472,7 +472,8 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
         }
 
         if (soundEnabled) {
-          setTimeout(() => speakEnglishSentence(q.spokenSentence), 200);
+          // Safari/iOSの自動再生ブロックを防ぐためクリックハンドラ内で同期再生
+          playPrepositionAudio(q.id, q.spokenSentence);
         }
       } else {
         const lost = streak;
@@ -518,6 +519,11 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
         });
 
         playSoundEffect("wrong", soundEnabled);
+
+        if (soundEnabled) {
+          // 不正解時も正しい英文を耳で確認できるよう同期再生
+          playPrepositionAudio(q.id, q.spokenSentence);
+        }
       }
     },
     [
@@ -1215,7 +1221,12 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                           <button
                             type="button"
                             className="ghost-toggle"
-                            onClick={() => speakEnglishSentence(currentQuestion.spokenSentence)}
+                            onClick={() =>
+                              playPrepositionAudio(
+                                currentQuestion.id,
+                                currentQuestion.spokenSentence
+                              )
+                            }
                           >
                             <Volume2 size={13} />
                             <span>発音</span>

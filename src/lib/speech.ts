@@ -154,6 +154,19 @@ export function playVocabAudio(
 }
 
 /**
+ * 中1前置詞ドリルの ElevenLabs 収録済み例文 MP3（/audio/prepositions/01.mp3〜50.mp3）を再生します。
+ */
+export function playPrepositionAudio(
+  questionId: number,
+  fallbackSentence: string,
+  options?: { onEnd?: () => void }
+) {
+  const padded = String(questionId).padStart(2, "0");
+  const src = `/audio/prepositions/${padded}.mp3?v=1`;
+  playAudioUrl(src, { onEnd: options?.onEnd, fallbackText: fallbackSentence });
+}
+
+/**
  * ブラウザ内蔵の英語読み上げ（Web Speech API）
  * Chrome / Safari の cancel() 直後に speak() が潰れるバグを回避するため短い待機と resume() を挟みます。
  */
