@@ -314,7 +314,7 @@ export function playInfinitiveGerundAudio(
   options?: { onEnd?: () => void }
 ) {
   const padded = String(questionId).padStart(2, "0");
-  const src = `/audio/infinitive-gerund/${padded}.mp3?v=1`;
+  const src = `/audio/infinitive-gerund/${padded}.mp3?v=2`;
   playAudioUrl(src, { onEnd: options?.onEnd, fallbackText: fallbackSentence });
 }
 
