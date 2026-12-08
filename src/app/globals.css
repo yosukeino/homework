@@ -6746,3 +6746,512 @@ button:disabled {
   color: #ffffff;
   border-color: var(--brand);
 }
+
+
+/* ==========================================================================
+   Days & Months Spelling + Rhythm Chant Drill (/drills/days-months)
+   ========================================================================== */
+.dm-rhythm-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--brand-border);
+  background: linear-gradient(135deg, #eef9f4 0%, #fcf7ed 100%);
+  color: var(--ink);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dm-rhythm-banner:hover {
+    border-color: var(--brand);
+    transform: translateY(-1px);
+  }
+}
+
+.dm-rhythm-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dm-rhythm-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.dm-rhythm-banner-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dm-rhythm-banner-sub {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.dm-rhythm-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.dm-prompt-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  margin: 14px 0 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+}
+
+.dm-prompt-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.dm-prompt-ja {
+  margin-top: 4px;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.dm-slots-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 16px 0 22px;
+}
+
+.dm-letter-slot {
+  position: relative;
+  width: 44px;
+  height: 52px;
+  border-radius: 10px;
+  border: 2px dashed var(--line-strong);
+  background: var(--paper-subtle);
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.1s ease;
+}
+
+.dm-letter-slot.is-first-cap {
+  border-color: var(--ochre-border);
+  background: #fffcf5;
+}
+
+.dm-letter-slot.is-cursor {
+  border-style: solid;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(15, 104, 83, 0.14);
+}
+
+.dm-letter-slot.is-filled {
+  border-style: solid;
+  border-color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--line-strong);
+  cursor: pointer;
+}
+
+.dm-letter-slot.is-ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.dm-letter-slot.is-ng {
+  border-color: var(--ng);
+  background: var(--ng-soft);
+  color: var(--ng);
+}
+
+.dm-cap-hint {
+  position: absolute;
+  bottom: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ochre);
+  font-family: var(--font-ja), sans-serif;
+}
+
+.dm-tile-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+  margin-bottom: 16px;
+}
+
+.dm-tile-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+  box-shadow: var(--shadow-key);
+  transition: transform 0.1s ease, background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.dm-tile-btn.is-upper {
+  border-color: var(--ochre-border);
+  background: var(--ochre-soft);
+  color: #8f4e0c;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dm-tile-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: var(--ink);
+  }
+}
+
+.dm-tile-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.dm-tile-btn.is-used {
+  opacity: 0.25;
+  box-shadow: none;
+  transform: scale(0.95);
+}
+
+.dm-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dm-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dm-check-btn {
+  min-width: 150px;
+  justify-content: center;
+}
+
+.dm-syllable-pill {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  color: var(--brand);
+}
+
+/* Modal & Study Sheet Rhythm Chants */
+.dm-modal-chants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dm-chant-chip {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+.dm-chant-chip.is-playing {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgba(15, 104, 83, 0.2);
+}
+
+.dm-chant-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--brand);
+  margin-bottom: 3px;
+}
+
+.dm-chant-chip-words {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dm-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dm-modal-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 72px 115px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line);
+  background: #ffffff;
+  text-align: left;
+}
+
+.dm-modal-row.is-playing {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.dm-modal-ja {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.dm-modal-word {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dm-modal-guide {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+/* Practice List Page (/drills/days-months/list) */
+.dm-chant-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dm-chant-card {
+  text-align: left;
+  padding: 15px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--brand-border);
+  background: linear-gradient(155deg, #f4fbf8 0%, #ffffff 70%);
+  color: var(--ink);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+}
+
+.dm-chant-card.is-day {
+  border-color: var(--ochre-border);
+  background: linear-gradient(155deg, #fdf8ee 0%, #ffffff 70%);
+}
+
+.dm-chant-card.is-playing {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(15, 104, 83, 0.18);
+  transform: translateY(-1px);
+}
+
+.dm-chant-card.is-day.is-playing {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px rgba(180, 101, 21, 0.18);
+}
+
+.dm-chant-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dm-chant-card-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dm-chant-play-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.dm-chant-card.is-day .dm-chant-play-badge {
+  background: var(--ochre);
+}
+
+.dm-chant-card-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 4px 0 11px;
+}
+
+.dm-chant-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dm-chant-beat {
+  flex: 1 1 82px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dm-chant-beat-ja {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.dm-chant-beat-en {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dm-study-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-study-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+
+.dm-study-row.is-playing {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.dm-study-audio-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.dm-study-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dm-study-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dm-study-abbr {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.dm-study-word {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.dm-hidden-pill {
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.dm-study-tip {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 640px) {
+  .dm-chant-grid,
+  .dm-modal-chants {
+    grid-template-columns: 1fr;
+  }
+
+  .dm-letter-slot {
+    width: 34px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .dm-tile-btn {
+    width: 42px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .dm-prompt-ja {
+    font-size: 25px;
+  }
+}

@@ -293,6 +293,19 @@ export function playPrepositionAudio(
 }
 
 /**
+ * 曜日・月スペル特訓の単体音声またはリズムチャント音声（/audio/days-months/<slug>.mp3）を再生します。
+ */
+export function playDaysMonthsAudio(
+  slug: string,
+  fallbackText: string,
+  options?: { onEnd?: () => void }
+) {
+  const clean = slug.trim().toLowerCase();
+  const src = `/audio/days-months/${encodeURIComponent(clean)}.mp3?v=1`;
+  playAudioUrl(src, { onEnd: options?.onEnd, fallbackText });
+}
+
+/**
  * 3拍子で「原形 → 過去形 → 過去分詞」を読み上げ、現在の拍(0, 1, 2)をコールバック通知します。
  * 1. ElevenLabs 収録済み MP3（/audio/irregular-verbs/<base>.mp3）を最優先で再生
  * 2. 未生成・再生失敗時は Web Speech API に自動フォールバック

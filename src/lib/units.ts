@@ -5,6 +5,12 @@ import {
   GENERAL_VERB_UNIT_NAME,
   GENERAL_VERB_UNIT_SLUG,
 } from "@/data/generalVerbOrder";
+import {
+  DAYS_MONTHS_ITEMS,
+  DAYS_MONTHS_TARGET_STREAK,
+  DAYS_MONTHS_UNIT_NAME,
+  DAYS_MONTHS_UNIT_SLUG,
+} from "@/data/daysMonths";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
 import {
   PREPOSITION_QUESTIONS,
@@ -31,7 +37,7 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
     label: "中学1年",
     enLabel: "GRADE 1",
     eikenTag: "英検5級目安",
-    description: "英語の基礎固め。英単語サーキット・be動詞・一般動詞並び替え・前置詞・文法マラソン・人称代名詞をテンポよく演習。",
+    description: "英語の基礎固め。英単語サーキット・be動詞・一般動詞並び替え・前置詞・曜日と月・文法マラソン・人称代名詞をテンポよく演習。",
     accent: "j1",
   },
   {
@@ -146,6 +152,21 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     topics: ["図解イラスト", "ダブル空欄 ①②", "2文共通イメージ", "時・場所・手段"],
     poolCount: PREPOSITION_QUESTIONS.length,
     targetStreak: PREPOSITIONS_TARGET_STREAK,
+  },
+  {
+    slug: DAYS_MONTHS_UNIT_SLUG,
+    href: `/drills/${DAYS_MONTHS_UNIT_SLUG}`,
+    grade: "中1英語",
+    gradeKeys: ["j1"],
+    unitName: DAYS_MONTHS_UNIT_NAME,
+    shortTitle: "曜日と月のスペル特訓（リズム暗記付き）",
+    formatTag: "スペル＋リズム音声",
+    formatTone: "tile",
+    summary:
+      "曜日7語＋月12語を文字タイル組み立てで10問連続クリア。3か月ごとのリズム暗記シート付きで耳と手から定着。",
+    topics: ["曜日7語・月12語", "大文字スタート", "3か月リズム音声", "10問連続クリア"],
+    poolCount: DAYS_MONTHS_ITEMS.length,
+    targetStreak: DAYS_MONTHS_TARGET_STREAK,
   },
   {
     slug: "irregular-tiles",
