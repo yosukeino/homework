@@ -7492,3 +7492,15 @@ button:disabled {
     font-size: 14.5px;
   }
 }
+
+.ig-meaning-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ig-meaning-choices .choice-key {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 13px 15px;
+}

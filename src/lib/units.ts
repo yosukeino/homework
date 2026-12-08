@@ -184,8 +184,8 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     formatTag: "4形式ミックス",
     formatTone: "tile",
     summary:
-      "不定詞の3用法・動名詞・前置詞＋-ing・動詞の使い分けを「4択・用法見分け・to vs -ing 仕分け・語順ブロック」の4形式で50問徹底演習。",
-    topics: ["不定詞3用法", "動名詞", "to vs -ing 仕分け", "語順ブロック"],
+      "不定詞・動名詞・前置詞＋-ing・動詞の使い分けを「4択穴埋め・意味キャッチ・to vs -ing 仕分け・語順ブロック」の4形式で50問徹底演習。",
+    topics: ["不定詞・動名詞", "意味キャッチ", "to vs -ing 仕分け", "語順ブロック"],
     poolCount: INFINITIVE_GERUND_QUESTIONS.length,
     targetStreak: INFINITIVE_GERUND_TARGET_STREAK,
   },

@@ -26,7 +26,6 @@ import {
   INFINITIVE_GERUND_TARGET_STREAK,
   INFINITIVE_GERUND_UNIT_NAME,
   INFINITIVE_GERUND_UNIT_SLUG,
-  INFINITIVE_USAGE_CHOICES,
   type InfinitiveGerundQuestion,
   type VerbSortSide,
 } from "@/data/infinitiveGerund";
@@ -128,15 +127,15 @@ function toLiveSnapshot(
   q: InfinitiveGerundQuestion,
   displayedChoices: string[]
 ): LiveQuestionSnapshot {
-  if (q.kind === "usage") {
+  if (q.kind === "meaning") {
     return {
       id: q.id,
       category: q.category,
       badgeTone: q.badgeTone,
-      before: q.before,
-      after: q.after,
+      before: `${q.before}${q.highlight}${q.after}`,
+      after: "",
       answer: q.answer,
-      ja: q.ja,
+      ja: q.answer,
       choices: displayedChoices,
       explanation: q.explanation,
     };
@@ -369,10 +368,8 @@ export function InfinitiveGerundApp() {
       setCurrentQuestion(q);
 
       let choices: string[] = [];
-      if (q.kind === "choice") {
+      if (q.kind === "choice" || q.kind === "meaning") {
         choices = shuffleArray(q.choices);
-      } else if (q.kind === "usage") {
-        choices = [...INFINITIVE_USAGE_CHOICES];
       }
 
       setCurrentChoices(choices);
@@ -571,11 +568,11 @@ export function InfinitiveGerundApp() {
     ]
   );
 
-  // 4択（基本穴埋め＆用法判別）ハンドラ
+  // 4択（基本穴埋め＆英文の意味キャッチ）ハンドラ
   const handleSelectChoice = useCallback(
     (idx: number) => {
       if (answered || !currentQuestion) return;
-      if (currentQuestion.kind !== "choice" && currentQuestion.kind !== "usage") return;
+      if (currentQuestion.kind !== "choice" && currentQuestion.kind !== "meaning") return;
       const picked = currentChoices[idx];
       if (!picked) return;
       commitEvaluation(
@@ -793,11 +790,11 @@ export function InfinitiveGerundApp() {
 
   const renderFormatBadge = (q: InfinitiveGerundQuestion) => {
     switch (q.kind) {
-      case "usage":
+      case "meaning":
         return (
           <span className="prep-format-pill is-common">
             <Tag size={12} />
-            <span>用法見分け</span>
+            <span>意味キャッチ</span>
           </span>
         );
       case "verb-sort":
@@ -876,7 +873,7 @@ export function InfinitiveGerundApp() {
                     <div className="rule-index font-mono">01 / 4 FORMATS</div>
                     <p className="rule-heading">全50問から4形式でランダム出題</p>
                     <p className="rule-desc">
-                      「4択穴埋め」「不定詞3用法の見分け」「to vs -ing 瞬発仕分け」「語順ブロック」が飽きずに切り替わります。
+                      「4択穴埋め」「英文の意味キャッチ」「to vs -ing 瞬発仕分け」「語順ブロック」が飽きずに切り替わります。
                     </p>
                   </div>
 
@@ -1074,14 +1071,14 @@ export function InfinitiveGerundApp() {
                   </>
                 )}
 
-                {/* ============ 形式 2: 不定詞3用法の見分け ============ */}
-                {currentQuestion.kind === "usage" && (
+                {/* ============ 形式 2: 英文の意味キャッチ（自然な日本語訳4択） ============ */}
+                {currentQuestion.kind === "meaning" && (
                   <>
                     <div className="prompt-area">
                       <div className="prep-common-guide">
                         <Tag size={14} color="#5b3ea8" />
                         <span>
-                          マーカー部分の<strong>不定詞の用法</strong>はどれ？
+                          英文を読んで、<strong>正しい日本語の意味</strong>を選ぼう！
                         </span>
                       </div>
 
@@ -1090,10 +1087,9 @@ export function InfinitiveGerundApp() {
                         <span className="ig-usage-highlight">{currentQuestion.highlight}</span>
                         <span>{currentQuestion.after}</span>
                       </div>
-                      <p className="ja-translation">{currentQuestion.ja}</p>
                     </div>
 
-                    <div className="choices-grid choices-grid-wide" role="group" aria-label="用法の選択肢">
+                    <div className="ig-meaning-choices" role="group" aria-label="日本語訳の選択肢">
                       {currentChoices.map((choice, idx) => {
                         let btnClass = "choice-key ig-usage-choice";
                         if (answered) {
@@ -1106,7 +1102,7 @@ export function InfinitiveGerundApp() {
                         }
                         return (
                           <button
-                            key={`ig-q${questionIndex}-u${idx}-${choice}`}
+                            key={`ig-q${questionIndex}-m${idx}-${choice}`}
                             type="button"
                             className={btnClass}
                             disabled={answered}

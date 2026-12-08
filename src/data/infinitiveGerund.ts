@@ -18,34 +18,16 @@ export interface ChoiceInfinitiveQuestion {
   spokenSentence: string;
 }
 
-export type InfinitiveUsageAnswer =
-  | "名詞的用法（〜すること）"
-  | "副詞的用法・目的（〜するために）"
-  | "副詞的用法・感情（〜して）"
-  | "形容詞的用法（〜するための）";
-
-export const INFINITIVE_USAGE_CHOICES: [
-  InfinitiveUsageAnswer,
-  InfinitiveUsageAnswer,
-  InfinitiveUsageAnswer,
-  InfinitiveUsageAnswer,
-] = [
-  "名詞的用法（〜すること）",
-  "副詞的用法・目的（〜するために）",
-  "副詞的用法・感情（〜して）",
-  "形容詞的用法（〜するための）",
-];
-
-export interface UsageIdentifyQuestion {
+export interface MeaningMatchQuestion {
   id: number;
-  kind: "usage";
+  kind: "meaning";
   category: string;
   badgeTone: BadgeTone;
   before: string;
   highlight: string;
   after: string;
-  answer: InfinitiveUsageAnswer;
-  ja: string;
+  answer: string;
+  choices: [string, string, string, string];
   explanation: string;
   spokenSentence: string;
 }
@@ -85,7 +67,7 @@ export interface OrderBlockQuestion {
 
 export type InfinitiveGerundQuestion =
   | ChoiceInfinitiveQuestion
-  | UsageIdentifyQuestion
+  | MeaningMatchQuestion
   | VerbSortQuestion
   | OrderBlockQuestion;
 
@@ -355,136 +337,186 @@ export const INFINITIVE_GERUND_QUESTIONS: InfinitiveGerundQuestion[] = [
   },
 
   // ===========================================================================
-  // B. 不定詞3用法の見分けクイズ（10問：id 21〜30）
+  // B. 英文の意味キャッチ（自然な日本語訳を選ぶ・10問：id 21〜30）
   // ===========================================================================
   {
     id: 21,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "blue",
     before: "I like ",
     highlight: "to watch",
     after: " soccer games on TV.",
-    answer: "名詞的用法（〜すること）",
-    ja: "私はテレビでサッカーの試合を見ることが好きです。",
-    explanation: "like の目的語（〜すること）になっているので「名詞的用法」です。",
+    answer: "私はテレビでサッカーの試合を見ることが好きです。",
+    choices: [
+      "私はテレビでサッカーの試合を見ることが好きです。",
+      "私はサッカーの試合を見るためにテレビを買いました。",
+      "私はテレビでサッカーの試合を見てうれしかったです。",
+      "私はテレビで見るべきサッカーの試合があります。",
+    ],
+    explanation: "like to watch で「見ることが好き」。動詞の後ろの to〜 は「〜すること」と訳します。",
     spokenSentence: "I like to watch soccer games on TV.",
   },
   {
     id: 22,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "ochre",
     before: "Tom went to Japan ",
     highlight: "to study",
     after: " Japanese.",
-    answer: "副詞的用法・目的（〜するために）",
-    ja: "トムは日本語を勉強するために日本へ行きました。",
-    explanation: "「日本へ行った」理由・目的（〜するために）を説明しているので「副詞的用法（目的）」です。",
+    answer: "トムは日本語を勉強するために日本へ行きました。",
+    choices: [
+      "トムは日本語を勉強するために日本へ行きました。",
+      "トムは日本へ行って日本語を勉強するのが好きです。",
+      "トムは日本語を勉強できてとても驚きました。",
+      "トムは日本で勉強する日本語の本を持っています。",
+    ],
+    explanation: "went to Japan（日本へ行った）の後ろの to study は「勉強するために」と目的を表します。",
     spokenSentence: "Tom went to Japan to study Japanese.",
   },
   {
     id: 23,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "violet",
     before: "I want something cold ",
     highlight: "to drink",
     after: ".",
-    answer: "形容詞的用法（〜するための）",
-    ja: "私は何か冷たい飲み物がほしいです。",
-    explanation: "前の名詞 something cold を「飲むための〜」と説明しているので「形容詞的用法」です。",
+    answer: "私は何か冷たい飲み物がほしいです。",
+    choices: [
+      "私は何か冷たい飲み物がほしいです。",
+      "私は冷たいものを飲むために出かけたいです。",
+      "私は冷たいものを飲んで元気になりました。",
+      "私は何か冷たいものを飲むことをやめました。",
+    ],
+    explanation: "something cold to drink で「飲むための何か冷たいもの＝何か冷たい飲み物」です。",
     spokenSentence: "I want something cold to drink.",
   },
   {
     id: 24,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "ochre",
     before: "Mika was very happy ",
     highlight: "to get",
     after: " the letter.",
-    answer: "副詞的用法・感情（〜して）",
-    ja: "ミカはその手紙をもらってとてもうれしかったです。",
-    explanation: "happy（うれしい）という感情の原因を「もらって」と説明しているので「副詞的用法（感情）」です。",
+    answer: "ミカはその手紙をもらってとてもうれしかったです。",
+    choices: [
+      "ミカはその手紙をもらってとてもうれしかったです。",
+      "ミカはその手紙をもらうために駅へ行きました。",
+      "ミカは手紙をもらうことが得意です。",
+      "ミカには読むべき手紙がたくさんあります。",
+    ],
+    explanation: "happy（うれしい）の後ろに to get を続けると「もらって（うれしい）」と気持ちの理由を表します。",
     spokenSentence: "Mika was very happy to get the letter.",
   },
   {
     id: 25,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "blue",
     before: "My dream is ",
     highlight: "to travel",
     after: " around the world.",
-    answer: "名詞的用法（〜すること）",
-    ja: "私の夢は世界中を旅行することです。",
-    explanation: "be動詞の後ろで「夢＝旅行すること」とイコールになっているので「名詞的用法」です。",
+    answer: "私の夢は世界中を旅行することです。",
+    choices: [
+      "私の夢は世界中を旅行することです。",
+      "私は世界中を旅行するために英語を勉強します。",
+      "私は世界中を旅行できてとてもうれしいです。",
+      "私には世界中を旅行する時間がありません。",
+    ],
+    explanation: "My dream is to travel で「私の夢は旅行することです」という意味になります。",
     spokenSentence: "My dream is to travel around the world.",
   },
   {
     id: 26,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "violet",
     before: "Do you have any books ",
     highlight: "to read",
     after: "?",
-    answer: "形容詞的用法（〜するための）",
-    ja: "あなたは読むための本を何か持っていますか。",
-    explanation: "直前の名詞 books を後ろから「読むための本」と修飾しているので「形容詞的用法」です。",
+    answer: "あなたは読むための本を何か持っていますか。",
+    choices: [
+      "あなたは読むための本を何か持っていますか。",
+      "あなたは本を読むために図書館へ行きますか。",
+      "あなたは本を読むことが好きですか。",
+      "あなたはその本を読んで楽しかったですか。",
+    ],
+    explanation: "any books to read で「読むための本（読み物）」。名詞 books を後ろから説明しています。",
     spokenSentence: "Do you have any books to read?",
   },
   {
     id: 27,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "ochre",
     before: "I use my computer ",
     highlight: "to make",
     after: " videos.",
-    answer: "副詞的用法・目的（〜するために）",
-    ja: "私は動画を作るためにパソコンを使います。",
-    explanation: "「パソコンを使う」目的（〜するために）を述べているので「副詞的用法（目的）」です。",
+    answer: "私は動画を作るためにパソコンを使います。",
+    choices: [
+      "私は動画を作るためにパソコンを使います。",
+      "私は動画を作ることが得意です。",
+      "私はパソコンで動画を作ってうれしかったです。",
+      "私にはパソコンで作るべき動画があります。",
+    ],
+    explanation: "use my computer の後ろに to make videos を置いて「動画を作るために（使う）」と目的を表します。",
     spokenSentence: "I use my computer to make videos.",
   },
   {
     id: 28,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "ochre",
     before: "I am sorry ",
     highlight: "to hear",
     after: " that.",
-    answer: "副詞的用法・感情（〜して）",
-    ja: "それを聞いて残念に思います。",
-    explanation: "sorry（残念だ）という感情の理由を「聞いて」と説明しているので「副詞的用法（感情）」です。",
+    answer: "それを聞いて残念に思います。",
+    choices: [
+      "それを聞いて残念に思います。",
+      "それを聞くために電話をかけました。",
+      "それを聞くことはとても大切です。",
+      "私には聞くべきことがたくさんあります。",
+    ],
+    explanation: "I am sorry to hear that. は「それを聞いて残念です／お気の毒です」という定番の会話表現です。",
     spokenSentence: "I am sorry to hear that.",
   },
   {
     id: 29,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "violet",
     before: "She has no time ",
     highlight: "to eat",
     after: " breakfast.",
-    answer: "形容詞的用法（〜するための）",
-    ja: "彼女には朝食を食べる時間がありません。",
-    explanation: "名詞 time を後ろから「（朝食を）食べるための時間」と説明しているので「形容詞的用法」です。",
+    answer: "彼女には朝食を食べる時間がありません。",
+    choices: [
+      "彼女には朝食を食べる時間がありません。",
+      "彼女は朝食を食べるために早く起きました。",
+      "彼女は朝食を食べることが好きではありません。",
+      "彼女は朝食を食べて元気が出ました。",
+    ],
+    explanation: "no time to eat breakfast で「朝食を食べる時間がない」。time の後ろから「食べるための」と説明します。",
     spokenSentence: "She has no time to eat breakfast.",
   },
   {
     id: 30,
-    kind: "usage",
-    category: "不定詞の用法判別",
+    kind: "meaning",
+    category: "英文の意味キャッチ",
     badgeTone: "blue",
     before: "",
     highlight: "To learn",
     after: " a new language is exciting.",
-    answer: "名詞的用法（〜すること）",
-    ja: "新しい言語を学ぶことはわくわくします。",
-    explanation: "文の先頭で主語（〜すること）の働きをしているので「名詞的用法」です。",
+    answer: "新しい言語を学ぶことはわくわくします。",
+    choices: [
+      "新しい言語を学ぶことはわくわくします。",
+      "私は新しい言語を学ぶために留学したいです。",
+      "私は新しい言語を学べてとてもうれしいです。",
+      "私には学ぶべき新しい言語がたくさんあります。",
+    ],
+    explanation: "文頭の To learn a new language で「新しい言語を学ぶことは」という主語になっています。",
     spokenSentence: "To learn a new language is exciting.",
   },
 
