@@ -301,7 +301,7 @@ export function playDaysMonthsAudio(
   options?: { onEnd?: () => void }
 ) {
   const clean = slug.trim().toLowerCase();
-  const src = `/audio/days-months/${encodeURIComponent(clean)}.mp3?v=1`;
+  const src = `/audio/days-months/${encodeURIComponent(clean)}.mp3?v=2`;
   playAudioUrl(src, { onEnd: options?.onEnd, fallbackText });
 }
 
