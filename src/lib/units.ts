@@ -6,6 +6,12 @@ import {
   GENERAL_VERB_UNIT_SLUG,
 } from "@/data/generalVerbOrder";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
+import {
+  PREPOSITION_QUESTIONS,
+  PREPOSITIONS_TARGET_STREAK,
+  PREPOSITIONS_UNIT_NAME,
+  PREPOSITIONS_UNIT_SLUG,
+} from "@/data/prepositions";
 import { ALL_VOCAB_COURSES } from "@/data/vocab";
 
 export type GradeKey = "j1" | "j2" | "j3";
@@ -25,7 +31,7 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
     label: "中学1年",
     enLabel: "GRADE 1",
     eikenTag: "英検5級目安",
-    description: "英語の基礎固め。英単語サーキット・be動詞・一般動詞並び替え・文法マラソン・人称代名詞をテンポよく演習。",
+    description: "英語の基礎固め。英単語サーキット・be動詞・一般動詞並び替え・前置詞・文法マラソン・人称代名詞をテンポよく演習。",
     accent: "j1",
   },
   {
@@ -125,6 +131,21 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     topics: ["三単現 -s / -es", "don't / doesn't", "Do / Does疑問文", "タップ＆ドラッグ"],
     poolCount: GENERAL_VERB_QUESTIONS.length,
     targetStreak: GENERAL_VERB_TARGET_STREAK,
+  },
+  {
+    slug: PREPOSITIONS_UNIT_SLUG,
+    href: `/drills/${PREPOSITIONS_UNIT_SLUG}`,
+    grade: "中1英語",
+    gradeKeys: ["j1"],
+    unitName: PREPOSITIONS_UNIT_NAME,
+    shortTitle: "前置詞ドリル（時・場所・方向・手段）",
+    formatTag: "4形式ミックス",
+    formatTone: "tile",
+    summary:
+      "in / on / at / under / to / from / with / by などを「通常穴埋め・図解クイズ・ダブル空欄・2文共通」の4形式で50問徹底演習。",
+    topics: ["図解イラスト", "ダブル空欄 ①②", "2文共通イメージ", "時・場所・手段"],
+    poolCount: PREPOSITION_QUESTIONS.length,
+    targetStreak: PREPOSITIONS_TARGET_STREAK,
   },
   {
     slug: "irregular-tiles",
