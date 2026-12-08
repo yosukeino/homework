@@ -181,6 +181,7 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
   const [doublePicked, setDoublePicked] = useState<[string | null, string | null]>([null, null]);
   const [answered, setAnswered] = useState(false);
   const [outcome, setOutcome] = useState<AnswerOutcome | null>(null);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
 
   const [streak, setStreak] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
@@ -331,6 +332,7 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
   const loadQuestion = useCallback(
     (q: PrepositionQuestion, nextIdx: number, liveCounts: { streak: number; total: number; miss: number }) => {
       stopSpeech();
+      setIsAudioPlaying(false);
       const shuffled = shuffleArray(q.choices);
       setCurrentQuestion(q);
       setCurrentChoices(shuffled);
@@ -473,7 +475,10 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
 
         if (soundEnabled) {
           // Safari/iOSの自動再生ブロックを防ぐためクリックハンドラ内で同期再生
-          playPrepositionAudio(q.id, q.spokenSentence);
+          setIsAudioPlaying(true);
+          playPrepositionAudio(q.id, q.spokenSentence, {
+            onEnd: () => setIsAudioPlaying(false),
+          });
         }
       } else {
         const lost = streak;
@@ -522,7 +527,10 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
 
         if (soundEnabled) {
           // 不正解時も正しい英文を耳で確認できるよう同期再生
-          playPrepositionAudio(q.id, q.spokenSentence);
+          setIsAudioPlaying(true);
+          playPrepositionAudio(q.id, q.spokenSentence, {
+            onEnd: () => setIsAudioPlaying(false),
+          });
         }
       }
     },
@@ -1220,16 +1228,20 @@ export function PrepositionsDrillApp({ isStorageConfigured }: PrepositionsDrillA
                         <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto" }}>
                           <button
                             type="button"
-                            className="ghost-toggle"
-                            onClick={() =>
+                            className={`ghost-toggle${isAudioPlaying ? " is-active-toggle" : ""}`}
+                            onClick={() => {
+                              setIsAudioPlaying(true);
                               playPrepositionAudio(
                                 currentQuestion.id,
-                                currentQuestion.spokenSentence
-                              )
-                            }
+                                currentQuestion.spokenSentence,
+                                {
+                                  onEnd: () => setIsAudioPlaying(false),
+                                }
+                              );
+                            }}
                           >
                             <Volume2 size={13} />
-                            <span>発音</span>
+                            <span>{isAudioPlaying ? "再生中..." : "発音"}</span>
                           </button>
                           <span className={`case-tag ${getToneTagClass(currentQuestion.badgeTone)}`}>
                             {currentQuestion.category}
