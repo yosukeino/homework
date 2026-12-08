@@ -11,6 +11,12 @@ import {
   DAYS_MONTHS_UNIT_NAME,
   DAYS_MONTHS_UNIT_SLUG,
 } from "@/data/daysMonths";
+import {
+  INFINITIVE_GERUND_QUESTIONS,
+  INFINITIVE_GERUND_TARGET_STREAK,
+  INFINITIVE_GERUND_UNIT_NAME,
+  INFINITIVE_GERUND_UNIT_SLUG,
+} from "@/data/infinitiveGerund";
 import { IRREGULAR_TARGET_STREAK, IRREGULAR_VERBS } from "@/data/irregularVerbs";
 import {
   PREPOSITION_QUESTIONS,
@@ -45,7 +51,7 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
     label: "中学2年",
     enLabel: "GRADE 2",
     eikenTag: "英検4級目安",
-    description: "差がつく重要単元。比較のトラップ対策や不規則動詞のスペル定着にチャレンジ。",
+    description: "差がつく重要単元。不定詞＆動名詞・比較のトラップ対策や不規則動詞のスペル定着にチャレンジ。",
     accent: "j2",
   },
   {
@@ -167,6 +173,21 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     topics: ["曜日7語・月12語", "大文字スタート", "3か月リズム音声", "10問連続クリア"],
     poolCount: DAYS_MONTHS_ITEMS.length,
     targetStreak: DAYS_MONTHS_TARGET_STREAK,
+  },
+  {
+    slug: INFINITIVE_GERUND_UNIT_SLUG,
+    href: `/drills/${INFINITIVE_GERUND_UNIT_SLUG}`,
+    grade: "中2英語",
+    gradeKeys: ["j2"],
+    unitName: INFINITIVE_GERUND_UNIT_NAME,
+    shortTitle: "不定詞＆動名詞（4形式ミックス）",
+    formatTag: "4形式ミックス",
+    formatTone: "tile",
+    summary:
+      "不定詞の3用法・動名詞・前置詞＋-ing・動詞の使い分けを「4択・用法見分け・to vs -ing 仕分け・語順ブロック」の4形式で50問徹底演習。",
+    topics: ["不定詞3用法", "動名詞", "to vs -ing 仕分け", "語順ブロック"],
+    poolCount: INFINITIVE_GERUND_QUESTIONS.length,
+    targetStreak: INFINITIVE_GERUND_TARGET_STREAK,
   },
   {
     slug: "irregular-tiles",

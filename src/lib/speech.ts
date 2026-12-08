@@ -306,6 +306,19 @@ export function playDaysMonthsAudio(
 }
 
 /**
+ * 中2 不定詞＆動名詞ドリルの例文 MP3（/audio/infinitive-gerund/01.mp3〜50.mp3）を再生します。
+ */
+export function playInfinitiveGerundAudio(
+  questionId: number,
+  fallbackSentence: string,
+  options?: { onEnd?: () => void }
+) {
+  const padded = String(questionId).padStart(2, "0");
+  const src = `/audio/infinitive-gerund/${padded}.mp3?v=1`;
+  playAudioUrl(src, { onEnd: options?.onEnd, fallbackText: fallbackSentence });
+}
+
+/**
  * 3拍子で「原形 → 過去形 → 過去分詞」を読み上げ、現在の拍(0, 1, 2)をコールバック通知します。
  * 1. ElevenLabs 収録済み MP3（/audio/irregular-verbs/<base>.mp3）を最優先で再生
  * 2. 未生成・再生失敗時は Web Speech API に自動フォールバック
