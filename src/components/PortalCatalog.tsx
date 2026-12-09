@@ -5,17 +5,30 @@ import Link from "next/link";
 import {
   ArrowRight,
   Award,
+  Blocks,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
+  Compass,
+  Crown,
+  Flag,
   Flame,
+  GitCompare,
+  Headphones,
   KeyRound,
-  Sparkles,
+  LayoutGrid,
+  Puzzle,
+  Scale,
+  SpellCheck,
   Trophy,
   UserPlus,
+  Users,
+  Volume2,
+  Zap,
 } from "lucide-react";
 import {
-  formatStudyDuration,
+  formatStudyDurationCompact,
   loadLocalStudent,
   loadPortalSummaryCache,
   loadSavedPortalTab,
@@ -29,6 +42,7 @@ import type {
   GradeSectionMeta,
   HomeworkUnitMeta,
   UnitCategory,
+  UnitIconKey,
 } from "@/lib/units";
 import {
   getGradeShortLabel,
@@ -59,10 +73,13 @@ interface SummaryApiPayload {
   unitStatuses?: Record<string, UnitProgressStatus>;
 }
 
-const CATEGORY_TABS: readonly { value: ActiveCategoryFilter; label: string }[] = [
+const CATEGORY_TABS: readonly {
+  value: ActiveCategoryFilter;
+  label: string;
+}[] = [
   { value: "all", label: "すべて" },
-  { value: "vocab", label: "英単語" },
-  { value: "grammar", label: "文法・表現" },
+  { value: "vocab", label: "単語" },
+  { value: "grammar", label: "文法" },
   { value: "spelling", label: "スペル" },
 ];
 
@@ -75,6 +92,44 @@ function gradeToTab(grade: string): GradeKey | null {
   return null;
 }
 
+function renderCategoryIcon(cat: ActiveCategoryFilter) {
+  switch (cat) {
+    case "vocab":
+      return <Headphones size={13} />;
+    case "grammar":
+      return <Puzzle size={13} />;
+    case "spelling":
+      return <SpellCheck size={13} />;
+    default:
+      return <LayoutGrid size={13} />;
+  }
+}
+
+function renderUnitIcon(iconKey: UnitIconKey) {
+  switch (iconKey) {
+    case "vocab":
+      return <Headphones size={21} strokeWidth={2.2} />;
+    case "be-verb":
+      return <Zap size={21} strokeWidth={2.2} />;
+    case "general-verb":
+      return <Blocks size={21} strokeWidth={2.2} />;
+    case "pronouns":
+      return <Users size={21} strokeWidth={2.2} />;
+    case "prepositions":
+      return <Compass size={21} strokeWidth={2.2} />;
+    case "days-months":
+      return <Calendar size={21} strokeWidth={2.2} />;
+    case "marathon":
+      return <Flag size={21} strokeWidth={2.2} />;
+    case "infinitive":
+      return <GitCompare size={21} strokeWidth={2.2} />;
+    case "comparison":
+      return <Scale size={21} strokeWidth={2.2} />;
+    case "irregular":
+      return <SpellCheck size={21} strokeWidth={2.2} />;
+  }
+}
+
 export function PortalCatalog({ sections, units }: PortalCatalogProps) {
   const [hydrated, setHydrated] = useState(false);
   const [session, setSession] = useState<LocalStudentSession | null>(null);
@@ -84,7 +139,6 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
   const [activeTab, setActiveTab] = useState<ActiveGradeTab>("j1");
   const [activeCategory, setActiveCategory] = useState<ActiveCategoryFilter>("all");
 
-  // 初期ハイドレーション：ローカルキャッシュから即座に復元（ラグ・ガタつきなし）
   useEffect(() => {
     const local = loadLocalStudent();
     setSession(local);
@@ -93,7 +147,6 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
       if (cached) setSummary(cached);
     }
 
-    // 初期タブ決定：前回選んだタブ → 登録学年（中1〜中3）→ デフォルト中1
     const savedTab = loadSavedPortalTab();
     if (isGradeTab(savedTab)) {
       setActiveTab(savedTab);
@@ -119,7 +172,6 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
     });
   }, []);
 
-  // 軽量サマリーAPI（ランキング5,000行集計をスキップ）で裏側更新
   useEffect(() => {
     if (!session?.studentId) return;
     let cancelled = false;
@@ -142,9 +194,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
         setSummary(fresh);
         savePortalSummaryCache(fresh);
       })
-      .catch(() => {
-        // キャッシュ表示を維持
-      });
+      .catch(() => {});
 
     return () => {
       cancelled = true;
@@ -162,7 +212,6 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
     [summary?.unitStatuses]
   );
 
-  // タブごとの単元数＆クリア数を算出
   const tabMetaMap = useMemo(() => {
     const map: Record<ActiveGradeTab, { total: number; cleared: number }> = {
       j1: { total: 0, cleared: 0 },
@@ -183,19 +232,16 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
     return map;
   }, [units, unitStatuses]);
 
-  // 現在のタブに属する単元
   const tabUnits = useMemo(() => {
     if (activeTab === "all") return units;
     return units.filter((u) => u.gradeKeys.includes(activeTab));
   }, [units, activeTab]);
 
-  // カテゴリ絞り込み後の単元
   const visibleUnits = useMemo(() => {
     if (activeCategory === "all") return tabUnits;
     return tabUnits.filter((u) => u.category === activeCategory);
   }, [tabUnits, activeCategory]);
 
-  // 現在のタブ内で存在するカテゴリ件数
   const categoryCounts = useMemo(() => {
     const counts: Record<ActiveCategoryFilter, number> = {
       all: tabUnits.length,
@@ -209,24 +255,26 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
     return counts;
   }, [tabUnits]);
 
-  const activeSection = sections.find((s) => s.key === activeTab) ?? null;
+  const activeStats = tabMetaMap[activeTab];
+  const masteryPct =
+    activeStats.total > 0
+      ? Math.round((activeStats.cleared / activeStats.total) * 100)
+      : 0;
 
   return (
-    <div className="portal-hub">
-      {/* ================= 生徒ステータスバナー（キャッシュ即時表示） ================= */}
-      <div className="portal-banner-slot">
+    <div className="portal-hub-v2">
+      {/* ================= 1. コンパクト生徒バー（アイコン中心） ================= */}
+      <div className="portal-banner-slot-v2">
         {!hydrated ? (
-          <div className="portal-banner-placeholder" aria-hidden="true" />
+          <div className="portal-banner-skeleton-v2" aria-hidden="true" />
         ) : !session ? (
-          <div className="portal-student-invite">
-            <div className="portal-invite-copy">
-              <div className="portal-invite-title">
-                <UserPlus size={16} color="var(--brand)" />
-                <span>なまえを登録して、学習きろく＆クリアバッジを集めよう</span>
-              </div>
-              <p className="portal-invite-desc">
-                メール不要。登録した学年が自動で開き、総学習時間・クリア済み単元が一目でわかります。
-              </p>
+          <div className="portal-invite-v2">
+            <div className="portal-invite-v2-left">
+              <span className="portal-invite-v2-icon" aria-hidden="true">
+                <UserPlus size={17} />
+              </span>
+              <strong>きろく登録</strong>
+              <span className="portal-invite-v2-tag">メール不要</span>
             </div>
             <div className="portal-invite-actions">
               <button
@@ -234,103 +282,82 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
                 className="btn-primary portal-invite-btn"
                 onClick={() => setModalMode("register")}
               >
-                なまえを登録する
+                なまえを登録
               </button>
               <button
                 type="button"
                 className="ghost-toggle"
                 onClick={() => setModalMode("restore")}
+                aria-label="ひきつぎコードで復元"
               >
                 <KeyRound size={14} />
-                <span>ひきつぎコード</span>
+                <span>復元</span>
               </button>
             </div>
           </div>
         ) : (
-          <Link href="/me" className="portal-student-strip" style={{ textDecoration: "none" }}>
-            <div className="portal-student-strip-head">
-              <div className="portal-student-id">
-                <span className="portal-student-avatar" aria-hidden="true">
-                  {session.displayName.slice(0, 1)}
-                </span>
-                <div>
-                  <div className="portal-student-name-row">
-                    <strong>{session.displayName}</strong>
-                    <span className="portal-grade-chip">
-                      {getGradeShortLabel(session.grade)}
-                    </span>
-                    {summary && summary.streakDays >= 2 && (
-                      <span className="portal-streak-chip">
-                        <Flame size={12} />
-                        <span>{summary.streakDays}日連続</span>
-                      </span>
-                    )}
-                  </div>
-                  <div className="portal-student-sub">これまでの学習きろく・単元ランキング</div>
-                </div>
-              </div>
-
-              <span className="portal-student-cta">
-                <span>マイページ</span>
-                <ArrowRight size={14} />
+          <Link href="/me" className="portal-me-bar-v2" style={{ textDecoration: "none" }}>
+            <div className="portal-me-v2-id">
+              <span className="portal-student-avatar" aria-hidden="true">
+                {session.displayName.slice(0, 1)}
               </span>
+              <strong className="portal-me-v2-name">{session.displayName}</strong>
+              <span className="portal-grade-chip">{getGradeShortLabel(session.grade)}</span>
+              {summary && summary.streakDays >= 2 && (
+                <span className="portal-streak-chip font-mono">
+                  <Flame size={12} />
+                  <span>{summary.streakDays}d</span>
+                </span>
+              )}
             </div>
 
-            <div className="portal-student-kpis">
-              <div className="portal-student-kpi">
-                <Clock size={14} color="var(--brand)" />
-                <span className="portal-kpi-label">総学習時間</span>
-                <strong className="portal-kpi-val font-mono">
-                  {summary ? formatStudyDuration(summary.totalStudySeconds) : "—"}
+            <div className="portal-me-v2-stats font-mono">
+              <span className="portal-mini-stat" title="総学習時間">
+                <Clock size={13} color="var(--brand)" />
+                <strong>
+                  {summary ? formatStudyDurationCompact(summary.totalStudySeconds) : "—"}
                 </strong>
-              </div>
-              <div className="portal-student-kpi">
-                <CheckCircle2 size={14} color="var(--brand)" />
-                <span className="portal-kpi-label">解いた問題</span>
-                <strong className="portal-kpi-val font-mono">
-                  {summary ? `${summary.totalAnswered}問` : "—"}
-                </strong>
-              </div>
-              <div className="portal-student-kpi">
-                <Award size={14} color="var(--ochre)" />
-                <span className="portal-kpi-label">クリア単元</span>
-                <strong className="portal-kpi-val font-mono">
+              </span>
+              <span className="portal-mini-stat" title="取り組んだ問題数">
+                <CheckCircle2 size={13} color="var(--brand)" />
+                <strong>{summary ? `${summary.totalAnswered}Q` : "—"}</strong>
+              </span>
+              <span className="portal-mini-stat" title="クリア単元">
+                <Award size={13} color="var(--ochre)" />
+                <strong>
                   {summary
                     ? `${summary.clearedUnitCount}/${summary.totalUnitCount}`
                     : `0/${units.length}`}
                 </strong>
-              </div>
+              </span>
+              <ArrowRight size={15} color="var(--ink-muted)" />
             </div>
           </Link>
         )}
       </div>
 
-      {/* ================= 1. 上部 学年タブ（1タップ切替・スクロール不要） ================= */}
-      <div className="portal-grade-tabs" role="tablist" aria-label="学年を選択">
+      {/* ================= 2. 学年タブ（ビジュアル進捗バー内蔵） ================= */}
+      <div className="portal-grade-tabs-v2" role="tablist" aria-label="学年を選択">
         {sections.map((section) => {
           const isActive = activeTab === section.key;
           const stats = tabMetaMap[section.key];
+          const pct = stats.total > 0 ? Math.round((stats.cleared / stats.total) * 100) : 0;
+
           return (
             <button
               key={section.key}
               type="button"
               role="tab"
               aria-selected={isActive}
-              className={`portal-grade-tab accent-${section.accent}${isActive ? " is-active" : ""}`}
+              className={`portal-gtab-v2 accent-${section.accent}${isActive ? " is-active" : ""}`}
               onClick={() => handleSelectGradeTab(section.key)}
             >
-              <div className="portal-grade-tab-top">
-                <span className="portal-grade-tab-label">{section.label}</span>
-                <span className="portal-grade-tab-count font-mono">{stats.total}</span>
+              <div className="portal-gtab-v2-row">
+                <span className="portal-gtab-v2-label">{section.label}</span>
+                <span className="portal-gtab-v2-count font-mono">{stats.total}</span>
               </div>
-              <div className="portal-grade-tab-sub">
-                {session && stats.cleared > 0 ? (
-                  <span className="portal-grade-tab-progress font-mono">
-                    ✓ {stats.cleared}/{stats.total} クリア
-                  </span>
-                ) : (
-                  <span>{section.eikenTag}</span>
-                )}
+              <div className="portal-gtab-v2-bar" aria-hidden="true">
+                <div style={{ width: `${pct}%` }} />
               </div>
             </button>
           );
@@ -340,28 +367,30 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
           type="button"
           role="tab"
           aria-selected={activeTab === "all"}
-          className={`portal-grade-tab accent-all${activeTab === "all" ? " is-active" : ""}`}
+          className={`portal-gtab-v2 accent-all${activeTab === "all" ? " is-active" : ""}`}
           onClick={() => handleSelectGradeTab("all")}
         >
-          <div className="portal-grade-tab-top">
-            <span className="portal-grade-tab-label">すべて</span>
-            <span className="portal-grade-tab-count font-mono">{tabMetaMap.all.total}</span>
+          <div className="portal-gtab-v2-row">
+            <span className="portal-gtab-v2-label">ALL</span>
+            <span className="portal-gtab-v2-count font-mono">{tabMetaMap.all.total}</span>
           </div>
-          <div className="portal-grade-tab-sub">
-            {session && tabMetaMap.all.cleared > 0 ? (
-              <span className="portal-grade-tab-progress font-mono">
-                ✓ {tabMetaMap.all.cleared}/{tabMetaMap.all.total}
-              </span>
-            ) : (
-              <span>全学年一覧</span>
-            )}
+          <div className="portal-gtab-v2-bar" aria-hidden="true">
+            <div
+              style={{
+                width: `${
+                  tabMetaMap.all.total > 0
+                    ? Math.round((tabMetaMap.all.cleared / tabMetaMap.all.total) * 100)
+                    : 0
+                }%`,
+              }}
+            />
           </div>
         </button>
       </div>
 
-      {/* ================= 2. 選択中学年の説明 ＋ カテゴリ絞り込みピル ================= */}
-      <div className="portal-filter-bar">
-        <div className="portal-filter-pills" role="group" aria-label="ジャンル絞り込み">
+      {/* ================= 3. アイコン付きジャンル切替 ＋ クリア進捗メーター ================= */}
+      <div className="portal-subbar-v2">
+        <div className="portal-filter-pills" role="group" aria-label="ジャンル">
           {CATEGORY_TABS.map((cat) => {
             const count = categoryCounts[cat.value];
             if (cat.value !== "all" && count === 0) return null;
@@ -373,6 +402,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
                 className={`portal-cat-pill${isSelected ? " is-active" : ""}`}
                 onClick={() => setActiveCategory(cat.value)}
               >
+                {renderCategoryIcon(cat.value)}
                 <span>{cat.label}</span>
                 <span className="portal-cat-count font-mono">{count}</span>
               </button>
@@ -380,74 +410,86 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
           })}
         </div>
 
-        {activeSection && (
-          <p className="portal-active-grade-desc">{activeSection.description}</p>
-        )}
+        <div className="portal-mastery-meter" title="この学年のクリア進捗">
+          {masteryPct === 100 && activeStats.total > 0 ? (
+            <Crown size={15} color="var(--ochre)" />
+          ) : (
+            <Check size={14} color="var(--brand)" strokeWidth={3} />
+          )}
+          <div className="portal-mastery-track">
+            <div className="portal-mastery-fill" style={{ width: `${masteryPct}%` }} />
+          </div>
+          <span className="portal-mastery-num font-mono">
+            {activeStats.cleared}/{activeStats.total}
+          </span>
+        </div>
       </div>
 
-      {/* ================= 3. コンパクト単元カードグリッド（クリアバッジ付き） ================= */}
-      <div className="portal-compact-grid">
+      {/* ================= 4. ビジュアル重視・ゲームタイルグリッド（説明文ゼロ） ================= */}
+      <div className="portal-tile-grid">
         {visibleUnits.map((item) => {
           const status: UnitProgressStatus = unitStatuses[item.slug] ?? "unplayed";
           const isPerfect = status === "perfect";
-          const isCleared = status === "cleared" || isPerfect;
+          const isCleared = status === "cleared";
           const isPlaying = status === "playing";
 
           return (
             <div
               key={`${activeTab}-${item.slug}`}
-              className={`portal-unit-card status-${status}`}
+              className={`game-tile status-${status}`}
             >
-              <div className="portal-unit-card-head">
-                <div className="portal-unit-badges">
-                  <span className={`drill-format-tag tone-${item.formatTone}`}>
-                    {item.formatTag}
-                  </span>
+              {/* 右上：ステータススタンプ ＋ トロフィー */}
+              <div className="game-tile-top">
+                <span className={`game-tile-emblem icon-${item.iconKey}`} aria-hidden="true">
+                  {renderUnitIcon(item.iconKey)}
+                </span>
 
+                <div className="game-tile-actions">
                   {isPerfect && (
-                    <span className="portal-clear-badge is-perfect">
-                      <Sparkles size={11} />
-                      <span>ノーミス達成</span>
+                    <span className="game-medal is-perfect" title="ノーミス達成">
+                      <Crown size={14} strokeWidth={2.5} />
                     </span>
                   )}
-                  {status === "cleared" && (
-                    <span className="portal-clear-badge is-cleared">
-                      <Check size={11} strokeWidth={3} />
-                      <span>クリア済</span>
+                  {isCleared && (
+                    <span className="game-medal is-cleared" title="クリア済">
+                      <Check size={14} strokeWidth={3} />
                     </span>
                   )}
                   {isPlaying && (
-                    <span className="portal-clear-badge is-playing">
-                      <span>挑戦中</span>
-                    </span>
+                    <span className="game-medal is-playing" title="挑戦中" />
                   )}
-                </div>
 
-                <Link
-                  href={`/rankings?unit=${encodeURIComponent(item.slug)}`}
-                  className="portal-unit-rank-icon"
-                  title={`${item.shortTitle} のランキングを見る`}
-                  aria-label={`${item.shortTitle} のランキングを見る`}
-                >
-                  <Trophy size={14} color="var(--ochre)" />
-                </Link>
+                  <Link
+                    href={`/rankings?unit=${encodeURIComponent(item.slug)}`}
+                    className="game-rank-btn"
+                    title={`${item.cardTitle} ランキング`}
+                    aria-label={`${item.cardTitle} ランキング`}
+                  >
+                    <Trophy size={13} />
+                  </Link>
+                </div>
               </div>
 
-              <Link href={item.href} className="portal-unit-card-link">
-                <div className="portal-unit-grade-kicker">{item.grade}</div>
-                <h3 className="portal-unit-title">{item.shortTitle}</h3>
-                <p className="portal-unit-desc">{item.summary}</p>
+              {/* メイン領域：タイトル ＋ 超短いタグ ＋ アイコンメタ */}
+              <Link href={item.href} className="game-tile-body">
+                <h3 className="game-tile-title">{item.cardTitle}</h3>
+                <span className="game-tile-tag">{item.cardTag}</span>
 
-                <div className="portal-unit-foot">
-                  <span className="portal-unit-meta font-mono">
-                    {item.poolCount}
-                    {item.goalLabel
-                      ? `語 / ${item.goalLabel}`
-                      : `問 / ${item.targetStreak}連続`}
-                  </span>
-                  <span className="portal-unit-go">
-                    <span>{isCleared ? "再挑戦" : "スタート"}</span>
-                    <ArrowRight size={14} />
+                <div className="game-tile-foot">
+                  <div className="game-tile-icons font-mono">
+                    <span className="game-icon-chip" title={`クリア目標 ${item.targetStreak}`}>
+                      <Flame size={12} color="#d95d1e" />
+                      <span>{item.targetStreak}</span>
+                    </span>
+                    {item.hasAudio && (
+                      <span className="game-icon-chip is-audio" title="英語音声あり">
+                        <Volume2 size={12} />
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="game-tile-arrow" aria-hidden="true">
+                    <ArrowRight size={15} />
                   </span>
                 </div>
               </Link>
@@ -455,13 +497,6 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
           );
         })}
       </div>
-
-      {activeTab === "j3" && (
-        <div className="grade-coming-note" style={{ marginTop: 14 }}>
-          <Sparkles size={14} />
-          <span>中3英語（現在完了・受動態・関係代名詞・文法マラソン）も順次追加予定です。</span>
-        </div>
-      )}
 
       {/* 初回登録 / 引き継ぎモーダル */}
       {modalMode && (

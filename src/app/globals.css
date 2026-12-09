@@ -7839,3 +7839,526 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Visual-First Game Tile Portal (Minimal Text, Iconic Emblems & Medals)
+   ========================================================================== */
+.portal-visual-sheet {
+  padding: 20px 22px 26px;
+}
+
+.portal-hub-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-banner-slot-v2 {
+  min-height: 58px;
+}
+
+.portal-banner-skeleton-v2 {
+  height: 58px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+}
+
+.portal-invite-v2 {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--brand-border);
+  background: linear-gradient(135deg, #f2fbf7 0%, #faf8f2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-invite-v2-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.portal-invite-v2-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.portal-invite-v2-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--brand-border);
+  color: var(--brand);
+}
+
+.portal-me-bar-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-subtle);
+  color: var(--ink);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-me-bar-v2:hover {
+    border-color: var(--brand);
+    background: #ffffff;
+  }
+}
+
+.portal-me-v2-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.portal-me-v2-name {
+  font-size: 14.5px;
+}
+
+.portal-me-v2-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-mini-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+/* Compact Grade Tabs with Progress Bars */
+.portal-grade-tabs-v2 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.portal-gtab-v2 {
+  text-align: left;
+  padding: 11px 12px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line);
+  background: var(--paper-subtle);
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-gtab-v2:hover:not(.is-active) {
+    border-color: var(--line-strong);
+    background: #ffffff;
+  }
+}
+
+.portal-gtab-v2.is-active {
+  background: #ffffff;
+  box-shadow: 0 6px 14px -12px rgba(23, 25, 28, 0.35);
+}
+
+.portal-gtab-v2.accent-j1.is-active {
+  border-color: var(--brand);
+  background: linear-gradient(160deg, #eef9f5 0%, #ffffff 78%);
+}
+
+.portal-gtab-v2.accent-j2.is-active {
+  border-color: #2563eb;
+  background: linear-gradient(160deg, #eef4ff 0%, #ffffff 78%);
+}
+
+.portal-gtab-v2.accent-j3.is-active {
+  border-color: var(--ochre);
+  background: linear-gradient(160deg, #fdf6e8 0%, #ffffff 78%);
+}
+
+.portal-gtab-v2.accent-all.is-active {
+  border-color: var(--ink);
+}
+
+.portal-gtab-v2-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.portal-gtab-v2-label {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.portal-gtab-v2-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--paper-tinted);
+  color: var(--ink-secondary);
+}
+
+.portal-gtab-v2.is-active .portal-gtab-v2-count {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.portal-gtab-v2.accent-j1.is-active .portal-gtab-v2-count {
+  background: var(--brand);
+}
+
+.portal-gtab-v2.accent-j2.is-active .portal-gtab-v2-count {
+  background: #2563eb;
+}
+
+.portal-gtab-v2.accent-j3.is-active .portal-gtab-v2-count {
+  background: var(--ochre);
+}
+
+.portal-gtab-v2-bar {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--paper-tinted);
+  overflow: hidden;
+}
+
+.portal-gtab-v2-bar > div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 0.25s ease;
+}
+
+.portal-gtab-v2.accent-j2 .portal-gtab-v2-bar > div {
+  background: #2563eb;
+}
+
+.portal-gtab-v2.accent-j3 .portal-gtab-v2-bar > div {
+  background: var(--ochre);
+}
+
+/* Sub-bar: Category Icon Pills + Mastery Gauge */
+.portal-subbar-v2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.portal-mastery-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+}
+
+.portal-mastery-track {
+  width: 68px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-tinted);
+  overflow: hidden;
+}
+
+.portal-mastery-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand) 0%, #159374 100%);
+  transition: width 0.25s ease;
+}
+
+.portal-mastery-num {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+/* Visual Game Tile Grid (3 columns desktop, 2 columns mobile!) */
+.portal-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.game-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  overflow: hidden;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.game-tile.status-cleared {
+  border-color: var(--brand-border);
+  background: linear-gradient(175deg, #f4fbf8 0%, #ffffff 55%);
+}
+
+.game-tile.status-perfect {
+  border-color: var(--ochre-border);
+  background: linear-gradient(175deg, #fffaf0 0%, #ffffff 58%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--brand);
+    box-shadow: 0 12px 22px -16px rgba(15, 104, 83, 0.45);
+  }
+}
+
+.game-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 13px 13px 0;
+}
+
+.game-tile-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.game-tile-emblem.icon-vocab {
+  background: #f1ecfd;
+  color: #6342b8;
+}
+
+.game-tile-emblem.icon-be-verb {
+  background: #e7f4fd;
+  color: #0369a1;
+}
+
+.game-tile-emblem.icon-general-verb {
+  background: #e6f6f2;
+  color: #0f6853;
+}
+
+.game-tile-emblem.icon-pronouns {
+  background: #eaeffd;
+  color: #3652b3;
+}
+
+.game-tile-emblem.icon-prepositions {
+  background: #e8f6ee;
+  color: #157a4c;
+}
+
+.game-tile-emblem.icon-days-months {
+  background: #fdf2e2;
+  color: #b46515;
+}
+
+.game-tile-emblem.icon-marathon {
+  background: #eaf5f1;
+  color: #0f6853;
+}
+
+.game-tile-emblem.icon-infinitive {
+  background: #f3ecfc;
+  color: #6d3fb8;
+}
+
+.game-tile-emblem.icon-comparison {
+  background: #fef4e4;
+  color: #b46515;
+}
+
+.game-tile-emblem.icon-irregular {
+  background: #fdeeed;
+  color: #b83227;
+}
+
+.game-tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.game-medal {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+
+.game-medal.is-perfect {
+  background: linear-gradient(135deg, #f5b942 0%, #d47b16 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 8px -3px rgba(180, 101, 21, 0.55);
+}
+
+.game-medal.is-cleared {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.game-medal.is-playing {
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  background: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+}
+
+.game-rank-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+  color: var(--ochre);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-rank-btn:hover {
+    background: var(--ochre-soft);
+    border-color: var(--ochre-border);
+  }
+}
+
+.game-tile-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 11px 13px 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.game-tile-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.game-tile-tag {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.game-tile-foot {
+  margin-top: 14px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.game-tile-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.game-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-secondary);
+}
+
+.game-icon-chip.is-audio {
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  padding: 3px 6px;
+}
+
+.game-tile-arrow {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--paper-subtle);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .game-tile:hover .game-tile-arrow {
+    background: var(--brand);
+    color: #ffffff;
+    transform: translateX(2px);
+  }
+}
+
+@media (max-width: 720px) {
+  .portal-visual-sheet {
+    padding: 15px 14px 20px;
+  }
+
+  .portal-grade-tabs-v2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .portal-tile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .game-tile-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .game-tile-title {
+    font-size: 14.5px;
+  }
+}

@@ -44,14 +44,32 @@ export const GRADE_SECTIONS: GradeSectionMeta[] = [
   },
 ];
 
+export type UnitIconKey =
+  | "vocab"
+  | "be-verb"
+  | "general-verb"
+  | "pronouns"
+  | "prepositions"
+  | "days-months"
+  | "marathon"
+  | "infinitive"
+  | "comparison"
+  | "irregular";
+
 export interface HomeworkUnitMeta {
   slug: string;
   href: string;
   grade: string;
   gradeKeys: GradeKey[];
   category: UnitCategory;
+  iconKey: UnitIconKey;
+  hasAudio?: boolean;
   unitName: string;
   shortTitle: string;
+  /** TOPページのタイル用・一目で読める超短い見出し */
+  cardTitle: string;
+  /** 1〜2語のミニ補足タグ（例: "英検5級" / "語順ブロック"） */
+  cardTag: string;
   formatTag: string;
   formatTone: "default" | "tile" | "marathon" | "vocab";
   summary: string;
@@ -75,8 +93,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1・英検5級",
     gradeKeys: ["j1"],
     category: "vocab",
+    iconKey: "vocab",
+    hasAudio: true,
     unitName: "中1英単語サーキット（英検5級・100語）",
     shortTitle: "中1英単語（英検5級サーキット）",
+    cardTitle: "中1 英単語",
+    cardTag: "英検5級",
     formatTag: "サーキット＋リベンジ",
     formatTone: "vocab",
     summary:
@@ -92,8 +114,11 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "grammar",
+    iconKey: "be-verb",
     unitName: "中1英語・be動詞（am / is / are）",
     shortTitle: "be動詞（am / is / are）スピード3択",
+    cardTitle: "be動詞",
+    cardTag: "3択スピード",
     formatTag: "スピード3択",
     formatTone: "default",
     summary:
@@ -108,8 +133,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "grammar",
+    iconKey: "general-verb",
+    hasAudio: true,
     unitName: "中1英語・一般動詞・三単現（語順ブロック並び替え）",
     shortTitle: "一般動詞・三単現（語順ブロック）",
+    cardTitle: "一般動詞・三単現",
+    cardTag: "語順ブロック",
     formatTag: "ブロック並び替え",
     formatTone: "tile",
     summary:
@@ -124,8 +153,11 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "grammar",
+    iconKey: "pronouns",
     unitName: "中学英語・人称代名詞",
     shortTitle: "人称代名詞（主格・所有格・目的格）",
+    cardTitle: "人称代名詞",
+    cardTag: "6択ドリル",
     formatTag: "6択ドリル",
     formatTone: "default",
     summary:
@@ -140,8 +172,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "grammar",
+    iconKey: "prepositions",
+    hasAudio: true,
     unitName: "中1英語・前置詞（4形式ミックス50問）",
     shortTitle: "前置詞ドリル（時・場所・方向・手段）",
+    cardTitle: "前置詞",
+    cardTag: "図解・4形式",
     formatTag: "4形式ミックス",
     formatTone: "tile",
     summary:
@@ -156,8 +192,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "spelling",
+    iconKey: "days-months",
+    hasAudio: true,
     unitName: "中1英語・曜日と月のスペル特訓",
     shortTitle: "曜日と月のスペル特訓（リズム暗記）",
+    cardTitle: "曜日と月",
+    cardTag: "スペル＋リズム",
     formatTag: "スペル＋リズム音声",
     formatTone: "tile",
     summary:
@@ -172,8 +212,11 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中1英語",
     gradeKeys: ["j1"],
     category: "grammar",
+    iconKey: "marathon",
     unitName: "中1英語文法マラソン（英検形式4択）",
     shortTitle: "中1英語文法マラソン（英検4択）",
+    cardTitle: "中1 文法マラソン",
+    cardTag: "英検4択・100問",
     formatTag: "英検4択マラソン",
     formatTone: "marathon",
     summary:
@@ -190,8 +233,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中2・英検4級",
     gradeKeys: ["j2"],
     category: "vocab",
+    iconKey: "vocab",
+    hasAudio: true,
     unitName: "中2英単語サーキット（英検4級・100語）",
     shortTitle: "中2英単語（英検4級サーキット）",
+    cardTitle: "中2 英単語",
+    cardTag: "英検4級",
     formatTag: "サーキット＋リベンジ",
     formatTone: "vocab",
     summary:
@@ -207,8 +254,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中2英語",
     gradeKeys: ["j2"],
     category: "grammar",
+    iconKey: "infinitive",
+    hasAudio: true,
     unitName: "中2英語・不定詞＆動名詞（4形式ミックス50問）",
     shortTitle: "不定詞＆動名詞（4形式ミックス）",
+    cardTitle: "不定詞＆動名詞",
+    cardTag: "to vs -ing",
     formatTag: "4形式ミックス",
     formatTone: "tile",
     summary:
@@ -223,8 +274,11 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中2英語",
     gradeKeys: ["j2"],
     category: "grammar",
+    iconKey: "comparison",
     unitName: "中2英語・比較（原級・比較級・最上級）",
     shortTitle: "比較（原級・比較級・最上級）",
+    cardTitle: "比較",
+    cardTag: "原級・比較・最上",
     formatTag: "6択ドリル",
     formatTone: "default",
     summary:
@@ -239,8 +293,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中2〜3英語",
     gradeKeys: ["j2", "j3"],
     category: "spelling",
+    iconKey: "irregular",
+    hasAudio: true,
     unitName: "中2〜3英語・不規則動詞（スペル組み立て）",
     shortTitle: "不規則動詞（スペル組み立て）",
+    cardTitle: "不規則動詞",
+    cardTag: "3拍子スペル",
     formatTag: "文字タイル＋音声",
     formatTone: "tile",
     summary:
@@ -257,8 +315,12 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     grade: "中3・英検3級",
     gradeKeys: ["j3"],
     category: "vocab",
+    iconKey: "vocab",
+    hasAudio: true,
     unitName: "中3英単語サーキット（英検3級・100語）",
     shortTitle: "中3英単語（英検3級サーキット）",
+    cardTitle: "中3 英単語",
+    cardTag: "英検3級",
     formatTag: "サーキット＋リベンジ",
     formatTone: "vocab",
     summary:

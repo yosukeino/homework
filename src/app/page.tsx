@@ -14,7 +14,7 @@ export default function PortalHomePage() {
           </span>
           <div className="inoclass-brand-text">
             <span className="inoclass-wordmark font-en">Inoclass</span>
-            <span className="inoclass-brand-sub">中学英語 オンライン演習</span>
+            <span className="inoclass-brand-sub">ENGLISH WORKOUT</span>
           </div>
         </div>
 
@@ -31,30 +31,7 @@ export default function PortalHomePage() {
         </div>
       </header>
 
-      <section className="sheet portal-sheet inoclass-portal-sheet">
-        <div className="inoclass-hero">
-          <div className="inoclass-hero-copy">
-            <div className="eyebrow font-en">INOCLASS / ENGLISH WORKOUT</div>
-            <h1 className="inoclass-hero-title">
-              <span className="font-en">Inoclass</span> 英語トレーニング
-            </h1>
-            <p className="portal-lead">
-              学年タブから単元を選んでスタートしよう。英単語・英文法・スペルをテンポよく演習し、クリア記録は自動で保存＆ランキング登録されます。
-            </p>
-          </div>
-
-          <div className="inoclass-hero-stats">
-            <div className="inoclass-stat-box">
-              <span className="inoclass-stat-num font-mono">{GRADE_SECTIONS.length}</span>
-              <span className="inoclass-stat-label">学年</span>
-            </div>
-            <div className="inoclass-stat-box">
-              <span className="inoclass-stat-num font-mono">{HOMEWORK_UNITS.length}</span>
-              <span className="inoclass-stat-label">収録単元</span>
-            </div>
-          </div>
-        </div>
-
+      <section className="sheet portal-sheet inoclass-portal-sheet portal-visual-sheet">
         <PortalCatalog sections={GRADE_SECTIONS} units={HOMEWORK_UNITS} />
       </section>
     </main>
