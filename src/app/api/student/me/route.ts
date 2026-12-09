@@ -29,6 +29,7 @@ const UUID_REGEX =
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const studentId = (searchParams.get("id") || "").trim();
+  const summaryOnly = searchParams.get("summary") === "1";
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -74,6 +75,80 @@ export async function GET(req: NextRequest) {
     const todayJst = getJstDateString();
     const sixtyDaysAgo = addDaysToDateString(todayJst, -60);
     const sevenDaysAgo = addDaysToDateString(todayJst, -6);
+
+    // TOPページ専用の軽量サマリーモード（全体ランキング5,000行の集計をスキップして高速応答）
+    if (summaryOnly) {
+      const [profileRes, dailyRes, progressRes] = await Promise.all([
+        supabase.from("student_profiles").select("*").eq("id", studentId).maybeSingle(),
+        supabase
+          .from("student_daily_logs")
+          .select("study_date, answered_count, study_seconds, clear_count")
+          .eq("student_id", studentId)
+          .gte("study_date", sixtyDaysAgo),
+        supabase
+          .from("student_unit_progress")
+          .select("unit_slug, answered_count, clear_count, best_miss_count")
+          .eq("student_id", studentId),
+      ]);
+
+      if (profileRes.error) {
+        return NextResponse.json(
+          { ok: false, configured: true, error: profileRes.error.message },
+          { status: isStudentSchemaMissingError(profileRes.error) ? 503 : 500 }
+        );
+      }
+      if (!profileRes.data) {
+        return NextResponse.json(
+          { ok: false, configured: true, profile: null, error: "プロフィールが見つかりません。" },
+          { status: 404 }
+        );
+      }
+
+      const profile = dbRowToStudentProfile(profileRes.data as StudentProfileDbRow);
+      const dailyLogs = (dailyRes.data || []) as StudentDailyLogDbRow[];
+      const unitRows = (progressRes.data || []) as StudentUnitProgressDbRow[];
+
+      let weekStudySeconds = 0;
+      let weekAnswered = 0;
+      const activeDates = new Set<string>();
+      for (const log of dailyLogs) {
+        if (log.answered_count > 0 || log.study_seconds > 0 || log.clear_count > 0) {
+          activeDates.add(log.study_date);
+        }
+        if (log.study_date >= sevenDaysAgo) {
+          weekStudySeconds += Math.max(0, Number(log.study_seconds) || 0);
+          weekAnswered += Math.max(0, Number(log.answered_count) || 0);
+        }
+      }
+
+      const unitStatuses: Record<string, UnitProgressStatus> = {};
+      let clearedUnitCount = 0;
+      for (const row of unitRows) {
+        const clears = Number(row.clear_count) || 0;
+        const answered = Number(row.answered_count) || 0;
+        if (clears > 0) {
+          clearedUnitCount += 1;
+          unitStatuses[row.unit_slug] = row.best_miss_count === 0 ? "perfect" : "cleared";
+        } else if (answered > 0) {
+          unitStatuses[row.unit_slug] = "playing";
+        }
+      }
+
+      return NextResponse.json(
+        {
+          ok: true,
+          configured: true,
+          profile,
+          weekStudySeconds,
+          weekAnswered,
+          streakDays: calculateStreakDays(activeDates),
+          clearedUnitCount,
+          totalUnitCount: HOMEWORK_UNITS.length,
+          unitStatuses,
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      );
+    }
 
     const [profileRes, dailyRes, progressRes, clearsRes] = await Promise.all([
       supabase.from("student_profiles").select("*").eq("id", studentId).maybeSingle(),

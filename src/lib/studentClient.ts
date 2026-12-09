@@ -7,7 +7,67 @@ import {
 } from "@/types/student";
 
 const STORAGE_KEY = "inoclass_student_profile_v1";
+const SUMMARY_CACHE_KEY = "inoclass_portal_summary_v1";
+const TAB_STORAGE_KEY = "inoclass_portal_grade_tab_v1";
 const EVENT_NAME = "inoclass:student-changed";
+
+export interface PortalStudentSummaryCache {
+  studentId: string;
+  totalStudySeconds: number;
+  totalAnswered: number;
+  clearedUnitCount: number;
+  totalUnitCount: number;
+  streakDays: number;
+  unitStatuses: Record<string, "unplayed" | "playing" | "cleared" | "perfect">;
+}
+
+export function loadPortalSummaryCache(studentId: string): PortalStudentSummaryCache | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SUMMARY_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PortalStudentSummaryCache>;
+    if (parsed.studentId !== studentId) return null;
+    return {
+      studentId,
+      totalStudySeconds: Number(parsed.totalStudySeconds) || 0,
+      totalAnswered: Number(parsed.totalAnswered) || 0,
+      clearedUnitCount: Number(parsed.clearedUnitCount) || 0,
+      totalUnitCount: Number(parsed.totalUnitCount) || 0,
+      streakDays: Number(parsed.streakDays) || 0,
+      unitStatuses: parsed.unitStatuses ?? {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function savePortalSummaryCache(data: PortalStudentSummaryCache): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadSavedPortalTab(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(TAB_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function savePortalTab(tab: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TAB_STORAGE_KEY, tab);
+  } catch {
+    // ignore
+  }
+}
 
 export function formatTransferCode(code: string): string {
   const clean = normalizeTransferCodeInput(code);

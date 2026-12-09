@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { GraduationCap, Trophy } from "lucide-react";
 import { PortalCatalog } from "@/components/PortalCatalog";
-import {
-  PortalHeaderAccountLink,
-  PortalStudentBanner,
-} from "@/components/PortalStudentBar";
+import { PortalHeaderAccountLink } from "@/components/PortalStudentBar";
 import { GRADE_SECTIONS, HOMEWORK_UNITS } from "@/lib/units";
-
-export const dynamic = "force-dynamic";
 
 export default function PortalHomePage() {
   return (
@@ -44,14 +39,14 @@ export default function PortalHomePage() {
               <span className="font-en">Inoclass</span> 英語トレーニング
             </h1>
             <p className="portal-lead">
-              学年を選んでスタートしよう。英単語サーキット・英文法マラソン・不規則動詞をテンポよく演習し、クリア記録は自動で提出＆ランキング登録されます。
+              学年タブから単元を選んでスタートしよう。英単語・英文法・スペルをテンポよく演習し、クリア記録は自動で保存＆ランキング登録されます。
             </p>
           </div>
 
           <div className="inoclass-hero-stats">
             <div className="inoclass-stat-box">
               <span className="inoclass-stat-num font-mono">{GRADE_SECTIONS.length}</span>
-              <span className="inoclass-stat-label">学年カテゴリ</span>
+              <span className="inoclass-stat-label">学年</span>
             </div>
             <div className="inoclass-stat-box">
               <span className="inoclass-stat-num font-mono">{HOMEWORK_UNITS.length}</span>
@@ -59,8 +54,6 @@ export default function PortalHomePage() {
             </div>
           </div>
         </div>
-
-        <PortalStudentBanner />
 
         <PortalCatalog sections={GRADE_SECTIONS} units={HOMEWORK_UNITS} />
       </section>
