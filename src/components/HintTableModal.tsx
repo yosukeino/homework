@@ -165,7 +165,7 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
       : kind === "j1-grammar"
         ? "中1の重要文法と英検大問1で狙われやすいポイントを確認しよう"
         : kind === "prefectural-q2"
-          ? "下野模試・県立入試の4択空所補充で最頻出の文法と文脈チェック法を確認しよう"
+          ? "県立入試の4択空所補充で最頻出の文法と文脈チェック法を確認しよう"
           : kind === "comparison"
             ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
             : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";

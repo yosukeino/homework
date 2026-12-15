@@ -344,7 +344,7 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     formatTag: "入試4択20連勝",
     formatTone: "marathon",
     summary:
-      "下野模試・県立入試の大問2形式で分詞・現在完了・関係代名詞・仮定法・文脈語彙を全100問収録。和訳なし20問連続正解でクリア。",
+      "県立入試の大問2形式で分詞・現在完了・関係代名詞・仮定法・文脈語彙を全100問収録。和訳なし20問連続正解でクリア。",
     topics: ["文法・語法70問", "文脈語彙30問", "20問連続クリア"],
     poolCount: 100,
     targetStreak: 20,
