@@ -23,7 +23,12 @@ export interface DrillQuestion {
   dialogueAfter?: DialogueLine;
 }
 
-export type HintKind = "pronouns" | "comparison" | "j1-grammar" | "be-verb";
+export type HintKind =
+  | "pronouns"
+  | "comparison"
+  | "j1-grammar"
+  | "be-verb"
+  | "prefectural-q2";
 
 export interface DrillDefinition {
   slug: string;

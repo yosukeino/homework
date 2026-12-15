@@ -330,6 +330,25 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     targetStreak: 23,
     goalLabel: "サーキット完走",
   },
+  {
+    slug: "j3-prefectural-q2",
+    href: "/drills/j3-prefectural-q2",
+    grade: "中3英語",
+    gradeKeys: ["j3"],
+    category: "grammar",
+    iconKey: "marathon",
+    unitName: "県立入試大問２特訓（文脈4択・100問）",
+    shortTitle: "県立入試大問２特訓（4択100問）",
+    cardTitle: "県立入試大問２特訓",
+    cardTag: "入試4択・100問",
+    formatTag: "入試4択20連勝",
+    formatTone: "marathon",
+    summary:
+      "下野模試・県立入試の大問2形式で分詞・現在完了・関係代名詞・仮定法・文脈語彙を全100問収録。和訳なし20問連続正解でクリア。",
+    topics: ["文法・語法70問", "文脈語彙30問", "20問連続クリア"],
+    poolCount: 100,
+    targetStreak: 20,
+  },
 ];
 
 export function getUnitMetaBySlug(slug: string): HomeworkUnitMeta | undefined {

@@ -66,6 +66,44 @@ const J1_GRAMMAR_ROWS = [
   },
 ];
 
+const PREFECTURAL_Q2_ROWS = [
+  {
+    unit: "分詞の後置修飾",
+    form: "名詞 + -ing（〜している） / 過去分詞（〜された）",
+    point: "後ろに by 〜 があれば過去分詞。文全体の動詞が別にあるか確認",
+  },
+  {
+    unit: "現在完了・進行形",
+    form: "have + 過去分詞 / have been + -ing",
+    point: "just・already・yet（完了）/ ever（経験）/ for・since（継続）",
+  },
+  {
+    unit: "不定詞・動名詞",
+    form: "want / ask / tell + 人 + to V｜前置詞 + -ing",
+    point: "look forward to -ing / enjoy・finish・stop + -ing に注意",
+  },
+  {
+    unit: "関係代名詞",
+    form: "人 → who / モノ → which・that",
+    point: "主格の後ろの動詞は先行詞（単数・複数）に合わせて変化",
+  },
+  {
+    unit: "仮定法過去",
+    form: "If S + 過去形, S + would/could + 原形｜I wish S + 過去形",
+    point: "現在の事実と反対の仮定。if節の中に would / will は置かない",
+  },
+  {
+    unit: "受動態・間接疑問文",
+    form: "be動詞 + 過去分詞｜疑問詞 + 主語 + 動詞",
+    point: "Do you know why she is 〜? のように普通の語順にする",
+  },
+  {
+    unit: "比較・重要熟語",
+    form: "one of the 最上級 + 複数形｜as 原級 as",
+    point: "be interested in / be famous for / take care of / make O 形容詞",
+  },
+];
+
 const BE_VERB_ROWS = [
   {
     subject: "I（私）",
@@ -115,18 +153,22 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
       ? "be動詞（am / is / are）使い分け早見表"
       : kind === "j1-grammar"
         ? "中1英文法・語彙まとめ表"
-        : kind === "comparison"
-          ? "比較の変化・トラップ対策表"
-          : "人称代名詞の変化表";
+        : kind === "prefectural-q2"
+          ? "県立入試 大問２攻略ポイント表"
+          : kind === "comparison"
+            ? "比較の変化・トラップ対策表"
+            : "人称代名詞の変化表";
 
   const modalSubtitle =
     kind === "be-verb"
       ? "主語が「I」「you」「単数」「複数」のどれかで一瞬で見分けよう"
       : kind === "j1-grammar"
         ? "中1の重要文法と英検大問1で狙われやすいポイントを確認しよう"
-        : kind === "comparison"
-          ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
-          : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";
+        : kind === "prefectural-q2"
+          ? "下野模試・県立入試の4択空所補充で最頻出の文法と文脈チェック法を確認しよう"
+          : kind === "comparison"
+            ? "原級・比較級・最上級の形と in / of / than の使い分けを確認しよう"
+            : "主格・所有格・目的格・所有代名詞の形と意味を確認しよう";
 
   return (
     <AnimatePresence>
@@ -249,6 +291,44 @@ export function HintTableModal({ open, kind, onClose }: HintTableModalProps) {
                       </li>
                       <li>
                         <strong>語彙問題は前後の名詞・動詞のペアで判断</strong>：<code>listen to music</code>、<code>look at 〜</code>、<code>good at 〜</code>、<code>a lot of 〜</code> などの定番表現を覚えよう。
+                      </li>
+                    </ul>
+                  </div>
+                </>
+              ) : kind === "prefectural-q2" ? (
+                <>
+                  <div className="table-wrap">
+                    <table className="pronoun-table">
+                      <thead>
+                        <tr>
+                          <th>頻出単元</th>
+                          <th>基本の形</th>
+                          <th>入試で見抜くポイント</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {PREFECTURAL_Q2_ROWS.map((row) => (
+                          <tr key={row.unit}>
+                            <td>{row.unit}</td>
+                            <td>{row.form}</td>
+                            <td>{row.point}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="tips-box">
+                    <p className="tips-box-title">大問２（文脈4択）を確実に取る3ステップ</p>
+                    <ul>
+                      <li>
+                        <strong>まず選択肢の形を見る</strong>：同じ動詞の変化形（<code>sing / sang / singing / to sing</code>）なら文法問題、意味の違う4語なら文脈語彙問題！
+                      </li>
+                      <li>
+                        <strong>空欄の前後2〜3語をチェック</strong>：<code>for / at / in</code> の直後なら <code>-ing</code>、<code>want / ask / tell + 人</code> の後ろなら <code>to V</code>、<code>If ... could / would</code> なら仮定法過去。
+                      </li>
+                      <li>
+                        <strong>文脈語彙は「もう1つの文」がヒント</strong>：2文セットの因果関係（<code>because / so</code>）や逆接（<code>However</code>）に注目すると答えが1つに絞れます。
                       </li>
                     </ul>
                   </div>
