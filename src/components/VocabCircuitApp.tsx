@@ -1325,21 +1325,11 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
   const stagePreviewItems = useMemo(() => {
     const audioOn = audioPref !== "off";
     return [
-      { label: "STAGE 1", name: "スピード4択", meta: "6問・6秒", enabled: true },
-      { label: "STAGE 2", name: "ペアマッチ早消し", meta: "4組×2回", enabled: true },
-      {
-        label: "STAGE 3",
-        name: "耳＆文脈チャレンジ",
-        meta: audioOn ? "音声＋例文 6問" : "音なしのためOFF",
-        enabled: audioOn,
-      },
-      {
-        label: audioOn ? "STAGE 4" : "STAGE 3",
-        name: "文字タイル仕上げ",
-        meta: "3問・タップ組立",
-        enabled: true,
-      },
-      { label: "FINAL", name: "リベンジ戦", meta: "ミス語を全撃破", enabled: true },
+      { label: "4択", enabled: true },
+      { label: "ペア", enabled: true },
+      { label: "音声", enabled: audioOn },
+      { label: "タイル", enabled: true },
+      { label: "リベンジ", enabled: true },
     ];
   }, [audioPref]);
 
@@ -1376,7 +1366,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                   onClick={() => setAudioMode(audioEnabled ? "off" : "on")}
                 >
                   {audioEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-                  <span>{audioEnabled ? "音ON（耳＆文脈あり）" : "音なし（耳＆文脈OFF）"}</span>
+                  <span>{audioEnabled ? "音あり" : "音なし"}</span>
                 </button>
               )}
             </div>
@@ -1385,88 +1375,59 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
               <div className="start-header">
                 <div>
                   <div className="eyebrow font-en">{course.eyebrow}</div>
-                  <h1 className="start-title">{course.title}</h1>
-                  <p className="start-lead">{course.lead}</p>
+                  <h1 className="start-title">{course.shortTitle}</h1>
                 </div>
 
                 <div className="target-monogram">
                   <span className="target-monogram-num font-mono">{estimatedTotalWords}</span>
-                  <span className="target-monogram-label">語サーキット＋リベンジ</span>
+                  <span className="target-monogram-label">語 / 1周</span>
                 </div>
               </div>
 
               <div className="start-body">
-                {/* 音が出せるかの確認ブロック（初回は目立つカード、設定後はいつでも切替可） */}
-                <div className={`vocab-audio-check${audioError ? " is-error" : ""}`}>
+                {/* 音あり・音なし選択（未選択時は両方光らせてクリックを促す・テスト再生不要で即開始OK） */}
+                <div
+                  className={`vocab-audio-check${audioPref === null ? " is-unpicked" : ""}${
+                    audioError ? " is-error" : ""
+                  }`}
+                >
                   <div className="vocab-audio-check-head">
-                    <Headphones size={16} color="var(--brand)" />
-                    <span>今、音を出せる環境ですか？</span>
-                    <span className="vocab-audio-hint">
-                      （あとから上部のボタンでいつでも切替できます）
+                    <Headphones size={15} color="var(--brand)" />
+                    <span>
+                      {audioPref === null ? "まず「音あり / 音なし」を選択" : "サウンド"}
                     </span>
                   </div>
 
                   <div className="vocab-audio-options">
                     <button
                       type="button"
-                      className={`vocab-audio-card${audioPref === "on" ? " is-selected" : ""}`}
-                      onClick={() => setAudioMode("on", true)}
+                      className={`vocab-audio-card${audioPref === "on" ? " is-selected" : ""}${
+                        audioPref === null ? " is-prompt-glow" : ""
+                      }`}
+                      onClick={() => setAudioMode("on", false)}
                     >
                       <Volume2 size={18} />
                       <div>
-                        <strong>音を出せる（フルコース）</strong>
-                        <span>ネイティブ音声＋「耳＆文脈チャレンジ」あり（全23語）</span>
+                        <strong>音あり</strong>
+                        <span>全23語・音声あり</span>
                       </div>
                     </button>
 
                     <button
                       type="button"
-                      className={`vocab-audio-card${audioPref === "off" ? " is-selected" : ""}`}
+                      className={`vocab-audio-card${audioPref === "off" ? " is-selected" : ""}${
+                        audioPref === null ? " is-prompt-glow" : ""
+                      }`}
                       onClick={() => setAudioMode("off")}
                     >
                       <VolumeX size={18} />
                       <div>
-                        <strong>音を出せない（サイレント）</strong>
-                        <span>音声オフ・「耳＆文脈チャレンジ」を自動でスキップ（全17語）</span>
+                        <strong>音なし</strong>
+                        <span>全17語・サイレント</span>
                       </div>
                     </button>
                   </div>
 
-                  {audioPref === "on" && (
-                    <div className="vocab-audio-test-bar">
-                      <span>
-                        {audioTestState === "playing"
-                          ? "♪ 音声担当 Relm がお話し中… きちんと聞こえていますか？"
-                          : audioTestState === "done"
-                            ? "♪ Relm の音声テスト完了！聞こえたらそのままスタートしよう"
-                            : "音声担当 Relm のネイティブ音声ON（テスト再生できます）"}
-                      </span>
-                      <div style={{ display: "inline-flex", gap: 6 }}>
-                        {audioTestState === "playing" ? (
-                          <button
-                            type="button"
-                            className="ghost-toggle"
-                            onClick={() => {
-                              stopSpeech();
-                              setAudioTestState("done");
-                            }}
-                          >
-                            <VolumeX size={13} />
-                            <span>停止</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="ghost-toggle"
-                            onClick={() => setAudioMode("on", true)}
-                          >
-                            <Volume2 size={13} />
-                            <span>Relm の声をテスト再生</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
                   {audioError && (
                     <p className="error-msg" role="alert" style={{ marginTop: 8 }}>
                       {audioError}
@@ -1474,16 +1435,16 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                   )}
                 </div>
 
-                {/* サーキット構成プレビュー */}
-                <div className="vocab-circuit-map">
-                  {stagePreviewItems.map((st) => (
-                    <div
-                      key={st.name}
-                      className={`vocab-circuit-node${!st.enabled ? " is-disabled" : ""}`}
-                    >
-                      <span className="vocab-node-kicker font-mono">{st.label}</span>
-                      <strong className="vocab-node-name">{st.name}</strong>
-                      <span className="vocab-node-meta">{st.meta}</span>
+                {/* コンパクト1行サーキット流れ */}
+                <div className="vocab-flow-strip" aria-label="サーキット構成">
+                  {stagePreviewItems.map((st, idx) => (
+                    <div key={st.label} className="vocab-flow-item">
+                      <span className={`vocab-flow-chip${!st.enabled ? " is-off" : ""}`}>
+                        {st.label}
+                      </span>
+                      {idx < stagePreviewItems.length - 1 && (
+                        <ArrowRight size={12} className="vocab-flow-arrow" aria-hidden="true" />
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1492,7 +1453,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                 <div className="vocab-timer-row">
                   <span className="vocab-timer-label">
                     <Clock size={14} />
-                    <span>制限時間</span>
+                    <span>タイマー</span>
                   </span>
                   <div className="vocab-timer-pills">
                     <button
@@ -1500,14 +1461,14 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                       className={`vocab-filter-pill${timerEnabled ? " is-active" : ""}`}
                       onClick={() => setTimerEnabled(true)}
                     >
-                      あり（通常・ランキング対象）
+                      あり（ランキング対象）
                     </button>
                     <button
                       type="button"
                       className={`vocab-filter-pill${!timerEnabled ? " is-active" : ""}`}
                       onClick={() => setTimerEnabled(false)}
                     >
-                      なし（じっくり練習）
+                      なし（練習）
                     </button>
                   </div>
                 </div>
@@ -1517,9 +1478,8 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                   <div>
                     <div className="field-head">
                       <label htmlFor="vocab-student-name" className="field-label">
-                        氏名
+                        なまえ
                       </label>
-                      <span className="field-note">提出確認・ランキング・先生実況に使います</span>
                     </div>
 
                     <div className="name-row">
@@ -1537,7 +1497,7 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                         }}
                       />
                       <button type="submit" className="btn-ink">
-                        <span>サーキット開始</span>
+                        <span>スタート</span>
                         <ArrowRight size={17} />
                       </button>
                     </div>
@@ -1556,11 +1516,11 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
                     onClick={() => setWordModalOpen(true)}
                   >
                     <BookOpen size={15} />
-                    <span>出題100語リストを確認する</span>
+                    <span>単語リスト ({course.words.length})</span>
                   </button>
 
                   <div className="record-stat">
-                    <span>この端末の最速クリア</span>
+                    <span>最速</span>
                     <strong className="font-mono">
                       {bestTimeSec !== null ? formatElapsed(bestTimeSec) : "--"}
                     </strong>

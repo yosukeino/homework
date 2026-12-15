@@ -8458,3 +8458,65 @@ button:disabled {
   font-weight: 800;
   color: var(--ink);
 }
+
+
+/* Vocab Start Screen: Unpicked Audio Glow Prompt & Compact Flow Strip */
+@keyframes vocabAudioGlow {
+  0%,
+  100% {
+    border-color: var(--brand-border);
+    box-shadow: 0 0 0 0 rgba(15, 104, 83, 0.24);
+  }
+  50% {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 5px rgba(15, 104, 83, 0.14);
+  }
+}
+
+.vocab-audio-check.is-unpicked {
+  border-color: var(--brand-border);
+  background: linear-gradient(135deg, #f3fbf8 0%, #faf8f2 100%);
+}
+
+.vocab-audio-card.is-prompt-glow {
+  animation: vocabAudioGlow 1.9s ease-in-out infinite;
+  background: #ffffff;
+}
+
+.vocab-flow-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+}
+
+.vocab-flow-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vocab-flow-chip {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+
+.vocab-flow-chip.is-off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.vocab-flow-arrow {
+  color: var(--ink-muted);
+}

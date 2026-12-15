@@ -628,11 +628,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
                 <span className="game-tile-tag">{item.cardTag}</span>
 
                 <div className="game-tile-foot">
-                  <div className="game-tile-icons font-mono">
-                    <span className="game-icon-chip" title={`クリア目標 ${item.targetStreak}`}>
-                      <Flame size={12} color="#d95d1e" />
-                      <span>{item.targetStreak}</span>
-                    </span>
+                  <div className="game-tile-icons">
                     {item.hasAudio && (
                       <span className="game-icon-chip is-audio" title="英語音声あり">
                         <Volume2 size={12} />
