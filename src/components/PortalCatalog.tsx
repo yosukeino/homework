@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpDown,
   Award,
   Blocks,
   Calendar,
@@ -12,6 +13,8 @@ import {
   Clock,
   Compass,
   Crown,
+  Eye,
+  EyeOff,
   Flag,
   Flame,
   GitCompare,
@@ -53,6 +56,49 @@ import { StudentAuthCard } from "./StudentAuthCard";
 
 type ActiveGradeTab = GradeKey | "all";
 type ActiveCategoryFilter = "all" | UnitCategory;
+type CourseSortKey =
+  | "default"
+  | "uncleared-first"
+  | "cleared-first"
+  | "quick-first"
+  | "pool-desc";
+
+const SORT_STORAGE_KEY = "inoclass_portal_sort_v1";
+const HIDE_CLEARED_STORAGE_KEY = "inoclass_portal_hide_cleared_v1";
+
+const VALID_SORT_KEYS = new Set<CourseSortKey>([
+  "default",
+  "uncleared-first",
+  "cleared-first",
+  "quick-first",
+  "pool-desc",
+]);
+
+function statusOrderUnclearedFirst(st: UnitProgressStatus): number {
+  switch (st) {
+    case "playing":
+      return 0;
+    case "unplayed":
+      return 1;
+    case "cleared":
+      return 2;
+    case "perfect":
+      return 3;
+  }
+}
+
+function statusOrderClearedFirst(st: UnitProgressStatus): number {
+  switch (st) {
+    case "perfect":
+      return 0;
+    case "cleared":
+      return 1;
+    case "playing":
+      return 2;
+    case "unplayed":
+      return 3;
+  }
+}
 
 interface PortalCatalogProps {
   sections: GradeSectionMeta[];
@@ -138,6 +184,8 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
 
   const [activeTab, setActiveTab] = useState<ActiveGradeTab>("j1");
   const [activeCategory, setActiveCategory] = useState<ActiveCategoryFilter>("all");
+  const [sortBy, setSortBy] = useState<CourseSortKey>("default");
+  const [hideCleared, setHideCleared] = useState(false);
 
   useEffect(() => {
     const local = loadLocalStudent();
@@ -154,6 +202,19 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
       const mapped = gradeToTab(local.grade);
       if (mapped) setActiveTab(mapped);
     }
+
+    try {
+      const savedSort = window.localStorage.getItem(SORT_STORAGE_KEY) as CourseSortKey | null;
+      if (savedSort && VALID_SORT_KEYS.has(savedSort)) {
+        setSortBy(savedSort);
+      }
+      if (window.localStorage.getItem(HIDE_CLEARED_STORAGE_KEY) === "1") {
+        setHideCleared(true);
+      }
+    } catch {
+      // ignore
+    }
+
     setHydrated(true);
 
     return subscribeLocalStudent((next) => {
@@ -207,6 +268,27 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
     savePortalTab(tab);
   };
 
+  const handleChangeSort = (next: CourseSortKey) => {
+    setSortBy(next);
+    try {
+      window.localStorage.setItem(SORT_STORAGE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleToggleHideCleared = () => {
+    setHideCleared((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(HIDE_CLEARED_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
   const unitStatuses = useMemo(
     () => summary?.unitStatuses ?? {},
     [summary?.unitStatuses]
@@ -238,9 +320,35 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
   }, [units, activeTab]);
 
   const visibleUnits = useMemo(() => {
-    if (activeCategory === "all") return tabUnits;
-    return tabUnits.filter((u) => u.category === activeCategory);
-  }, [tabUnits, activeCategory]);
+    const byCat =
+      activeCategory === "all"
+        ? tabUnits
+        : tabUnits.filter((u) => u.category === activeCategory);
+
+    const filtered = hideCleared
+      ? byCat.filter((u) => {
+          const st = unitStatuses[u.slug] ?? "unplayed";
+          return st !== "cleared" && st !== "perfect";
+        })
+      : byCat;
+
+    if (sortBy === "default") return filtered;
+
+    return [...filtered].sort((a, b) => {
+      const stA: UnitProgressStatus = unitStatuses[a.slug] ?? "unplayed";
+      const stB: UnitProgressStatus = unitStatuses[b.slug] ?? "unplayed";
+      switch (sortBy) {
+        case "uncleared-first":
+          return statusOrderUnclearedFirst(stA) - statusOrderUnclearedFirst(stB);
+        case "cleared-first":
+          return statusOrderClearedFirst(stA) - statusOrderClearedFirst(stB);
+        case "quick-first":
+          return a.targetStreak - b.targetStreak;
+        case "pool-desc":
+          return b.poolCount - a.poolCount;
+      }
+    });
+  }, [tabUnits, activeCategory, hideCleared, sortBy, unitStatuses]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<ActiveCategoryFilter, number> = {
@@ -388,7 +496,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
         </button>
       </div>
 
-      {/* ================= 3. アイコン付きジャンル切替 ＋ クリア進捗メーター ================= */}
+      {/* ================= 3. アイコン付きジャンル切替 ＋ ソート・クリア非表示・進捗 ================= */}
       <div className="portal-subbar-v2">
         <div className="portal-filter-pills" role="group" aria-label="ジャンル">
           {CATEGORY_TABS.map((cat) => {
@@ -410,22 +518,66 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
           })}
         </div>
 
-        <div className="portal-mastery-meter" title="この学年のクリア進捗">
-          {masteryPct === 100 && activeStats.total > 0 ? (
-            <Crown size={15} color="var(--ochre)" />
-          ) : (
-            <Check size={14} color="var(--brand)" strokeWidth={3} />
-          )}
-          <div className="portal-mastery-track">
-            <div className="portal-mastery-fill" style={{ width: `${masteryPct}%` }} />
+        <div className="portal-controls-right">
+          <button
+            type="button"
+            className={`portal-hide-cleared-btn${hideCleared ? " is-active" : ""}`}
+            aria-pressed={hideCleared}
+            onClick={handleToggleHideCleared}
+            title="クリア済みの単元を非表示にする"
+          >
+            {hideCleared ? <EyeOff size={13} /> : <Eye size={13} />}
+            <span>{hideCleared ? "未クリアのみ" : "クリア済みを隠す"}</span>
+          </button>
+
+          <label className="portal-sort-pill" aria-label="並び替え">
+            <ArrowUpDown size={13} color="var(--ink-muted)" />
+            <select
+              className="portal-sort-select"
+              value={sortBy}
+              onChange={(e) => handleChangeSort(e.target.value as CourseSortKey)}
+            >
+              <option value="default">おすすめ順</option>
+              <option value="uncleared-first">未クリア優先</option>
+              <option value="cleared-first">クリア済優先</option>
+              <option value="quick-first">短い目標順</option>
+              <option value="pool-desc">問題数が多い順</option>
+            </select>
+          </label>
+
+          <div className="portal-mastery-meter" title="この学年のクリア進捗">
+            {masteryPct === 100 && activeStats.total > 0 ? (
+              <Crown size={15} color="var(--ochre)" />
+            ) : (
+              <Check size={14} color="var(--brand)" strokeWidth={3} />
+            )}
+            <div className="portal-mastery-track">
+              <div className="portal-mastery-fill" style={{ width: `${masteryPct}%` }} />
+            </div>
+            <span className="portal-mastery-num font-mono">
+              {activeStats.cleared}/{activeStats.total}
+            </span>
           </div>
-          <span className="portal-mastery-num font-mono">
-            {activeStats.cleared}/{activeStats.total}
-          </span>
         </div>
       </div>
 
       {/* ================= 4. ビジュアル重視・ゲームタイルグリッド（説明文ゼロ） ================= */}
+      {visibleUnits.length === 0 ? (
+        <div className="portal-all-cleared-box">
+          <span className="portal-all-cleared-crown" aria-hidden="true">
+            <Crown size={24} />
+          </span>
+          <strong className="portal-all-cleared-title">すべてクリア済！</strong>
+          <button
+            type="button"
+            className="ghost-toggle"
+            onClick={handleToggleHideCleared}
+          >
+            <Eye size={14} />
+            <span>クリア済みを表示</span>
+          </button>
+        </div>
+      ) : (
       <div className="portal-tile-grid">
         {visibleUnits.map((item) => {
           const status: UnitProgressStatus = unitStatuses[item.slug] ?? "unplayed";
@@ -497,6 +649,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
           );
         })}
       </div>
+      )}
 
       {/* 初回登録 / 引き継ぎモーダル */}
       {modalMode && (

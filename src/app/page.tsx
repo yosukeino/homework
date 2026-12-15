@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { GraduationCap, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
+import { InoclassLogoMark } from "@/components/InoclassLogoMark";
 import { PortalCatalog } from "@/components/PortalCatalog";
 import { PortalHeaderAccountLink } from "@/components/PortalStudentBar";
 import { GRADE_SECTIONS, HOMEWORK_UNITS } from "@/lib/units";
@@ -9,9 +10,7 @@ export default function PortalHomePage() {
     <main className="app-shell inoclass-home-shell">
       <header className="top-strip inoclass-topbar">
         <div className="inoclass-brand">
-          <span className="inoclass-logo-mark" aria-hidden="true">
-            <GraduationCap size={17} strokeWidth={2.3} />
-          </span>
+          <InoclassLogoMark size={38} className="inoclass-logo-svg" />
           <div className="inoclass-brand-text">
             <span className="inoclass-wordmark font-en">Inoclass</span>
             <span className="inoclass-brand-sub">ENGLISH WORKOUT</span>
