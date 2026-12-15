@@ -4,21 +4,21 @@ import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["600", "700"],
   variable: "--font-en",
   display: "swap",
 });
 
 const notoSansJp = Noto_Sans_JP({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
+  weight: ["400", "700"],
   variable: "--font-ja",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["500", "700", "800"],
+  weight: ["500", "700"],
   variable: "--font-mono",
   display: "swap",
 });

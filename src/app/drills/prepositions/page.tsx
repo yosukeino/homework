@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { PrepositionsDrillApp } from "@/components/PrepositionsDrillApp";
 import { isAnyStorageConfigured } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "中1 前置詞ドリル（4形式ミックス・20問連続チャレンジ） | Inoclass",
   description:

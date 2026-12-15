@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { DaysMonthsDrillApp } from "@/components/DaysMonthsDrillApp";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "曜日と月のスペル特訓（10問連続チャレンジ） | Inoclass",
   description:

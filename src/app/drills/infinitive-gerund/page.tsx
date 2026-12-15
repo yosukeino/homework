@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { InfinitiveGerundApp } from "@/components/InfinitiveGerundApp";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "中2 不定詞＆動名詞（4形式ミックス・20問連続チャレンジ） | Inoclass",
   description:

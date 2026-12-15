@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -50,13 +51,14 @@ export function RankingBoard({ initialUnitSlug, highlightName = "" }: RankingBoa
   const selectedUnit =
     HOMEWORK_UNITS.find((u) => u.slug === selectedSlug) || HOMEWORK_UNITS[0];
 
-  const fetchRankings = useCallback(async (slug: string) => {
+  const fetchRankings = useCallback(async (slug: string, fresh = false) => {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/rankings?unit=${encodeURIComponent(slug)}&limit=50`, {
-        cache: "no-store",
-      });
+      const qs = fresh
+        ? `/api/rankings?unit=${encodeURIComponent(slug)}&limit=50&fresh=1`
+        : `/api/rankings?unit=${encodeURIComponent(slug)}&limit=50`;
+      const res = await fetch(qs, fresh ? { cache: "no-store" } : undefined);
       const data = (await res.json()) as RankingsApiResponse;
       if (!res.ok || !data.ok) {
         throw new Error(data.error || `取得エラー (HTTP ${res.status})`);
@@ -74,8 +76,8 @@ export function RankingBoard({ initialUnitSlug, highlightName = "" }: RankingBoa
   }, []);
 
   useEffect(() => {
-    void fetchRankings(selectedSlug);
-  }, [selectedSlug, fetchRankings]);
+    void fetchRankings(selectedSlug, Boolean(highlightName));
+  }, [selectedSlug, highlightName, fetchRankings]);
 
   const highlightKey = highlightName ? normalizeName(highlightName) : "";
 
@@ -94,7 +96,7 @@ export function RankingBoard({ initialUnitSlug, highlightName = "" }: RankingBoa
         <button
           type="button"
           className="ghost-toggle"
-          onClick={() => void fetchRankings(selectedSlug)}
+          onClick={() => void fetchRankings(selectedSlug, true)}
           disabled={loading}
         >
           <RefreshCw size={13} className={loading ? "spin" : undefined} />
@@ -150,6 +152,7 @@ export function RankingBoard({ initialUnitSlug, highlightName = "" }: RankingBoa
 
           <Link
             href={selectedUnit.href}
+            prefetch={false}
             className="btn-ink"
             style={{ textDecoration: "none", padding: "8px 15px", fontSize: "13px" }}
           >
@@ -257,4 +260,11 @@ export function RankingBoard({ initialUnitSlug, highlightName = "" }: RankingBoa
       </section>
     </main>
   );
+}
+
+export function RankingBoardFromQuery() {
+  const searchParams = useSearchParams();
+  const unit = searchParams.get("unit") || "pronouns";
+  const highlight = searchParams.get("highlight") || "";
+  return <RankingBoard key={unit} initialUnitSlug={unit} highlightName={highlight} />;
 }

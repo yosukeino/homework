@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { GeneralVerbOrderApp } from "@/components/GeneralVerbOrderApp";
 import { isAnyStorageConfigured } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "一般動詞・三単現 語順ブロックチャレンジ | 中1英語 オンライン宿題",
   description:

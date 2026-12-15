@@ -404,7 +404,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
             </div>
           </div>
         ) : (
-          <Link href="/me" className="portal-me-bar-v2" style={{ textDecoration: "none" }}>
+          <Link href="/me" prefetch={false} className="portal-me-bar-v2" style={{ textDecoration: "none" }}>
             <div className="portal-me-v2-id">
               <span className="portal-student-avatar" aria-hidden="true">
                 {session.displayName.slice(0, 1)}
@@ -613,6 +613,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
 
                   <Link
                     href={`/rankings?unit=${encodeURIComponent(item.slug)}`}
+                    prefetch={false}
                     className="game-rank-btn"
                     title={`${item.cardTitle} ランキング`}
                     aria-label={`${item.cardTitle} ランキング`}
@@ -623,7 +624,7 @@ export function PortalCatalog({ sections, units }: PortalCatalogProps) {
               </div>
 
               {/* メイン領域：タイトル ＋ 超短いタグ ＋ アイコンメタ */}
-              <Link href={item.href} className="game-tile-body">
+              <Link href={item.href} prefetch={false} className="game-tile-body">
                 <h3 className="game-tile-title">{item.cardTitle}</h3>
                 <span className="game-tile-tag">{item.cardTag}</span>
 

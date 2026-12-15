@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
   const unitSlug = (searchParams.get("unit") || "pronouns").trim();
   const limitParam = parseInt(searchParams.get("limit") || "50", 10);
   const limit = Number.isNaN(limitParam) ? 50 : Math.min(Math.max(limitParam, 1), 100);
+  const fresh = searchParams.get("fresh") === "1";
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
@@ -94,6 +95,10 @@ export async function GET(req: NextRequest) {
     const rows = (data || []) as HomeworkClearRow[];
     const allRankings = buildBestRankings(rows);
 
+    const cacheControl = fresh
+      ? "no-store"
+      : "public, max-age=10, s-maxage=15, stale-while-revalidate=60";
+
     return NextResponse.json<RankingsApiResponse>(
       {
         ok: true,
@@ -103,7 +108,7 @@ export async function GET(req: NextRequest) {
         totalPlayers: allRankings.length,
         totalClears: rows.length,
       },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { "Cache-Control": cacheControl } }
     );
   } catch (err) {
     return NextResponse.json<RankingsApiResponse>(

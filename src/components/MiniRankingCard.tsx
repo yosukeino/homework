@@ -18,9 +18,7 @@ export function MiniRankingCard({ unitSlug }: MiniRankingCardProps) {
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/rankings?unit=${encodeURIComponent(unitSlug)}&limit=5`, {
-      cache: "no-store",
-    })
+    fetch(`/api/rankings?unit=${encodeURIComponent(unitSlug)}&limit=5`)
       .then((res) => res.json())
       .then((data: RankingsApiResponse) => {
         if (!active) return;
@@ -53,6 +51,7 @@ export function MiniRankingCard({ unitSlug }: MiniRankingCardProps) {
         </div>
         <Link
           href={`/rankings?unit=${encodeURIComponent(unitSlug)}`}
+          prefetch={false}
           className="mini-ranking-link"
         >
           <span>全順位</span>

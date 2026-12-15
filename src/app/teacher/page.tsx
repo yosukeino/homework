@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { TeacherDashboardApp } from "@/components/TeacherDashboardApp";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "先生用ダッシュボード | Inoclass",
   description:

@@ -21,6 +21,7 @@ export default function PortalHomePage() {
           <PortalHeaderAccountLink />
           <Link
             href="/rankings"
+            prefetch={false}
             className="ghost-toggle"
             style={{ textDecoration: "none", color: "var(--ink)" }}
           >

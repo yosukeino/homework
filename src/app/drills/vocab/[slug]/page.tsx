@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VocabCircuitApp } from "@/components/VocabCircuitApp";
-import { getVocabCourseBySlug } from "@/data/vocab";
+import { ALL_VOCAB_COURSES, getVocabCourseBySlug } from "@/data/vocab";
 import { isAnyStorageConfigured } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return ALL_VOCAB_COURSES.map((course) => ({ slug: course.slug }));
+}
 
 interface VocabPageProps {
   params: Promise<{ slug: string }>;

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { StudentMyPage } from "@/components/StudentMyPage";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "マイページ（学習きろく） | Inoclass",
   description:

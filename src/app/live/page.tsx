@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { LiveMonitorApp } from "@/components/LiveMonitorApp";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "先生用リアルタイム実況ボード | Inoclass",
   description:

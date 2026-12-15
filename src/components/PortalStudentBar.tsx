@@ -36,6 +36,7 @@ export function PortalHeaderAccountLink() {
     return (
       <Link
         href="/me"
+        prefetch={false}
         className="ghost-toggle portal-account-pill"
         style={{ textDecoration: "none" }}
       >
@@ -49,6 +50,7 @@ export function PortalHeaderAccountLink() {
   return (
     <Link
       href="/me"
+      prefetch={false}
       className="ghost-toggle"
       style={{ textDecoration: "none", color: "var(--ink)" }}
     >

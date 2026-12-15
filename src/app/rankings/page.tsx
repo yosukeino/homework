@@ -1,7 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { RankingBoard } from "@/components/RankingBoard";
-
-export const dynamic = "force-dynamic";
+import { RankingBoardFromQuery } from "@/components/RankingBoard";
 
 export const metadata: Metadata = {
   title: "ランキング | Inoclass",
@@ -9,16 +8,10 @@ export const metadata: Metadata = {
     "Inoclass 各単元のクリアランキング。ノーミス優先・最速タイム順でリアルタイムに更新されます。",
 };
 
-interface RankingsPageProps {
-  searchParams: Promise<{ unit?: string; highlight?: string }>;
-}
-
-export default async function RankingsPage({ searchParams }: RankingsPageProps) {
-  const params = await searchParams;
+export default function RankingsPage() {
   return (
-    <RankingBoard
-      initialUnitSlug={params.unit || "pronouns"}
-      highlightName={params.highlight || ""}
-    />
+    <Suspense fallback={<main className="app-shell" />}>
+      <RankingBoardFromQuery />
+    </Suspense>
   );
 }
