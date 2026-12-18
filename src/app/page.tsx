@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Trophy } from "lucide-react";
+import { Radio, Trophy } from "lucide-react";
 import { InoclassLogoMark } from "@/components/InoclassLogoMark";
 import { PortalCatalog } from "@/components/PortalCatalog";
 import { PortalHeaderAccountLink } from "@/components/PortalStudentBar";
@@ -19,6 +19,15 @@ export default function PortalHomePage() {
 
         <div className="inoclass-topbar-actions">
           <PortalHeaderAccountLink />
+          <Link
+            href="/live"
+            prefetch={false}
+            className="ghost-toggle"
+            style={{ textDecoration: "none", color: "var(--ink)" }}
+          >
+            <Radio size={14} color="var(--ng)" />
+            <span>ライブ実況</span>
+          </Link>
           <Link
             href="/rankings"
             prefetch={false}

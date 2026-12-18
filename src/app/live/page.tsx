@@ -1,16 +1,17 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LiveMonitorApp } from "@/components/LiveMonitorApp";
 
 export const metadata: Metadata = {
-  title: "先生用リアルタイム実況ボード | Inoclass",
+  title: "ライブ実況スタジアム | Inoclass",
   description:
-    "生徒の連続正解数と間違えた問題・解説をリアルタイムで把握できる Inoclass 先生用モニター画面です。",
-  robots: {
-    index: false,
-    follow: false,
-  },
+    "みんなの連続正解タワーと逆転劇をリアルタイムで観戦できる Inoclass ライブ実況スタジアムです。",
 };
 
 export default function LiveMonitorPage() {
-  return <LiveMonitorApp />;
+  return (
+    <Suspense fallback={<main className="app-shell" />}>
+      <LiveMonitorApp />
+    </Suspense>
+  );
 }

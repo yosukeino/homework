@@ -30,6 +30,7 @@ import { LiveStreakTower, type TowerCollapseEvent } from "./LiveStreakTower";
 
 interface LiveStadiumArenaProps {
   sessions: LiveSessionRecord[];
+  teacherMode?: boolean;
   soundEnabled: boolean;
   onToggleSound: () => void;
   isPaused: boolean;
@@ -233,6 +234,7 @@ const CONFETTI_PIECES = Array.from({ length: 28 }).map((_, i) => ({
 
 export function LiveStadiumArena({
   sessions,
+  teacherMode = false,
   soundEnabled,
   onToggleSound,
   isPaused,
@@ -846,7 +848,7 @@ export function LiveStadiumArena({
                 <RefreshCw size={14} />
               </button>
 
-              {sessions.length > 0 && (
+              {teacherMode && sessions.length > 0 && (
                 <button
                   type="button"
                   className="arena-ctrl-btn"
@@ -985,7 +987,7 @@ export function LiveStadiumArena({
                       </div>
                     </div>
 
-                    {!demoSessions && (
+                    {teacherMode && !demoSessions && (
                       <div className="arena-card-head-actions">
                         <button
                           type="button"

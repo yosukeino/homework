@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -208,6 +209,9 @@ function MissDetailCard({
 }
 
 export function LiveMonitorApp() {
+  const searchParams = useSearchParams();
+  const isTeacherMode = searchParams.get("teacher") === "1";
+
   const [viewMode, setViewMode] = useState<"stadium" | "detail">("stadium");
   const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
@@ -364,7 +368,7 @@ export function LiveMonitorApp() {
   };
 
   const latestMiss = activeSession?.missHistory[0] ?? null;
-  const isStadium = viewMode === "stadium";
+  const isStadium = !isTeacherMode || viewMode === "stadium";
 
   const handleToggleSound = () => {
     const next = !soundEnabled;
@@ -373,6 +377,7 @@ export function LiveMonitorApp() {
   };
 
   const handleJumpToDetail = (sessionId: string) => {
+    if (!isTeacherMode) return;
     const target = sessions.find((s) => s.sessionId === sessionId);
     setSelectedSessionId(sessionId);
     if (target) {
@@ -391,38 +396,42 @@ export function LiveMonitorApp() {
             <span>単元一覧</span>
           </Link>
 
-          <div className="live-mode-switch" role="tablist" aria-label="表示モード切替">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isStadium}
-              className={`live-mode-tab${isStadium ? " is-active" : ""}`}
-              onClick={() => setViewMode("stadium")}
-            >
-              <Tv size={14} />
-              <span>スタジアム実況</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isStadium}
-              className={`live-mode-tab${!isStadium ? " is-active" : ""}`}
-              onClick={() => setViewMode("detail")}
-            >
-              <ClipboardList size={14} />
-              <span>個別解説</span>
-            </button>
-          </div>
+          {isTeacherMode && (
+            <div className="live-mode-switch" role="tablist" aria-label="表示モード切替">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isStadium}
+                className={`live-mode-tab${isStadium ? " is-active" : ""}`}
+                onClick={() => setViewMode("stadium")}
+              >
+                <Tv size={14} />
+                <span>スタジアム実況</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isStadium}
+                className={`live-mode-tab${!isStadium ? " is-active" : ""}`}
+                onClick={() => setViewMode("detail")}
+              >
+                <ClipboardList size={14} />
+                <span>個別解説</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="live-toolbar">
-          <Link
-            href="/teacher"
-            className="ghost-toggle"
-            style={{ textDecoration: "none" }}
-          >
-            <span>生徒管理 (/teacher)</span>
-          </Link>
+          {isTeacherMode && (
+            <Link
+              href="/teacher"
+              className="ghost-toggle"
+              style={{ textDecoration: "none" }}
+            >
+              <span>生徒管理 (/teacher)</span>
+            </Link>
+          )}
 
           {!isStadium && (
             <>
@@ -506,6 +515,7 @@ export function LiveMonitorApp() {
       {isStadium && !tableMissing && (
         <LiveStadiumArena
           sessions={sessions}
+          teacherMode={isTeacherMode}
           soundEnabled={soundEnabled}
           onToggleSound={handleToggleSound}
           isPaused={isPaused}

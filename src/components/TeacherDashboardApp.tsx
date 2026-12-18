@@ -385,7 +385,7 @@ export function TeacherDashboardApp() {
 
         <div className="teacher-topbar-actions">
           <Link
-            href="/live"
+            href="/live?teacher=1"
             className="ghost-toggle"
             style={{ textDecoration: "none", color: "var(--ink)" }}
           >
