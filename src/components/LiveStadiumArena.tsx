@@ -810,7 +810,7 @@ export function LiveStadiumArena({
       )}
 
       {/* 大型実況カットインバナー（崩壊・逆転1位・リーチ・クリア） */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {banner && (
           <motion.div
             key={banner.id}
