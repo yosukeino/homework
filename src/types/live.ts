@@ -24,6 +24,10 @@ export interface LiveAnswerEvent {
   answeredAtIso: string;
   questionNumber: number;
   question: LiveQuestionSnapshot;
+  /** 英単語サーキット等の連続コンボ数（タワー表示用） */
+  combo?: number;
+  /** 現在のステージ表示（例: "STAGE 2・ペアマッチ", "FINAL・リベンジ戦"） */
+  stageLabel?: string;
 }
 
 export interface LiveMissRecord {

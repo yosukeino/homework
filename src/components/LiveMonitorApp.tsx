@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ClipboardList,
   Copy,
   Eye,
   EyeOff,
@@ -17,6 +18,7 @@ import {
   RefreshCw,
   Trash2,
   Trophy,
+  Tv,
   Volume2,
   VolumeX,
   X,
@@ -30,8 +32,9 @@ import type {
   LiveQuestionSnapshot,
   LiveSessionRecord,
 } from "@/types/live";
+import { LiveStadiumArena } from "./LiveStadiumArena";
 
-const POLL_INTERVAL_MS = 2000;
+const POLL_INTERVAL_MS = 1500;
 
 const LIVE_TABLE_SQL = `create table if not exists public.homework_live_sessions (
   session_id text primary key,
@@ -205,6 +208,7 @@ function MissDetailCard({
 }
 
 export function LiveMonitorApp() {
+  const [viewMode, setViewMode] = useState<"stadium" | "detail">("stadium");
   const [sessions, setSessions] = useState<LiveSessionRecord[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string>("");
   const [isPaused, setIsPaused] = useState(false);
@@ -269,9 +273,9 @@ export function LiveMonitorApp() {
     return sessions[0];
   }, [sessions, selectedSessionId]);
 
-  // 選択中セッションのミス／クリアを検知して通知音（ON時のみ）
+  // 選択中セッションのミス／クリアを検知して通知音（個別解説モード＆ON時のみ）
   useEffect(() => {
-    if (!activeSession) return;
+    if (viewMode !== "detail" || !activeSession) return;
     const eventKey = `${activeSession.sessionId}:${activeSession.totalAnswered}:${activeSession.status}`;
     if (!prevEventKeyRef.current) {
       prevEventKeyRef.current = eventKey;
@@ -289,7 +293,7 @@ export function LiveMonitorApp() {
         }
       }
     }
-  }, [activeSession, soundEnabled]);
+  }, [activeSession, soundEnabled, viewMode]);
 
   const handleDeleteSession = async (sessionId: string) => {
     try {
@@ -360,69 +364,106 @@ export function LiveMonitorApp() {
   };
 
   const latestMiss = activeSession?.missHistory[0] ?? null;
+  const isStadium = viewMode === "stadium";
+
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) playSoundEffect(isStadium ? "overtake" : "correct", true);
+  };
+
+  const handleJumpToDetail = (sessionId: string) => {
+    const target = sessions.find((s) => s.sessionId === sessionId);
+    setSelectedSessionId(sessionId);
+    if (target) {
+      prevEventKeyRef.current = `${target.sessionId}:${target.totalAnswered}:${target.status}`;
+    }
+    setViewMode("detail");
+  };
 
   return (
-    <main className="app-shell live-shell">
+    <main className={`app-shell live-shell${isStadium ? " is-stadium-page" : ""}`}>
       {/* 上部バー */}
-      <div className="top-strip">
+      <div className={`top-strip${isStadium ? " live-stadium-topstrip" : ""}`}>
         <div className="top-strip-left">
           <Link href="/" className="ghost-toggle" style={{ textDecoration: "none" }}>
             <ArrowLeft size={14} />
             <span>単元一覧</span>
           </Link>
-          <span className={`live-pulse-dot${isPaused ? " is-paused" : ""}`} aria-hidden="true" />
-          <strong>先生用 リアルタイム実況</strong>
+
+          <div className="live-mode-switch" role="tablist" aria-label="表示モード切替">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isStadium}
+              className={`live-mode-tab${isStadium ? " is-active" : ""}`}
+              onClick={() => setViewMode("stadium")}
+            >
+              <Tv size={14} />
+              <span>スタジアム実況</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isStadium}
+              className={`live-mode-tab${!isStadium ? " is-active" : ""}`}
+              onClick={() => setViewMode("detail")}
+            >
+              <ClipboardList size={14} />
+              <span>個別解説</span>
+            </button>
+          </div>
         </div>
 
         <div className="live-toolbar">
           <Link
             href="/teacher"
             className="ghost-toggle"
-            style={{ textDecoration: "none", color: "var(--ink)" }}
+            style={{ textDecoration: "none" }}
           >
             <span>生徒管理 (/teacher)</span>
           </Link>
 
-          <button
-            type="button"
-            className={`ghost-toggle${shareSafeMode ? " is-active-toggle" : ""}`}
-            onClick={() => setShareSafeMode((v) => !v)}
-            title="Google Meetで画面共有するとき、今解いている問題の答えを隠します"
-          >
-            {shareSafeMode ? <EyeOff size={14} /> : <Eye size={14} />}
-            <span>{shareSafeMode ? "画面共有中（現在問非表示）" : "画面共有モード"}</span>
-          </button>
+          {!isStadium && (
+            <>
+              <button
+                type="button"
+                className={`ghost-toggle${shareSafeMode ? " is-active-toggle" : ""}`}
+                onClick={() => setShareSafeMode((v) => !v)}
+                title="Google Meetで画面共有するとき、今解いている問題の答えを隠します"
+              >
+                {shareSafeMode ? <EyeOff size={14} /> : <Eye size={14} />}
+                <span>{shareSafeMode ? "画面共有中（現在問非表示）" : "画面共有モード"}</span>
+              </button>
 
-          <button
-            type="button"
-            className="ghost-toggle"
-            onClick={() => {
-              const next = !soundEnabled;
-              setSoundEnabled(next);
-              if (next) playSoundEffect("correct", true);
-            }}
-          >
-            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            <span>通知音 {soundEnabled ? "ON" : "OFF"}</span>
-          </button>
+              <button
+                type="button"
+                className="ghost-toggle"
+                onClick={handleToggleSound}
+              >
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                <span>通知音 {soundEnabled ? "ON" : "OFF"}</span>
+              </button>
 
-          <button
-            type="button"
-            className="ghost-toggle"
-            onClick={() => setIsPaused((v) => !v)}
-          >
-            {isPaused ? <Play size={14} /> : <Pause size={14} />}
-            <span>{isPaused ? "再開" : "一時停止"}</span>
-          </button>
+              <button
+                type="button"
+                className="ghost-toggle"
+                onClick={() => setIsPaused((v) => !v)}
+              >
+                {isPaused ? <Play size={14} /> : <Pause size={14} />}
+                <span>{isPaused ? "再開" : "一時停止"}</span>
+              </button>
 
-          <button
-            type="button"
-            className="ghost-toggle"
-            onClick={() => void fetchSessions()}
-            title="今すぐ更新"
-          >
-            <RefreshCw size={14} />
-          </button>
+              <button
+                type="button"
+                className="ghost-toggle"
+                onClick={() => void fetchSessions()}
+                title="今すぐ更新"
+              >
+                <RefreshCw size={14} />
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -461,8 +502,24 @@ export function LiveMonitorApp() {
         </div>
       )}
 
-      {/* 生徒セッション切替タブ */}
-      {sessions.length > 0 && (
+      {/* スタジアム実況モード */}
+      {isStadium && !tableMissing && (
+        <LiveStadiumArena
+          sessions={sessions}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
+          isPaused={isPaused}
+          onTogglePause={() => setIsPaused((v) => !v)}
+          onRefresh={() => void fetchSessions()}
+          onSelectStudentDetail={handleJumpToDetail}
+          onClearAll={() => void handleClearAll()}
+          storageMode={storageMode}
+          nowMs={nowMs}
+        />
+      )}
+
+      {/* 個別解説モード（従来の1人詳細ビュー） */}
+      {!isStadium && sessions.length > 0 && (
         <div className="live-session-strip">
           <div className="live-session-tabs">
             {sessions.map((s) => {
@@ -500,8 +557,8 @@ export function LiveMonitorApp() {
         </div>
       )}
 
-      {/* 待機中表示 */}
-      {!loading && !tableMissing && !activeSession && (
+      {/* 待機中表示（個別解説モード） */}
+      {!isStadium && !loading && !tableMissing && !activeSession && (
         <section className="sheet live-empty-sheet">
           <div className="live-empty-icon">
             <Radio size={26} />
@@ -518,8 +575,8 @@ export function LiveMonitorApp() {
         </section>
       )}
 
-      {/* メイン実況ビュー */}
-      {activeSession && (
+      {/* メイン実況ビュー（個別解説モード） */}
+      {!isStadium && activeSession && (
         <div className="live-main-stack">
           {/* 1. 実況ステータス＆20マスゲージ */}
           <section

@@ -7820,3 +7820,1032 @@ button:disabled {
 .vocab-flow-arrow {
   color: var(--ink-muted);
 }
+
+
+/* ==========================================================================
+   LIVE STADIUM ARENA — Classroom Broadcast Mode (/live)
+   ========================================================================== */
+.app-shell.live-shell.is-stadium-page {
+  max-width: 1460px;
+  padding: 14px 20px 26px;
+}
+
+.live-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--paper-tinted);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.live-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.live-mode-tab.is-active {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+}
+
+.live-stadium-topstrip {
+  margin-bottom: 12px;
+}
+
+/* ダーク高コントラスト・スタジアムコンテナ */
+.live-stadium-root {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 20px 22px 18px;
+  color: #f8fafc;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 92% 10%, rgba(245, 158, 11, 0.14), transparent 55%),
+    linear-gradient(180deg, #0b1120 0%, #0f172a 58%, #090e1a 100%);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 24px 60px -24px rgba(2, 6, 23, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 76vh;
+}
+
+.live-stadium-root.is-fullscreen {
+  border-radius: 0;
+  min-height: 100vh;
+}
+
+/* 放送上部バー */
+.arena-broadcast-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.arena-broadcast-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.arena-onair-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.arena-onair-pill.is-paused {
+  background: rgba(148, 163, 184, 0.16);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}
+
+.arena-onair-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+  animation: arena-pulse-dot 1.2s ease-in-out infinite;
+}
+
+.arena-onair-pill.is-paused .arena-onair-dot {
+  background: #94a3b8;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes arena-pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.arena-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.arena-title {
+  margin: 0;
+  font-family: var(--font-en), var(--font-ja), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #ffffff 0%, #a7f3d0 60%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.arena-player-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.arena-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.72);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.arena-ctrl-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(148, 163, 184, 0.5);
+}
+
+.arena-ctrl-btn.is-sound-on {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.6);
+  color: #a7f3d0;
+}
+
+.arena-ctrl-btn.is-demo {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.24));
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.arena-ctrl-btn.is-demo-stop {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fecaca;
+}
+
+/* 単元フィルター */
+.arena-unit-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena-unit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arena-unit-pill.is-active {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #ffffff;
+}
+
+/* 大型カットインバナー */
+.arena-cutin-banner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+.arena-cutin-banner.kind-collapse {
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.94), rgba(220, 38, 38, 0.88));
+  border-color: #fca5a5;
+}
+
+.arena-cutin-banner.kind-overtake {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.94), rgba(234, 179, 8, 0.9));
+  border-color: #fef08a;
+  color: #1c1917;
+}
+
+.arena-cutin-banner.kind-overtake .arena-cutin-kicker,
+.arena-cutin-banner.kind-overtake .arena-cutin-sub {
+  color: rgba(28, 25, 23, 0.82);
+}
+
+.arena-cutin-banner.kind-reach {
+  background: linear-gradient(135deg, rgba(194, 65, 12, 0.94), rgba(245, 158, 11, 0.9));
+  border-color: #fed7aa;
+}
+
+.arena-cutin-banner.kind-clear {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.95), rgba(16, 185, 129, 0.92), rgba(234, 179, 8, 0.88));
+  border-color: #fde047;
+}
+
+.arena-cutin-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  opacity: 0.92;
+}
+
+.arena-cutin-headline {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.arena-cutin-sub {
+  font-size: 13.5px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+/* 待機画面 */
+.arena-empty-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 52px 20px;
+}
+
+.arena-empty-radar {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1.5px solid rgba(52, 211, 153, 0.48);
+  color: #34d399;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  box-shadow: 0 0 32px rgba(16, 185, 129, 0.25);
+}
+
+.arena-empty-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.arena-empty-desc {
+  margin: 0 0 22px;
+  max-width: 540px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #cbd5e1;
+}
+
+.arena-demo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(251, 191, 36, 0.7);
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 26px -8px rgba(245, 158, 11, 0.55);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.arena-demo-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.arena-empty-foot {
+  margin-top: 22px;
+  font-size: 11.5px;
+  color: #64748b;
+  letter-spacing: 0.08em;
+}
+
+/* 全員同時タワーグリッド */
+.arena-grid {
+  flex: 1;
+  display: grid;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.arena-grid.density-xl {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.arena-grid.density-lg {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.arena-grid.density-compact {
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+/* 生徒カード */
+.arena-player-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.86) 0%, rgba(15, 23, 42, 0.92) 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arena-player-card.rank-1 {
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.22), 0 16px 34px -14px rgba(234, 179, 8, 0.32);
+}
+
+.arena-player-card.rank-2 {
+  border-color: rgba(203, 213, 225, 0.45);
+}
+
+.arena-player-card.rank-3 {
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.arena-player-card.is-reach-card {
+  border-color: rgba(251, 146, 60, 0.85);
+  animation: arena-reach-card-glow 1.3s ease-in-out infinite;
+}
+
+.arena-player-card.is-cleared-card {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.85) 0%, rgba(15, 23, 42, 0.94) 100%);
+  box-shadow: 0 0 28px rgba(52, 211, 153, 0.3);
+}
+
+.arena-player-card.is-overtake-glow {
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.6), 0 0 36px rgba(250, 204, 21, 0.45);
+}
+
+.arena-player-card.is-shaking {
+  border-color: #f87171;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.5);
+  animation: arena-card-shake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes arena-card-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(-8px, -2px, 0) rotate(-1.2deg); }
+  28% { transform: translate3d(8px, 2px, 0) rotate(1.2deg); }
+  44% { transform: translate3d(-6px, 1px, 0) rotate(-0.8deg); }
+  62% { transform: translate3d(5px, -1px, 0) rotate(0.6deg); }
+  80% { transform: translate3d(-3px, 0, 0); }
+}
+
+@keyframes arena-reach-card-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.35), 0 14px 30px -10px rgba(249, 115, 22, 0.38); }
+  50% { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.65), 0 18px 38px -8px rgba(249, 115, 22, 0.62); }
+}
+
+.arena-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arena-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.arena-rank-medal {
+  flex-shrink: 0;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  background: rgba(51, 65, 85, 0.85);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.arena-rank-medal.rank-1 {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  color: #1c1917;
+  border-color: #fef08a;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+}
+
+.arena-rank-medal.rank-2 {
+  background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+  color: #0f172a;
+  border-color: #f1f5f9;
+}
+
+.arena-rank-medal.rank-3 {
+  background: linear-gradient(135deg, #fdba74 0%, #c2410c 100%);
+  color: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.arena-name-stack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.arena-player-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arena-player-unit {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.arena-detail-jump {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arena-detail-jump:hover {
+  background: rgba(51, 65, 85, 0.9);
+  color: #ffffff;
+}
+
+/* 英単語サーキット完走進捗バー */
+.arena-vocab-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.arena-vocab-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.arena-vocab-progress-row strong {
+  color: #fde68a;
+}
+
+.arena-vocab-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.arena-vocab-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8 0%, #34d399 100%);
+  transition: width 0.35s ease;
+}
+
+.arena-vocab-bar-fill.is-cleared {
+  background: linear-gradient(90deg, #fde047 0%, #34d399 100%);
+}
+
+/* ==========================================================================
+   物理風ブロックタワー（LiveStreakTower）
+   ========================================================================== */
+.arena-tower-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 6px;
+  height: 224px;
+  align-items: stretch;
+}
+
+.arena-tower-guides {
+  position: relative;
+  height: 100%;
+}
+
+.arena-guide-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  transform: translateY(50%);
+}
+
+.arena-guide-num {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.04em;
+}
+
+.arena-guide-line.is-goal .arena-guide-num {
+  color: #facc15;
+  font-weight: 800;
+}
+
+.arena-tower-chamber {
+  position: relative;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      to top,
+      rgba(148, 163, 184, 0.08) 0px,
+      rgba(148, 163, 184, 0.08) 1px,
+      transparent 1px,
+      transparent 20%
+    ),
+    linear-gradient(180deg, rgba(2, 6, 23, 0.85) 0%, rgba(15, 23, 42, 0.72) 100%);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  box-shadow: inset 0 8px 24px rgba(0, 0, 0, 0.55);
+  overflow: visible;
+  padding: 0 7px;
+}
+
+.arena-tower-wrap.tier-reach .arena-tower-chamber {
+  border-color: rgba(251, 146, 60, 0.7);
+  box-shadow:
+    inset 0 0 22px rgba(249, 115, 22, 0.25),
+    0 0 18px rgba(249, 115, 22, 0.25);
+}
+
+.arena-tower-wrap.tier-cleared .arena-tower-chamber {
+  border-color: rgba(250, 204, 21, 0.85);
+  box-shadow:
+    inset 0 0 24px rgba(52, 211, 153, 0.28),
+    0 0 22px rgba(250, 204, 21, 0.35);
+}
+
+.arena-tower-wrap.is-collapsing .arena-tower-chamber {
+  border-color: rgba(248, 113, 113, 0.85);
+  box-shadow: inset 0 0 26px rgba(239, 68, 68, 0.35);
+}
+
+.arena-brick-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.arena-brick,
+.arena-debris-brick {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.38);
+}
+
+.arena-brick.tier-base,
+.arena-debris-brick.tier-base {
+  background: linear-gradient(90deg, #059669 0%, #34d399 55%, #10b981 100%);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.32);
+}
+
+.arena-brick.tier-warm,
+.arena-debris-brick.tier-warm {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #0ea5e9 100%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.38);
+}
+
+.arena-brick.tier-hot,
+.arena-debris-brick.tier-hot {
+  background: linear-gradient(90deg, #d97706 0%, #fbbf24 52%, #f97316 100%);
+  box-shadow: 0 0 11px rgba(251, 191, 36, 0.42);
+}
+
+.arena-brick.tier-reach,
+.arena-debris-brick.tier-reach {
+  background: linear-gradient(90deg, #ea580c 0%, #facc15 50%, #ef4444 100%);
+  box-shadow: 0 0 13px rgba(249, 115, 22, 0.55);
+}
+
+.arena-brick.tier-cleared,
+.arena-debris-brick.tier-cleared {
+  background: linear-gradient(90deg, #eab308 0%, #fef08a 52%, #34d399 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
+}
+
+.arena-brick.is-top-brick {
+  filter: brightness(1.16);
+}
+
+.arena-reach-beacon,
+.arena-cleared-beacon {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.arena-reach-beacon {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
+  animation: arena-pulse-dot 0.9s ease-in-out infinite;
+}
+
+.arena-cleared-beacon {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1c1917;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+}
+
+.arena-overflow-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(234, 88, 12, 0.9);
+  color: #fef3c7;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 崩壊オーバーレイ */
+.arena-collapse-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arena-debris-brick {
+  left: 7px;
+  right: 7px;
+  z-index: 13;
+}
+
+.arena-shockwave {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 4px solid #f87171;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.85);
+}
+
+.arena-dust-burst {
+  position: absolute;
+  bottom: 2px;
+  left: 10%;
+  right: 10%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(254, 202, 202, 0.75) 0%, rgba(239, 68, 68, 0.2) 55%, transparent 75%);
+}
+
+.arena-crash-stamp {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(127, 29, 29, 0.95);
+  border: 2px solid #fca5a5;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+  text-align: center;
+}
+
+.arena-crash-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #fecaca;
+}
+
+.arena-crash-num {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.arena-crash-sub {
+  margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+/* スコア＆フッター */
+.arena-card-score {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.arena-score-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+
+.arena-score-digits {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1;
+}
+
+.arena-score-digits strong {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.arena-score-digits span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.arena-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.arena-mini-badge.is-cleared {
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid rgba(250, 204, 21, 0.7);
+  color: #fef08a;
+}
+
+.arena-mini-badge.is-reach {
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  color: #fecaca;
+}
+
+.arena-mini-badge.is-hot {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.arena-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.arena-card-foot .is-miss-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #fca5a5;
+}
+
+/* 下部スポーツ中継風ティッカー */
+.arena-ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.arena-ticker-label {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.arena-ticker-stream {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.arena-ticker-stream::-webkit-scrollbar {
+  display: none;
+}
+
+.arena-ticker-empty {
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.arena-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #e2e8f0;
+}
+
+.arena-ticker-item.kind-collapse {
+  color: #fca5a5;
+}
+
+.arena-ticker-item.kind-overtake {
+  color: #fde047;
+}
+
+.arena-ticker-item.kind-reach {
+  color: #fdba74;
+}
+
+.arena-ticker-item.kind-clear {
+  color: #6ee7b7;
+}
+
+.arena-ticker-time {
+  font-size: 11px;
+  color: #64748b;
+}
+
+/* 紙吹雪パーティクル */
+.arena-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.arena-confetti-piece {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  animation-name: arena-confetti-fall;
+  animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  animation-fill-mode: forwards;
+}
+
+@keyframes arena-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(82vh) rotate(var(--confetti-rot, 320deg));
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell.live-shell.is-stadium-page {
+    padding: 10px 10px 20px;
+  }
+
+  .live-stadium-root {
+    padding: 14px 12px;
+  }
+
+  .arena-title {
+    font-size: 17px;
+  }
+
+  .arena-cutin-headline {
+    font-size: 19px;
+  }
+
+  .arena-tower-wrap {
+    height: 184px;
+  }
+}

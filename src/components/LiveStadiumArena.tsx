@@ -1,0 +1,1015 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import {
+  Crown,
+  Flame,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  Radio,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Square,
+  Trash2,
+  Trophy,
+  Users,
+  Volume2,
+  VolumeX,
+  Zap,
+} from "lucide-react";
+import { playSoundEffect } from "@/lib/sound";
+import type { LiveSessionRecord } from "@/types/live";
+import { LiveStreakTower, type TowerCollapseEvent } from "./LiveStreakTower";
+
+interface LiveStadiumArenaProps {
+  sessions: LiveSessionRecord[];
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  isPaused: boolean;
+  onTogglePause: () => void;
+  onRefresh: () => void;
+  onSelectStudentDetail: (sessionId: string) => void;
+  onClearAll: () => void;
+  storageMode: "supabase" | "memory";
+  nowMs: number;
+}
+
+type BroadcastBannerKind = "collapse" | "overtake" | "reach" | "clear";
+
+interface BroadcastBanner {
+  id: string;
+  kind: BroadcastBannerKind;
+  kicker: string;
+  headline: string;
+  subline: string;
+}
+
+interface TickerEntry {
+  id: string;
+  kind: BroadcastBannerKind | "info";
+  text: string;
+  timeText: string;
+}
+
+interface RankedPlayer {
+  session: LiveSessionRecord;
+  rank: number;
+  isVocab: boolean;
+  towerValue: number;
+  towerMax: number;
+  progressPct: number;
+  remaining: number;
+  isReach: boolean;
+  stageLabel: string | null;
+}
+
+function isVocabUnit(slug: string): boolean {
+  return slug.startsWith("vocab-");
+}
+
+function getVocabCombo(s: LiveSessionRecord): number {
+  if (s.status === "wrong") return 0;
+  if (typeof s.lastEvent?.combo === "number") {
+    return Math.max(0, s.lastEvent.combo);
+  }
+  // combo未送信の旧セッション向けフォールバック
+  return Math.min(s.streak, 15);
+}
+
+function formatNowClock(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function formatShortElapsed(
+  startedIso: string,
+  updatedIso: string,
+  status: string,
+  nowMs: number
+): string {
+  const startMs = new Date(startedIso).getTime();
+  const endMs = status === "cleared" ? new Date(updatedIso).getTime() : nowMs;
+  const sec = Math.max(0, Math.floor((endMs - startMs) / 1000));
+  const m = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
+
+function rankSessions(list: LiveSessionRecord[]): RankedPlayer[] {
+  const decorated = list.map((session) => {
+    const isVocab = isVocabUnit(session.unitSlug);
+    const target = Math.max(1, session.targetStreak);
+    const progressPct = Math.min(100, Math.round((session.streak / target) * 100));
+    const remaining = Math.max(0, target - session.streak);
+    const towerValue = isVocab ? getVocabCombo(session) : session.streak;
+    const towerMax = isVocab ? 15 : Math.min(20, target);
+    const isReach =
+      session.status !== "cleared" &&
+      session.streak > 0 &&
+      remaining <= (target <= 10 ? 2 : 3);
+    const stageLabel = isVocab
+      ? session.lastEvent?.stageLabel || session.currentQuestion?.category || null
+      : null;
+
+    return {
+      session,
+      rank: 1,
+      isVocab,
+      towerValue,
+      towerMax,
+      progressPct,
+      remaining,
+      isReach,
+      stageLabel,
+    };
+  });
+
+  decorated.sort((a, b) => {
+    const aCleared = a.session.status === "cleared" ? 1 : 0;
+    const bCleared = b.session.status === "cleared" ? 1 : 0;
+    if (aCleared !== bCleared) return bCleared - aCleared;
+
+    if (aCleared && bCleared) {
+      if (a.session.missCount !== b.session.missCount) {
+        return a.session.missCount - b.session.missCount;
+      }
+      const aDur =
+        new Date(a.session.updatedAtIso).getTime() - new Date(a.session.startedAtIso).getTime();
+      const bDur =
+        new Date(b.session.updatedAtIso).getTime() - new Date(b.session.startedAtIso).getTime();
+      return aDur - bDur;
+    }
+
+    if (a.progressPct !== b.progressPct) return b.progressPct - a.progressPct;
+    if (a.towerValue !== b.towerValue) return b.towerValue - a.towerValue;
+    if (a.session.missCount !== b.session.missCount) {
+      return a.session.missCount - b.session.missCount;
+    }
+    return b.session.updatedAtIso.localeCompare(a.session.updatedAtIso);
+  });
+
+  return decorated.map((item, idx) => ({
+    ...item,
+    rank: idx + 1,
+  }));
+}
+
+/**
+ * 授業前の動作確認・デモ演出用 擬似バトルフレーム生成
+ */
+function makeDemoFrame(
+  baseTimeMs: number,
+  players: Array<{
+    id: string;
+    name: string;
+    status: LiveSessionRecord["status"];
+    streak: number;
+    best: number;
+    miss: number;
+    total: number;
+    lost?: number;
+  }>
+): LiveSessionRecord[] {
+  const nowIso = new Date().toISOString();
+  return players.map((p, idx) => ({
+    sessionId: `demo-${p.id}`,
+    unitSlug: "prepositions",
+    unitName: "中1英語・前置詞ドリル（デモバトル）",
+    studentName: p.name,
+    status: p.status,
+    streak: p.streak,
+    bestStreak: p.best,
+    targetStreak: 20,
+    totalAnswered: p.total,
+    missCount: p.miss,
+    startedAtIso: new Date(baseTimeMs - idx * 3000).toISOString(),
+    updatedAtIso: nowIso,
+    currentQuestion: null,
+    lastEvent:
+      p.lost && p.lost > 0
+        ? {
+            isCorrect: false,
+            selectedWord: "on",
+            lostStreak: p.lost,
+            answeredAtIso: nowIso,
+            questionNumber: p.total,
+            question: {
+              id: 1,
+              category: "時・場所",
+              badgeTone: "blue",
+              before: "",
+              after: "",
+              answer: "in",
+              ja: "",
+              choices: [],
+              explanation: "",
+            },
+          }
+        : null,
+    missHistory: [],
+  }));
+}
+
+const CONFETTI_PIECES = Array.from({ length: 28 }).map((_, i) => ({
+  id: i,
+  leftPct: (i * 3.7 + (i % 5) * 4) % 100,
+  delay: (i % 7) * 0.09,
+  duration: 2.1 + (i % 4) * 0.35,
+  color: ["#facc15", "#34d399", "#38bdf8", "#f472b6", "#fb923c"][i % 5],
+  rotate: (i % 2 === 0 ? 1 : -1) * (180 + (i % 5) * 65),
+}));
+
+export function LiveStadiumArena({
+  sessions,
+  soundEnabled,
+  onToggleSound,
+  isPaused,
+  onTogglePause,
+  onRefresh,
+  onSelectStudentDetail,
+  onClearAll,
+  storageMode,
+  nowMs,
+}: LiveStadiumArenaProps) {
+  const [unitFilter, setUnitFilter] = useState<string>("all");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // デモバトル状態（Supabase非書込・ローカル演出確認用）
+  const [demoSessions, setDemoSessions] = useState<LiveSessionRecord[] | null>(null);
+  const demoTimersRef = useRef<number[]>([]);
+
+  // 演出ステート
+  const [collapseMap, setCollapseMap] = useState<Record<string, TowerCollapseEvent>>({});
+  const [overtakeHighlightId, setOvertakeHighlightId] = useState<string | null>(null);
+  const [banner, setBanner] = useState<BroadcastBanner | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [ticker, setTicker] = useState<TickerEntry[]>([]);
+
+  // 差分検知用リファレンス
+  const prevStateRef = useRef<
+    Map<
+      string,
+      {
+        streak: number;
+        towerValue: number;
+        missCount: number;
+        status: LiveSessionRecord["status"];
+        isReach: boolean;
+      }
+    >
+  >(new Map());
+  const prevLeaderIdRef = useRef<string | null>(null);
+  const hasHydratedRef = useRef(false);
+  const bannerTimerRef = useRef<number | null>(null);
+  const confettiTimerRef = useRef<number | null>(null);
+  const overtakeTimerRef = useRef<number | null>(null);
+
+  const sourceSessions = demoSessions ?? sessions;
+
+  // 単元一覧（フィルター用）
+  const availableUnits = useMemo(() => {
+    const map = new Map<string, { slug: string; name: string; count: number }>();
+    for (const s of sourceSessions) {
+      const existing = map.get(s.unitSlug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(s.unitSlug, { slug: s.unitSlug, name: s.unitName, count: 1 });
+      }
+    }
+    return Array.from(map.values());
+  }, [sourceSessions]);
+
+  const effectiveFilter =
+    unitFilter !== "all" && !availableUnits.some((u) => u.slug === unitFilter)
+      ? "all"
+      : unitFilter;
+
+  const filteredSessions = useMemo(() => {
+    if (effectiveFilter === "all") return sourceSessions;
+    return sourceSessions.filter((s) => s.unitSlug === effectiveFilter);
+  }, [sourceSessions, effectiveFilter]);
+
+  const rankedPlayers = useMemo(() => rankSessions(filteredSessions), [filteredSessions]);
+
+  const pushTicker = useCallback((kind: TickerEntry["kind"], text: string) => {
+    const entry: TickerEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      kind,
+      text,
+      timeText: formatNowClock(),
+    };
+    setTicker((prev) => [entry, ...prev].slice(0, 14));
+  }, []);
+
+  const showBanner = useCallback((next: Omit<BroadcastBanner, "id">, durationMs = 3000) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setBanner({ ...next, id });
+    if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
+    bannerTimerRef.current = window.setTimeout(() => {
+      setBanner((curr) => (curr?.id === id ? null : curr));
+    }, durationMs);
+  }, []);
+
+  // フルスクリーン状態監視
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", handleFsChange);
+    return () => document.removeEventListener("fullscreenchange", handleFsChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // ブラウザ制限時は無視
+    }
+  }, []);
+
+  // クリーンアップ
+  useEffect(() => {
+    const demoTimers = demoTimersRef;
+    return () => {
+      demoTimers.current.forEach((t) => window.clearTimeout(t));
+      if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
+      if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
+      if (overtakeTimerRef.current) window.clearTimeout(overtakeTimerRef.current);
+    };
+  }, []);
+
+  // 差分イベント検知エンジン（崩壊・逆転・リーチ・クリア）
+  useEffect(() => {
+    if (rankedPlayers.length === 0) {
+      prevStateRef.current.clear();
+      prevLeaderIdRef.current = null;
+      return;
+    }
+
+    const prevMap = prevStateRef.current;
+
+    if (!hasHydratedRef.current) {
+      hasHydratedRef.current = true;
+      for (const p of rankedPlayers) {
+        prevMap.set(p.session.sessionId, {
+          streak: p.session.streak,
+          towerValue: p.towerValue,
+          missCount: p.session.missCount,
+          status: p.session.status,
+          isReach: p.isReach,
+        });
+      }
+      prevLeaderIdRef.current = rankedPlayers[0]?.session.sessionId ?? null;
+      return;
+    }
+
+    let highestPriorityBanner: {
+      priority: number;
+      data: Omit<BroadcastBanner, "id">;
+      duration: number;
+    } | null = null;
+    let playedSound = false;
+
+    const considerBanner = (
+      priority: number,
+      data: Omit<BroadcastBanner, "id">,
+      duration = 3000
+    ) => {
+      if (!highestPriorityBanner || priority > highestPriorityBanner.priority) {
+        highestPriorityBanner = { priority, data, duration };
+      }
+    };
+
+    for (const p of rankedPlayers) {
+      const s = p.session;
+      const prev = prevMap.get(s.sessionId);
+
+      if (prev) {
+        // 1. クリア達成検知
+        if (prev.status !== "cleared" && s.status === "cleared") {
+          pushTicker("clear", `🏆 ${s.studentName} がクリア達成！（ミス${s.missCount}回）`);
+          considerBanner(
+            100,
+            {
+              kind: "clear",
+              kicker: "CHAMPION CLEAR!!",
+              headline: `🏆 ${s.studentName} クリア達成！`,
+              subline:
+                s.missCount === 0
+                  ? "パーフェクト・ノーミス完走！！"
+                  : `粘りのクリア！（ミス ${s.missCount}回）`,
+            },
+            3800
+          );
+          setShowConfetti(true);
+          if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
+          confettiTimerRef.current = window.setTimeout(() => setShowConfetti(false), 3600);
+          playSoundEffect("stadiumClear", soundEnabled);
+          playedSound = true;
+        }
+
+        // 2. タワー崩壊検知（ミス数増、または連続正解急落）
+        const missIncreased = s.missCount > prev.missCount;
+        const streakDropped = !p.isVocab && prev.streak > 0 && s.streak < prev.streak;
+        const vocabComboDropped =
+          p.isVocab && prev.towerValue > 0 && p.towerValue === 0 && s.status === "wrong";
+
+        if (missIncreased || streakDropped || vocabComboDropped) {
+          const lostCount = Math.max(
+            s.lastEvent?.lostStreak ?? 0,
+            prev.towerValue,
+            1
+          );
+          const collapseId = `${s.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+
+          setCollapseMap((curr) => ({
+            ...curr,
+            [s.sessionId]: {
+              id: collapseId,
+              lostCount,
+              isVocabCombo: p.isVocab,
+            },
+          }));
+
+          window.setTimeout(() => {
+            setCollapseMap((curr) => {
+              if (curr[s.sessionId]?.id !== collapseId) return curr;
+              const next = { ...curr };
+              delete next[s.sessionId];
+              return next;
+            });
+          }, 1650);
+
+          pushTicker(
+            "collapse",
+            p.isVocab
+              ? `💥 ${s.studentName} ${lostCount} COMBO 崩壊！（リベンジ行き）`
+              : `💥 ${s.studentName} ${lostCount}連続タワー崩壊！！`
+          );
+
+          if (lostCount >= 3) {
+            considerBanner(
+              85,
+              {
+                kind: "collapse",
+                kicker: lostCount >= 10 ? "MASSIVE CRASH!!" : "TOWER CRASH!!",
+                headline: `💥 ${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"} 崩壊!!`,
+                subline: p.isVocab
+                  ? "ミス単語はリベンジ戦へ！ここから巻き返せるか！？"
+                  : "積み上げたタワーがガラガラ崩れ落ちた！逆転のチャンス！",
+              },
+              3100
+            );
+          }
+
+          if (!playedSound) {
+            playSoundEffect("crumble", soundEnabled, lostCount);
+            playedSound = true;
+          }
+        }
+
+        // 3. リーチ突入検知
+        if (!prev.isReach && p.isReach) {
+          pushTicker("reach", `🔥 ${s.studentName} リーチ突入！あと ${p.remaining} 問！`);
+          if (p.remaining <= 2) {
+            considerBanner(
+              60,
+              {
+                kind: "reach",
+                kicker: "FINAL REACH!!",
+                headline: `🔥 ${s.studentName} あと ${p.remaining} 問！`,
+                subline: "クリア目前！プレッシャーに打ち勝てるか！？",
+              },
+              2600
+            );
+          }
+          if (!playedSound) {
+            playSoundEffect("reach", soundEnabled);
+            playedSound = true;
+          }
+        }
+      }
+
+      prevMap.set(s.sessionId, {
+        streak: s.streak,
+        towerValue: p.towerValue,
+        missCount: s.missCount,
+        status: s.status,
+        isReach: p.isReach,
+      });
+    }
+
+    // 4. 首位逆転検知（2人以上参加時、トップが別生徒に交代＆新トップが1以上進んでいる）
+    const currentLeader = rankedPlayers[0];
+    const prevLeaderId = prevLeaderIdRef.current;
+    if (
+      rankedPlayers.length >= 2 &&
+      currentLeader &&
+      prevLeaderId &&
+      currentLeader.session.sessionId !== prevLeaderId &&
+      (currentLeader.session.streak > 0 || currentLeader.session.status === "cleared")
+    ) {
+      const leaderName = currentLeader.session.studentName;
+      pushTicker("overtake", `👑 逆転1位！${leaderName} が首位に浮上！`);
+      considerBanner(
+        90,
+        {
+          kind: "overtake",
+          kicker: "NEW LEADER!!",
+          headline: `👑 逆転1位！${leaderName} 首位浮上！`,
+          subline:
+            currentLeader.session.status === "cleared"
+              ? "そのまま一気にトップフィニッシュ！"
+              : `現在 ${currentLeader.session.streak} / ${currentLeader.session.targetStreak} でトップ独走！`,
+        },
+        3200
+      );
+
+      setOvertakeHighlightId(currentLeader.session.sessionId);
+      if (overtakeTimerRef.current) window.clearTimeout(overtakeTimerRef.current);
+      overtakeTimerRef.current = window.setTimeout(() => setOvertakeHighlightId(null), 2400);
+
+      if (!playedSound) {
+        playSoundEffect("overtake", soundEnabled);
+      }
+    }
+
+    prevLeaderIdRef.current = currentLeader?.session.sessionId ?? null;
+
+    if (highestPriorityBanner !== null) {
+      const chosen = highestPriorityBanner as {
+        priority: number;
+        data: Omit<BroadcastBanner, "id">;
+        duration: number;
+      };
+      showBanner(chosen.data, chosen.duration);
+    }
+  }, [rankedPlayers, soundEnabled, pushTicker, showBanner]);
+
+  // 擬似デモバトル再生
+  const stopDemoBattle = useCallback(() => {
+    demoTimersRef.current.forEach((t) => window.clearTimeout(t));
+    demoTimersRef.current = [];
+    setDemoSessions(null);
+    setCollapseMap({});
+    setBanner(null);
+    setShowConfetti(false);
+    hasHydratedRef.current = false;
+    prevStateRef.current.clear();
+    prevLeaderIdRef.current = null;
+  }, []);
+
+  const startDemoBattle = useCallback(() => {
+    stopDemoBattle();
+    const baseMs = Date.now() - 42_000;
+
+    // 初期配置（ハイドレーション済みにしてからステップを進める）
+    const frame0 = makeDemoFrame(baseMs, [
+      { id: "haruki", name: "ハルキ", status: "playing", streak: 14, best: 14, miss: 0, total: 14 },
+      { id: "mio", name: "ミオ", status: "playing", streak: 12, best: 12, miss: 0, total: 12 },
+      { id: "souta", name: "ソウタ", status: "playing", streak: 9, best: 9, miss: 1, total: 13 },
+      { id: "yui", name: "ユイ", status: "playing", streak: 7, best: 11, miss: 1, total: 19 },
+      { id: "ren", name: "レン", status: "playing", streak: 5, best: 5, miss: 0, total: 5 },
+    ]);
+    setDemoSessions(frame0);
+    setTicker([
+      {
+        id: "demo-start",
+        kind: "info",
+        text: "🎬 デモバトル開始！ハルキが14連続でトップを快走中！",
+        timeText: formatNowClock(),
+      },
+    ]);
+
+    const schedule = (delayMs: number, fn: () => void) => {
+      const id = window.setTimeout(fn, delayMs);
+      demoTimersRef.current.push(id);
+    };
+
+    // 2.2秒後：ハルキが17連続リーチ！
+    schedule(2200, () => {
+      setDemoSessions(
+        makeDemoFrame(baseMs, [
+          { id: "haruki", name: "ハルキ", status: "correct", streak: 17, best: 17, miss: 0, total: 17 },
+          { id: "mio", name: "ミオ", status: "correct", streak: 15, best: 15, miss: 0, total: 15 },
+          { id: "souta", name: "ソウタ", status: "correct", streak: 11, best: 11, miss: 1, total: 15 },
+          { id: "yui", name: "ユイ", status: "correct", streak: 9, best: 11, miss: 1, total: 21 },
+          { id: "ren", name: "レン", status: "correct", streak: 8, best: 8, miss: 0, total: 8 },
+        ])
+      );
+    });
+
+    // 4.8秒後：ハルキが19連続（あと1問!!）、ミオも17連続リーチ
+    schedule(4800, () => {
+      setDemoSessions(
+        makeDemoFrame(baseMs, [
+          { id: "haruki", name: "ハルキ", status: "correct", streak: 19, best: 19, miss: 0, total: 19 },
+          { id: "mio", name: "ミオ", status: "correct", streak: 17, best: 17, miss: 0, total: 17 },
+          { id: "souta", name: "ソウタ", status: "correct", streak: 13, best: 13, miss: 1, total: 17 },
+          { id: "yui", name: "ユイ", status: "wrong", streak: 0, best: 11, miss: 2, total: 22, lost: 9 },
+          { id: "ren", name: "レン", status: "correct", streak: 11, best: 11, miss: 0, total: 11 },
+        ])
+      );
+    });
+
+    // 8.2秒後：ハルキ 19連続で大崩壊!! → ミオが逆転1位!!
+    schedule(8200, () => {
+      setDemoSessions(
+        makeDemoFrame(baseMs, [
+          { id: "haruki", name: "ハルキ", status: "wrong", streak: 0, best: 19, miss: 1, total: 20, lost: 19 },
+          { id: "mio", name: "ミオ", status: "correct", streak: 18, best: 18, miss: 0, total: 18 },
+          { id: "souta", name: "ソウタ", status: "correct", streak: 15, best: 15, miss: 1, total: 19 },
+          { id: "yui", name: "ユイ", status: "correct", streak: 3, best: 11, miss: 2, total: 25 },
+          { id: "ren", name: "レン", status: "correct", streak: 14, best: 14, miss: 0, total: 14 },
+        ])
+      );
+    });
+
+    // 11.8秒後：ミオ 19連続あと1問！ソウタも17連続リーチ！
+    schedule(11800, () => {
+      setDemoSessions(
+        makeDemoFrame(baseMs, [
+          { id: "haruki", name: "ハルキ", status: "correct", streak: 4, best: 19, miss: 1, total: 24 },
+          { id: "mio", name: "ミオ", status: "correct", streak: 19, best: 19, miss: 0, total: 19 },
+          { id: "souta", name: "ソウタ", status: "correct", streak: 17, best: 17, miss: 1, total: 21 },
+          { id: "yui", name: "ユイ", status: "correct", streak: 6, best: 11, miss: 2, total: 28 },
+          { id: "ren", name: "レン", status: "correct", streak: 16, best: 16, miss: 0, total: 16 },
+        ])
+      );
+    });
+
+    // 15.0秒後：ミオ 20問連続クリア達成!!
+    schedule(15000, () => {
+      setDemoSessions(
+        makeDemoFrame(baseMs, [
+          { id: "haruki", name: "ハルキ", status: "correct", streak: 7, best: 19, miss: 1, total: 27 },
+          { id: "mio", name: "ミオ", status: "cleared", streak: 20, best: 20, miss: 0, total: 20 },
+          { id: "souta", name: "ソウタ", status: "correct", streak: 18, best: 18, miss: 1, total: 22 },
+          { id: "yui", name: "ユイ", status: "correct", streak: 9, best: 11, miss: 2, total: 31 },
+          { id: "ren", name: "レン", status: "correct", streak: 18, best: 18, miss: 0, total: 18 },
+        ])
+      );
+    });
+  }, [stopDemoBattle]);
+
+  const gridDensityClass =
+    rankedPlayers.length <= 3
+      ? " density-xl"
+      : rankedPlayers.length <= 6
+        ? " density-lg"
+        : " density-compact";
+
+  return (
+    <div className={`live-stadium-root${isFullscreen ? " is-fullscreen" : ""}`}>
+      {/* 紙吹雪パーティクル（クリア達成時） */}
+      {showConfetti && (
+        <div className="arena-confetti-layer" aria-hidden="true">
+          {CONFETTI_PIECES.map((c) => (
+            <span
+              key={c.id}
+              className="arena-confetti-piece"
+              style={{
+                left: `${c.leftPct}%`,
+                backgroundColor: c.color,
+                animationDelay: `${c.delay}s`,
+                animationDuration: `${c.duration}s`,
+                ["--confetti-rot" as string]: `${c.rotate}deg`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* スタジアム上部放送バー */}
+      <div className="arena-broadcast-bar">
+        <div className="arena-broadcast-left">
+          <span className={`arena-onair-pill${isPaused && !demoSessions ? " is-paused" : ""}`}>
+            <span className="arena-onair-dot" />
+            <span className="font-en">{demoSessions ? "DEMO MATCH" : "LIVE ON AIR"}</span>
+          </span>
+
+          <div className="arena-title-group">
+            <h1 className="arena-title">Inoclass LIVE STADIUM</h1>
+            <span className="arena-player-count font-mono">
+              <Users size={13} />
+              <span>{rankedPlayers.length}人参戦中</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="arena-controls">
+          {demoSessions ? (
+            <button
+              type="button"
+              className="arena-ctrl-btn is-demo-stop"
+              onClick={stopDemoBattle}
+            >
+              <Square size={13} />
+              <span>デモ終了</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="arena-ctrl-btn is-demo"
+              onClick={startDemoBattle}
+              title="仮想生徒5名で崩壊＆逆転演出をテスト再生します（DBには保存されません）"
+            >
+              <Sparkles size={14} />
+              <span>デモ再生</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className={`arena-ctrl-btn${soundEnabled ? " is-sound-on" : ""}`}
+            onClick={onToggleSound}
+            title="崩壊音・逆転ファンファーレ・クリア音を切り替えます"
+          >
+            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+            <span>演出SE {soundEnabled ? "ON" : "OFF"}</span>
+          </button>
+
+          {!demoSessions && (
+            <>
+              <button
+                type="button"
+                className="arena-ctrl-btn"
+                onClick={onTogglePause}
+              >
+                {isPaused ? <Play size={14} /> : <Pause size={14} />}
+                <span>{isPaused ? "再開" : "一時停止"}</span>
+              </button>
+
+              <button
+                type="button"
+                className="arena-ctrl-btn"
+                onClick={onRefresh}
+                title="今すぐ更新"
+              >
+                <RefreshCw size={14} />
+              </button>
+
+              {sessions.length > 0 && (
+                <button
+                  type="button"
+                  className="arena-ctrl-btn"
+                  onClick={onClearAll}
+                  title="全セッションをリセット"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
+            </>
+          )}
+
+          <button
+            type="button"
+            className="arena-ctrl-btn"
+            onClick={() => void toggleFullscreen()}
+            title="教室ディスプレイ用フルスクリーン切替"
+          >
+            {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            <span>{isFullscreen ? "解除" : "全画面"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 単元フィルターピル（2単元以上が同時稼働しているときに表示） */}
+      {availableUnits.length > 1 && (
+        <div className="arena-unit-filter-bar" role="tablist" aria-label="単元で絞り込む">
+          <button
+            type="button"
+            className={`arena-unit-pill${effectiveFilter === "all" ? " is-active" : ""}`}
+            onClick={() => setUnitFilter("all")}
+          >
+            <span>すべて</span>
+            <span className="font-mono">{sourceSessions.length}</span>
+          </button>
+          {availableUnits.map((u) => (
+            <button
+              key={u.slug}
+              type="button"
+              className={`arena-unit-pill${effectiveFilter === u.slug ? " is-active" : ""}`}
+              onClick={() => setUnitFilter(u.slug)}
+            >
+              <span>{u.name}</span>
+              <span className="font-mono">{u.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 大型実況カットインバナー（崩壊・逆転1位・リーチ・クリア） */}
+      <AnimatePresence>
+        {banner && (
+          <motion.div
+            key={banner.id}
+            className={`arena-cutin-banner kind-${banner.kind}`}
+            initial={{ y: -34, scale: 0.92, opacity: 0 }}
+            animate={{ y: 0, scale: 1, opacity: 1 }}
+            exit={{ y: -24, scale: 0.96, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="arena-cutin-kicker font-en">{banner.kicker}</span>
+            <strong className="arena-cutin-headline">{banner.headline}</strong>
+            <span className="arena-cutin-sub">{banner.subline}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* メインアリーナ（待機中 or 全員タワーグリッド） */}
+      {rankedPlayers.length === 0 ? (
+        <div className="arena-empty-stage">
+          <div className="arena-empty-radar">
+            <Radio size={34} />
+          </div>
+          <h2 className="arena-empty-title">生徒のスタートを待機中…</h2>
+          <p className="arena-empty-desc">
+            生徒が各ドリルや英単語サーキットで名前を入れてスタートすると、ここに全員の連続正解タワーがリアルタイム出現します（ネタバレなし・自動順位ソート）。
+          </p>
+          <div className="arena-empty-actions">
+            <button
+              type="button"
+              className="arena-demo-cta"
+              onClick={startDemoBattle}
+            >
+              <Sparkles size={16} />
+              <span>デモバトルを再生して演出を確認する</span>
+            </button>
+          </div>
+          <p className="arena-empty-foot font-mono">
+            {storageMode === "memory"
+              ? "LOCAL MEMORY MODE"
+              : "SUPABASE LIVE READY ・ 1.5s AUTO SYNC"}
+          </p>
+        </div>
+      ) : (
+        <LayoutGroup>
+          <div className={`arena-grid${gridDensityClass}`}>
+            {rankedPlayers.map((p) => {
+              const s = p.session;
+              const collapseEvent = collapseMap[s.sessionId] ?? null;
+              const isLeader = p.rank === 1 && (s.streak > 0 || s.status === "cleared");
+              const isOvertakeGlow = overtakeHighlightId === s.sessionId;
+              const isCleared = s.status === "cleared";
+
+              return (
+                <motion.article
+                  key={s.sessionId}
+                  layout
+                  transition={{
+                    layout: { type: "spring", stiffness: 250, damping: 24 },
+                  }}
+                  className={`arena-player-card rank-${Math.min(p.rank, 4)}${
+                    collapseEvent ? " is-shaking" : ""
+                  }${p.isReach ? " is-reach-card" : ""}${
+                    isCleared ? " is-cleared-card" : ""
+                  }${isOvertakeGlow ? " is-overtake-glow" : ""}`}
+                >
+                  {/* 上部：順位メダル ＋ 生徒名 ＋ 状態 */}
+                  <div className="arena-card-head">
+                    <div className="arena-card-identity">
+                      <span
+                        className={`arena-rank-medal font-mono rank-${Math.min(p.rank, 4)}`}
+                      >
+                        {isLeader ? <Crown size={14} /> : null}
+                        <span>{p.rank}</span>
+                      </span>
+
+                      <div className="arena-name-stack">
+                        <h2 className="arena-player-name" title={s.studentName}>
+                          {s.studentName}
+                        </h2>
+                        <span className="arena-player-unit">
+                          {p.stageLabel ? p.stageLabel : s.unitName}
+                        </span>
+                      </div>
+                    </div>
+
+                    {!demoSessions && (
+                      <button
+                        type="button"
+                        className="arena-detail-jump"
+                        onClick={() => onSelectStudentDetail(s.sessionId)}
+                        title="この生徒の個別解説画面を開く"
+                      >
+                        詳細
+                      </button>
+                    )}
+                  </div>
+
+                  {/* 英単語サーキット専用：全体の完走進捗バー */}
+                  {p.isVocab && (
+                    <div className="arena-vocab-progress">
+                      <div className="arena-vocab-progress-row font-mono">
+                        <span>サーキット進捗</span>
+                        <strong>
+                          {s.streak} / {s.targetStreak}語
+                        </strong>
+                      </div>
+                      <div className="arena-vocab-bar-track">
+                        <div
+                          className={`arena-vocab-bar-fill${isCleared ? " is-cleared" : ""}`}
+                          style={{ width: `${p.progressPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* メイン：縦型ブロックタワー（＋崩壊物理アニメーション） */}
+                  <LiveStreakTower
+                    value={p.towerValue}
+                    maxBlocks={p.towerMax}
+                    isReach={p.isReach}
+                    isCleared={isCleared}
+                    isVocabMode={p.isVocab}
+                    collapseEvent={collapseEvent}
+                  />
+
+                  {/* ビッグスコア＆ステータスフッター */}
+                  <div className="arena-card-score">
+                    <div className="arena-score-main font-mono">
+                      <span className="arena-score-label">
+                        {p.isVocab ? "COMBO" : "STREAK"}
+                      </span>
+                      <div className="arena-score-digits">
+                        <strong>{String(p.towerValue).padStart(2, "0")}</strong>
+                        {!p.isVocab && <span>/ {s.targetStreak}</span>}
+                      </div>
+                    </div>
+
+                    <div className="arena-score-badges">
+                      {isCleared ? (
+                        <span className="arena-mini-badge is-cleared">
+                          <Trophy size={12} />
+                          <span>CLEAR</span>
+                        </span>
+                      ) : p.isReach ? (
+                        <span className="arena-mini-badge is-reach">
+                          <Flame size={12} />
+                          <span>あと{p.remaining}</span>
+                        </span>
+                      ) : p.towerValue >= 5 ? (
+                        <span className="arena-mini-badge is-hot">
+                          <Zap size={12} />
+                          <span>HOT</span>
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="arena-card-foot font-mono">
+                    <span>最高 {s.bestStreak}</span>
+                    <span className={s.missCount > 0 ? "is-miss-text" : undefined}>
+                      {p.isVocab ? (
+                        <>
+                          <RotateCcw size={10} /> リベンジ {s.missCount}
+                        </>
+                      ) : (
+                        <>ミス {s.missCount}</>
+                      )}
+                    </span>
+                    <span>
+                      {formatShortElapsed(s.startedAtIso, s.updatedAtIso, s.status, nowMs)}
+                    </span>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </LayoutGroup>
+      )}
+
+      {/* 下部スポーツ中継風・実況ニュースティッカー */}
+      <div className="arena-ticker-bar" aria-live="polite">
+        <span className="arena-ticker-label font-en">PLAY-BY-PLAY</span>
+        <div className="arena-ticker-stream">
+          {ticker.length === 0 ? (
+            <span className="arena-ticker-empty">
+              実況ログ待機中 — 連続記録の崩壊・リーチ突入・逆転1位がリアルタイムで流れます
+            </span>
+          ) : (
+            ticker.slice(0, 5).map((item) => (
+              <span key={item.id} className={`arena-ticker-item kind-${item.kind}`}>
+                <span className="arena-ticker-time font-mono">{item.timeText}</span>
+                <span>{item.text}</span>
+              </span>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

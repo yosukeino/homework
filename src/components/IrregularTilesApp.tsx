@@ -24,6 +24,13 @@ import { playSoundEffect } from "@/lib/sound";
 import { speakVerbTriplet, stopSpeech } from "@/lib/speech";
 import { loadLocalStudent, subscribeLocalStudent } from "@/lib/studentClient";
 import { useStudyTracker } from "@/lib/useStudyTracker";
+import type {
+  LiveAnswerEvent,
+  LiveMissRecord,
+  LiveQuestionSnapshot,
+  LiveSessionPayload,
+  LiveSessionStatus,
+} from "@/types/live";
 import { ClearRankInfo, ClearScreen, SubmitStatus } from "./ClearScreen";
 import { IrregularVerbListModal } from "./IrregularVerbListModal";
 import { MiniRankingCard } from "./MiniRankingCard";
@@ -100,6 +107,26 @@ function generateSubmissionId(): string {
   return `CLR-${ts}-${rand}`;
 }
 
+function generateLiveSessionId(): string {
+  const rand = Math.random().toString(36).slice(2, 8);
+  return `live-irreg-${Date.now().toString(36)}-${rand}`;
+}
+
+function verbToLiveSnapshot(v: IrregularVerb): LiveQuestionSnapshot {
+  const answer = `${v.past} - ${v.pp}`;
+  return {
+    id: v.id,
+    category: v.groupLabel,
+    badgeTone: "violet",
+    before: `${v.base}（${v.meaning}）→ `,
+    after: "",
+    answer,
+    ja: `${v.base} - ${v.past} - ${v.pp}（${v.meaning}）`,
+    choices: [v.base, v.past, v.pp],
+    explanation: v.tip || `${v.base} - ${v.past} - ${v.pp} の3変化を音と一緒に覚えよう。`,
+  };
+}
+
 interface IrregularTilesAppProps {
   isGasConfigured: boolean;
 }
@@ -142,6 +169,59 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
   const [submitError, setSubmitError] = useState("");
   const [rankInfo, setRankInfo] = useState<ClearRankInfo | null>(null);
   const isSendingRef = useRef(false);
+
+  // 実況送信状態
+  const liveSessionIdRef = useRef("");
+  const liveStudentNameRef = useRef("");
+  const liveStartedIsoRef = useRef("");
+  const liveBestStreakRef = useRef(0);
+  const liveMissHistoryRef = useRef<LiveMissRecord[]>([]);
+  const liveLastEventRef = useRef<LiveAnswerEvent | null>(null);
+
+  const pushLiveUpdate = useCallback(
+    (params: {
+      status: LiveSessionStatus;
+      streak: number;
+      totalAnswered: number;
+      missCount: number;
+      currentQuestion: LiveQuestionSnapshot | null;
+      lastEvent: LiveAnswerEvent | null;
+      missHistory: LiveMissRecord[];
+    }) => {
+      const sessionId = liveSessionIdRef.current;
+      const name = liveStudentNameRef.current;
+      if (!sessionId || !name) return;
+
+      if (params.streak > liveBestStreakRef.current) {
+        liveBestStreakRef.current = params.streak;
+      }
+
+      const payload: LiveSessionPayload = {
+        sessionId,
+        unitSlug: "irregular-tiles",
+        unitName: UNIT_NAME,
+        studentName: name,
+        status: params.status,
+        streak: params.streak,
+        bestStreak: liveBestStreakRef.current,
+        targetStreak,
+        totalAnswered: params.totalAnswered,
+        missCount: params.missCount,
+        startedAtIso: liveStartedIsoRef.current,
+        currentQuestion: params.currentQuestion,
+        lastEvent: params.lastEvent,
+        missHistory: params.missHistory,
+      };
+
+      void fetch("/api/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    },
+    [targetStreak]
+  );
 
   useEffect(() => {
     try {
@@ -244,10 +324,27 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
 
       const first = drawNextVerb();
       prepareQuestion(first, 1);
+
+      liveSessionIdRef.current = generateLiveSessionId();
+      liveStudentNameRef.current = name;
+      liveStartedIsoRef.current = new Date().toISOString();
+      liveBestStreakRef.current = 0;
+      liveMissHistoryRef.current = [];
+      liveLastEventRef.current = null;
+      pushLiveUpdate({
+        status: "playing",
+        streak: 0,
+        totalAnswered: 0,
+        missCount: 0,
+        currentQuestion: verbToLiveSnapshot(first),
+        lastEvent: null,
+        missHistory: [],
+      });
+
       setScreen("play");
       window.scrollTo({ top: 0, behavior: "instant" });
     },
-    [drawNextVerb, prepareQuestion, tracker]
+    [drawNextVerb, prepareQuestion, pushLiveUpdate, tracker]
   );
 
   const submitClearRecord = useCallback(async (record: ClearSubmissionPayload) => {
@@ -342,9 +439,14 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     const ppOk = ppWord === currentVerb.pp;
     const isCorrect = pastOk && ppOk;
 
+    const nextTotalAnswered = totalAnswered + 1;
     setAnswered(true);
-    setTotalAnswered((prev) => prev + 1);
+    setTotalAnswered(nextTotalAnswered);
     tracker.recordAnswer(isCorrect);
+
+    const snapshot = verbToLiveSnapshot(currentVerb);
+    const nowIso = new Date().toISOString();
+    const userCombined = `${pastWord} - ${ppWord}`;
 
     if (isCorrect) {
       const nextStreak = streak + 1;
@@ -357,6 +459,25 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
         userPast: pastWord,
         userPp: ppWord,
         lostStreak: 0,
+      });
+
+      const ev: LiveAnswerEvent = {
+        isCorrect: true,
+        selectedWord: userCombined,
+        lostStreak: 0,
+        answeredAtIso: nowIso,
+        questionNumber: nextTotalAnswered,
+        question: snapshot,
+      };
+      liveLastEventRef.current = ev;
+      pushLiveUpdate({
+        status: nextStreak >= targetStreak ? "cleared" : "correct",
+        streak: nextStreak,
+        totalAnswered: nextTotalAnswered,
+        missCount,
+        currentQuestion: snapshot,
+        lastEvent: ev,
+        missHistory: liveMissHistoryRef.current,
       });
 
       if (nextStreak >= targetStreak) {
@@ -373,8 +494,9 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
       }
     } else {
       const lost = streak;
+      const nextMiss = missCount + 1;
       setStreak(0);
-      setMissCount((prev) => prev + 1);
+      setMissCount(nextMiss);
       setLastResult({
         isCorrect: false,
         pastOk,
@@ -383,6 +505,35 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
         userPp: ppWord,
         lostStreak: lost,
       });
+
+      const ev: LiveAnswerEvent = {
+        isCorrect: false,
+        selectedWord: userCombined,
+        lostStreak: lost,
+        answeredAtIso: nowIso,
+        questionNumber: nextTotalAnswered,
+        question: snapshot,
+      };
+      liveLastEventRef.current = ev;
+      const missRec: LiveMissRecord = {
+        questionNumber: nextTotalAnswered,
+        selectedWord: userCombined,
+        lostStreak: lost,
+        missedAtIso: nowIso,
+        question: snapshot,
+      };
+      const updatedMisses = [missRec, ...liveMissHistoryRef.current].slice(0, 50);
+      liveMissHistoryRef.current = updatedMisses;
+      pushLiveUpdate({
+        status: "wrong",
+        streak: 0,
+        totalAnswered: nextTotalAnswered,
+        missCount: nextMiss,
+        currentQuestion: snapshot,
+        lastEvent: ev,
+        missHistory: updatedMisses,
+      });
+
       playSoundEffect("wrong", soundEnabled);
 
       // 不正解時も正しいリズムを耳で確認できるよう同期再生
@@ -397,9 +548,12 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     pastWord,
     ppWord,
     streak,
+    totalAnswered,
+    missCount,
     targetStreak,
     soundEnabled,
     updateBestStreak,
+    pushLiveUpdate,
     tracker,
   ]);
 
@@ -441,6 +595,15 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     } else {
       const nextVerb = drawNextVerb();
       prepareQuestion(nextVerb, questionIndex + 1);
+      pushLiveUpdate({
+        status: "playing",
+        streak,
+        totalAnswered,
+        missCount,
+        currentQuestion: verbToLiveSnapshot(nextVerb),
+        lastEvent: liveLastEventRef.current,
+        missHistory: liveMissHistoryRef.current,
+      });
     }
   }, [
     answered,
@@ -452,6 +615,7 @@ export function IrregularTilesApp({ isGasConfigured }: IrregularTilesAppProps) {
     submitClearRecord,
     drawNextVerb,
     prepareQuestion,
+    pushLiveUpdate,
     questionIndex,
     tracker,
   ]);

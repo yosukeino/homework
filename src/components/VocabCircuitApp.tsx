@@ -838,6 +838,9 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           playVocabAudio(course.slug, step.word.word);
         }
 
+        const stageLabel = isRevengePhase
+          ? "FINAL・リベンジ戦"
+          : `STAGE ${step.stageNum}・${step.stageTitle}`;
         const ev: LiveAnswerEvent = {
           isCorrect: true,
           selectedWord: selectedLabel,
@@ -845,6 +848,8 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           answeredAtIso,
           questionNumber: nextTotalAnswered,
           question: snapshot,
+          combo: nextCombo,
+          stageLabel,
         };
         liveLastEventRef.current = ev;
 
@@ -873,6 +878,9 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           playVocabAudio(course.slug, step.word.word);
         }
 
+        const stageLabel = isRevengePhase
+          ? "FINAL・リベンジ戦"
+          : `STAGE ${step.stageNum}・${step.stageTitle}`;
         const displayPicked = timedOut ? "（時間切れ）" : selectedLabel;
         const ev: LiveAnswerEvent = {
           isCorrect: false,
@@ -881,6 +889,8 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           answeredAtIso,
           questionNumber: nextTotalAnswered,
           question: snapshot,
+          combo: 0,
+          stageLabel,
         };
         liveLastEventRef.current = ev;
 
@@ -1167,19 +1177,32 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           playVocabAudio(course.slug, leftWord.word);
         }
 
+        const pairSnap = makeLiveSnapshot(
+          leftWord,
+          "STAGE 2・ペアマッチ早消し",
+          currentStep.words.map((w) => w.ja),
+          "speed-choice"
+        );
+        const pairEv: LiveAnswerEvent = {
+          isCorrect: true,
+          selectedWord: leftWord.ja,
+          lostStreak: 0,
+          answeredAtIso: new Date().toISOString(),
+          questionNumber: nextTotalAnswered,
+          question: pairSnap,
+          combo: nextCombo,
+          stageLabel: "STAGE 2・ペアマッチ",
+        };
+        liveLastEventRef.current = pairEv;
+
         pushLiveUpdate({
           status: "correct",
           streak: nextCleared,
           targetStreak: plannedTotalWords,
           totalAnswered: nextTotalAnswered,
           missCount,
-          currentQuestion: makeLiveSnapshot(
-            leftWord,
-            "STAGE 2・ペアマッチ早消し",
-            currentStep.words.map((w) => w.ja),
-            "speed-choice"
-          ),
-          lastEvent: liveLastEventRef.current,
+          currentQuestion: pairSnap,
+          lastEvent: pairEv,
           missHistory: liveMissHistoryRef.current,
         });
 
@@ -1211,6 +1234,8 @@ export function VocabCircuitApp({ course, isGasConfigured }: VocabCircuitAppProp
           answeredAtIso: nowIso,
           questionNumber: nextTotalAnswered,
           question: snapshot,
+          combo: 0,
+          stageLabel: "STAGE 2・ペアマッチ",
         };
         liveLastEventRef.current = ev;
         const missRec: LiveMissRecord = {
