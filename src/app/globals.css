@@ -8021,6 +8021,12 @@ button:disabled {
   color: #fecaca;
 }
 
+.arena-ctrl-btn.is-archive-on {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(125, 211, 252, 0.6);
+  color: #e0f2fe;
+}
+
 /* 単元フィルター */
 .arena-unit-filter-bar {
   display: flex;
@@ -8345,6 +8351,13 @@ button:disabled {
   margin-top: 2px;
 }
 
+.arena-card-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .arena-detail-jump {
   flex-shrink: 0;
   padding: 4px 9px;
@@ -8360,6 +8373,25 @@ button:disabled {
 .arena-detail-jump:hover {
   background: rgba(51, 65, 85, 0.9);
   color: #ffffff;
+}
+
+.arena-dismiss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.55);
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.arena-dismiss-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fecaca;
 }
 
 /* 英単語サーキット完走進捗バー */

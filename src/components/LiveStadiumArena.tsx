@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   Crown,
+  Eye,
+  EyeOff,
   Flame,
   Maximize2,
   Minimize2,
@@ -19,6 +21,7 @@ import {
   Users,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from "lucide-react";
 import { playSoundEffect } from "@/lib/sound";
@@ -33,10 +36,14 @@ interface LiveStadiumArenaProps {
   onTogglePause: () => void;
   onRefresh: () => void;
   onSelectStudentDetail: (sessionId: string) => void;
+  onDeleteSession: (sessionId: string) => void;
   onClearAll: () => void;
   storageMode: "supabase" | "memory";
   nowMs: number;
 }
+
+const CLEARED_DISPLAY_GRACE_MS = 60 * 1000;
+const IDLE_HIDE_MS = 5 * 60 * 1000;
 
 type BroadcastBannerKind = "collapse" | "overtake" | "reach" | "clear";
 
@@ -232,11 +239,13 @@ export function LiveStadiumArena({
   onTogglePause,
   onRefresh,
   onSelectStudentDetail,
+  onDeleteSession,
   onClearAll,
   storageMode,
   nowMs,
 }: LiveStadiumArenaProps) {
   const [unitFilter, setUnitFilter] = useState<string>("all");
+  const [showArchive, setShowArchive] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // デモバトル状態（Supabase非書込・ローカル演出確認用）
@@ -269,12 +278,72 @@ export function LiveStadiumArena({
   const confettiTimerRef = useRef<number | null>(null);
   const overtakeTimerRef = useRef<number | null>(null);
 
-  const sourceSessions = demoSessions ?? sessions;
+  // 現役セッションの絞り込み（デフォルト：同一生徒の最新1件のみ・クリア後60秒で自動退出・5分放置で自動非表示）
+  const { activeSessions, archivedClearedCount, hiddenTotalCount } = useMemo(() => {
+    if (demoSessions) {
+      return {
+        activeSessions: demoSessions,
+        archivedClearedCount: 0,
+        hiddenTotalCount: 0,
+      };
+    }
+
+    const sortedByLatest = [...sessions].sort((a, b) =>
+      b.updatedAtIso.localeCompare(a.updatedAtIso)
+    );
+
+    if (showArchive) {
+      return {
+        activeSessions: sortedByLatest,
+        archivedClearedCount: sortedByLatest.filter((s) => s.status === "cleared").length,
+        hiddenTotalCount: 0,
+      };
+    }
+
+    const seenStudents = new Set<string>();
+    const kept: LiveSessionRecord[] = [];
+    let clearedHidden = 0;
+    let totalHidden = 0;
+
+    for (const s of sortedByLatest) {
+      const studentKey = s.studentName.trim().toLowerCase();
+      if (seenStudents.has(studentKey)) {
+        totalHidden += 1;
+        if (s.status === "cleared") clearedHidden += 1;
+        continue;
+      }
+
+      const updatedMs = new Date(s.updatedAtIso).getTime();
+      const ageMs = Number.isNaN(updatedMs) ? 0 : Math.max(0, nowMs - updatedMs);
+
+      if (s.status === "cleared" && ageMs > CLEARED_DISPLAY_GRACE_MS) {
+        seenStudents.add(studentKey);
+        clearedHidden += 1;
+        totalHidden += 1;
+        continue;
+      }
+
+      if (s.status !== "cleared" && ageMs > IDLE_HIDE_MS) {
+        seenStudents.add(studentKey);
+        totalHidden += 1;
+        continue;
+      }
+
+      seenStudents.add(studentKey);
+      kept.push(s);
+    }
+
+    return {
+      activeSessions: kept,
+      archivedClearedCount: clearedHidden,
+      hiddenTotalCount: totalHidden,
+    };
+  }, [demoSessions, sessions, showArchive, nowMs]);
 
   // 単元一覧（フィルター用）
   const availableUnits = useMemo(() => {
     const map = new Map<string, { slug: string; name: string; count: number }>();
-    for (const s of sourceSessions) {
+    for (const s of activeSessions) {
       const existing = map.get(s.unitSlug);
       if (existing) {
         existing.count += 1;
@@ -283,7 +352,7 @@ export function LiveStadiumArena({
       }
     }
     return Array.from(map.values());
-  }, [sourceSessions]);
+  }, [activeSessions]);
 
   const effectiveFilter =
     unitFilter !== "all" && !availableUnits.some((u) => u.slug === unitFilter)
@@ -291,9 +360,9 @@ export function LiveStadiumArena({
       : unitFilter;
 
   const filteredSessions = useMemo(() => {
-    if (effectiveFilter === "all") return sourceSessions;
-    return sourceSessions.filter((s) => s.unitSlug === effectiveFilter);
-  }, [sourceSessions, effectiveFilter]);
+    if (effectiveFilter === "all") return activeSessions;
+    return activeSessions.filter((s) => s.unitSlug === effectiveFilter);
+  }, [activeSessions, effectiveFilter]);
 
   const rankedPlayers = useMemo(() => rankSessions(filteredSessions), [filteredSessions]);
 
@@ -430,34 +499,34 @@ export function LiveStadiumArena({
             prev.towerValue,
             1
           );
-          const collapseId = `${s.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
-
-          setCollapseMap((curr) => ({
-            ...curr,
-            [s.sessionId]: {
-              id: collapseId,
-              lostCount,
-              isVocabCombo: p.isVocab,
-            },
-          }));
-
-          window.setTimeout(() => {
-            setCollapseMap((curr) => {
-              if (curr[s.sessionId]?.id !== collapseId) return curr;
-              const next = { ...curr };
-              delete next[s.sessionId];
-              return next;
-            });
-          }, 1650);
-
-          pushTicker(
-            "collapse",
-            p.isVocab
-              ? `💥 ${s.studentName} ${lostCount} COMBO 崩壊！（リベンジ行き）`
-              : `💥 ${s.studentName} ${lostCount}連続タワー崩壊！！`
-          );
-
           if (lostCount >= 3) {
+            const collapseId = `${s.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+
+            setCollapseMap((curr) => ({
+              ...curr,
+              [s.sessionId]: {
+                id: collapseId,
+                lostCount,
+                isVocabCombo: p.isVocab,
+              },
+            }));
+
+            window.setTimeout(() => {
+              setCollapseMap((curr) => {
+                if (curr[s.sessionId]?.id !== collapseId) return curr;
+                const next = { ...curr };
+                delete next[s.sessionId];
+                return next;
+              });
+            }, 1650);
+
+            pushTicker(
+              "collapse",
+              p.isVocab
+                ? `💥 ${s.studentName} ${lostCount} COMBO 崩壊！（リベンジ行き）`
+                : `💥 ${s.studentName} ${lostCount}連続タワー崩壊！！`
+            );
+
             considerBanner(
               85,
               {
@@ -470,11 +539,11 @@ export function LiveStadiumArena({
               },
               3100
             );
-          }
 
-          if (!playedSound) {
-            playSoundEffect("crumble", soundEnabled, lostCount);
-            playedSound = true;
+            if (!playedSound) {
+              playSoundEffect("crumble", soundEnabled, lostCount);
+              playedSound = true;
+            }
           }
         }
 
@@ -741,6 +810,24 @@ export function LiveStadiumArena({
 
           {!demoSessions && (
             <>
+              {(hiddenTotalCount > 0 || showArchive) && (
+                <button
+                  type="button"
+                  className={`arena-ctrl-btn${showArchive ? " is-archive-on" : ""}`}
+                  onClick={() => setShowArchive((v) => !v)}
+                  title="クリア後60秒経過・5分以上操作がない過去セッションの表示を切り替えます"
+                >
+                  {showArchive ? <Eye size={14} /> : <EyeOff size={14} />}
+                  <span>
+                    {showArchive
+                      ? "終了分を隠す"
+                      : archivedClearedCount > 0
+                        ? `終了分 ${hiddenTotalCount}件（🏆${archivedClearedCount}）`
+                        : `終了分 ${hiddenTotalCount}件`}
+                  </span>
+                </button>
+              )}
+
               <button
                 type="button"
                 className="arena-ctrl-btn"
@@ -793,7 +880,7 @@ export function LiveStadiumArena({
             onClick={() => setUnitFilter("all")}
           >
             <span>すべて</span>
-            <span className="font-mono">{sourceSessions.length}</span>
+            <span className="font-mono">{activeSessions.length}</span>
           </button>
           {availableUnits.map((u) => (
             <button
@@ -899,14 +986,25 @@ export function LiveStadiumArena({
                     </div>
 
                     {!demoSessions && (
-                      <button
-                        type="button"
-                        className="arena-detail-jump"
-                        onClick={() => onSelectStudentDetail(s.sessionId)}
-                        title="この生徒の個別解説画面を開く"
-                      >
-                        詳細
-                      </button>
+                      <div className="arena-card-head-actions">
+                        <button
+                          type="button"
+                          className="arena-detail-jump"
+                          onClick={() => onSelectStudentDetail(s.sessionId)}
+                          title="この生徒の個別解説画面を開く"
+                        >
+                          詳細
+                        </button>
+                        <button
+                          type="button"
+                          className="arena-dismiss-btn"
+                          onClick={() => onDeleteSession(s.sessionId)}
+                          title="このセッションを実況ボードから消す"
+                          aria-label={`${s.studentName}のセッションを消す`}
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
                     )}
                   </div>
 

@@ -512,6 +512,7 @@ export function LiveMonitorApp() {
           onTogglePause={() => setIsPaused((v) => !v)}
           onRefresh={() => void fetchSessions()}
           onSelectStudentDetail={handleJumpToDetail}
+          onDeleteSession={(id) => void handleDeleteSession(id)}
           onClearAll={() => void handleClearAll()}
           storageMode={storageMode}
           nowMs={nowMs}
