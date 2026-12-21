@@ -1125,7 +1125,7 @@ export function WhQuestionsDrillApp() {
             rankInfo={rankInfo}
             onRetrySubmit={() => void submitClearRecord(clearRecord)}
             onPlayAgain={() => startChallenge(studentName)}
-            onBackToStart={() => setScreen("start")}
+            onReturnToStart={() => setScreen("start")}
           />
         )}
       </AnimatePresence>
