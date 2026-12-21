@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
-  AlertTriangle,
   Crown,
   Eye,
   EyeOff,
@@ -15,7 +14,6 @@ import {
   Radio,
   RefreshCw,
   RotateCcw,
-  Skull,
   Sparkles,
   Square,
   Trash2,
@@ -55,7 +53,7 @@ interface BroadcastBanner {
   kind: BroadcastBannerKind;
   kicker: string;
   headline: string;
-  subline: string;
+  subline?: string;
 }
 
 interface TickerEntry {
@@ -80,59 +78,23 @@ interface RankedPlayer {
 
 function pickArenaCrashCopy(
   name: string,
-  lost: number,
-  isVocab: boolean,
-  seed: number
-): { kicker: string; headline: string; subline: string; stampTag: string } {
-  const unitWord = isVocab ? " COMBO" : "連続";
+  lost: number
+): { kicker: string; headline: string } {
   if (lost >= 15) {
-    const subs = [
-      "天国から地獄へまっさかさま!! 教室中が叫んだ瞬間!!",
-      "あと少しだったのに… プレッシャーに完全に飲まれたか!?",
-      "これぞ歴史的大崩壊!! ライバル勢、今が一気に逆転するチャンス!!",
-    ];
-    const tags = ["天国から地獄!!", "あと少しだったのに…", "伝説の大崩壊!!"];
     return {
-      kicker: "💀 LEGENDARY CRASH!! 💀",
-      headline: `💀 悲報！${name} ${lost}${unitWord}が瞬殺でゼロ!!`,
-      subline: subs[seed % subs.length],
-      stampTag: tags[seed % tags.length],
+      kicker: "💀 悲報",
+      headline: `${name}  ${lost} → 0`,
     };
   }
   if (lost >= 10) {
-    const subs = [
-      `積み上げた${lost}問が一瞬でガラガラ崩壊！ はい1問目からやり直し〜！`,
-      "うわぁぁ痛恨のミス!! 後ろのライバル勢、追い抜く大チャンス!!",
-      "油断したな!? せっかくの2ケタ記録がただいま水の泡!!",
-    ];
-    const tags = ["全部水の泡!!", "はい1問目から!!", "痛恨の0リセット!!"];
     return {
-      kicker: "😱 MASSIVE CRASH!!",
-      headline: `💥 ${name} ${lost}${unitWord}タワー全壊!!`,
-      subline: subs[seed % subs.length],
-      stampTag: tags[seed % tags.length],
-    };
-  }
-  if (lost >= 5) {
-    const subs = [
-      isVocab
-        ? "ミス単語はリベンジ戦へ！ ここから巻き返せるか!?"
-        : "いい調子だったのに〜！ はい1問目からやり直しだ！",
-      "おっと足元すくわれた！ 油断大敵だぞ〜！",
-    ];
-    const tags = ["はい1問目から!!", "うわぁやっちまった!!", "油断大敵!!"];
-    return {
-      kicker: "💥 TOWER CRASH!!",
-      headline: `💥 ${name} ${lost}${unitWord} 崩壊!!`,
-      subline: subs[seed % subs.length],
-      stampTag: tags[seed % tags.length],
+      kicker: "😱 大崩壊",
+      headline: `${name}  ${lost} → 0`,
     };
   }
   return {
-    kicker: "💥 CRASH!!",
-    headline: `💥 ${name} ${lost}${unitWord} ストップ！`,
-    subline: isVocab ? "リベンジ行き！すぐ取り返そう！" : "足元すくわれた！さあリトライ！",
-    stampTag: "足元すくわれた！",
+    kicker: "💥 崩壊",
+    headline: `${name}  ${lost} → 0`,
   };
 }
 
@@ -548,19 +510,15 @@ export function LiveStadiumArena({
       if (prev) {
         // 1. クリア達成検知
         if (prev.status !== "cleared" && s.status === "cleared") {
-          pushTicker("clear", `🏆 ${s.studentName} がクリア達成！（ミス${s.missCount}回）`);
+          pushTicker("clear", `🏆 ${s.studentName} CLEAR!`);
           considerBanner(
             100,
             {
               kind: "clear",
-              kicker: "CHAMPION CLEAR!!",
-              headline: `🏆 ${s.studentName} クリア達成！`,
-              subline:
-                s.missCount === 0
-                  ? "パーフェクト・ノーミス完走！！"
-                  : `粘りのクリア！（ミス ${s.missCount}回）`,
+              kicker: s.missCount === 0 ? "🏆 PERFECT CLEAR" : "🏆 CLEAR",
+              headline: s.studentName,
             },
-            3800
+            3200
           );
           setShowConfetti(true);
           if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
@@ -583,12 +541,7 @@ export function LiveStadiumArena({
           );
           if (lostCount >= 3) {
             tauntSeedRef.current += 1;
-            const copy = pickArenaCrashCopy(
-              s.studentName,
-              lostCount,
-              p.isVocab,
-              tauntSeedRef.current
-            );
+            const copy = pickArenaCrashCopy(s.studentName, lostCount);
             const collapseId = `${s.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
 
             setCollapseMap((curr) => ({
@@ -597,7 +550,6 @@ export function LiveStadiumArena({
                 id: collapseId,
                 lostCount,
                 isVocabCombo: p.isVocab,
-                tauntTag: copy.stampTag,
               },
             }));
 
@@ -622,9 +574,7 @@ export function LiveStadiumArena({
 
             pushTicker(
               "collapse",
-              lostCount >= 15
-                ? `💀 悲報！${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"}が瞬殺でゼロ!!（${copy.stampTag}）`
-                : `💥 ${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"}崩壊！（${copy.stampTag}）`
+              `${lostCount >= 15 ? "💀" : "💥"} ${s.studentName} ${lostCount} → 0`
             );
 
             considerBanner(
@@ -633,9 +583,8 @@ export function LiveStadiumArena({
                 kind: "collapse",
                 kicker: copy.kicker,
                 headline: copy.headline,
-                subline: copy.subline,
               },
-              lostCount >= 10 ? 3700 : 3000
+              lostCount >= 10 ? 2900 : 2300
             );
 
             if (!playedSound) {
@@ -649,35 +598,29 @@ export function LiveStadiumArena({
           }
         }
 
-        // 3. 終盤プレッシャー段階アップ検知（15問目 DANGER / 17問目 緊張MAX / 19問目 ラスト1問!!）
+        // 3. 終盤プレッシャー段階アップ検知
         if (p.pressureLevel > prev.pressureLevel) {
           if (p.pressureLevel === 3) {
-            pushTicker("reach", `💀 ${s.studentName} 泣いても笑ってもラスト1問!! ミスるなよ〜!!`);
+            pushTicker("reach", `💀 ${s.studentName} ラスト1問`);
             considerBanner(
               72,
               {
                 kind: "reach",
-                kicker: "💀 FINAL QUESTION — DO OR DIE!!",
-                headline: `🔥 ${s.studentName} あと1問!! 教室全員で注目!!`,
-                subline: "ここで外したら全部ゼロ!! プレッシャーに打ち勝てるか!?",
+                kicker: "💀 ラスト1問",
+                headline: `${s.studentName}  ${s.streak} / ${s.targetStreak}`,
               },
-              3200
+              2400
             );
             if (!playedSound) {
               playSoundEffect("reach", soundEnabled);
               playedSound = true;
             }
           } else if (p.pressureLevel === 2) {
-            pushTicker("reach", `🔥 ${s.studentName} あと${p.remaining}問!! 手が震えていないか!?`);
+            pushTicker("reach", `🔥 ${s.studentName} あと${p.remaining}問`);
             if (!playedSound) {
               playSoundEffect("reach", soundEnabled);
               playedSound = true;
             }
-          } else if (p.pressureLevel === 1) {
-            pushTicker(
-              "reach",
-              `⚠️ ${s.studentName} ${s.streak}問突破！ここから1ミスで地獄の0問目…`
-            );
           }
         }
       }
@@ -703,19 +646,15 @@ export function LiveStadiumArena({
       (currentLeader.session.streak > 0 || currentLeader.session.status === "cleared")
     ) {
       const leaderName = currentLeader.session.studentName;
-      pushTicker("overtake", `👑 逆転1位！${leaderName} が首位に浮上！`);
+      pushTicker("overtake", `👑 逆転1位 ${leaderName}`);
       considerBanner(
         90,
         {
           kind: "overtake",
-          kicker: "NEW LEADER!!",
-          headline: `👑 逆転1位！${leaderName} 首位浮上！`,
-          subline:
-            currentLeader.session.status === "cleared"
-              ? "そのまま一気にトップフィニッシュ！"
-              : `現在 ${currentLeader.session.streak} / ${currentLeader.session.targetStreak} でトップ独走！`,
+          kicker: "👑 逆転1位",
+          headline: leaderName,
         },
-        3200
+        2400
       );
 
       setOvertakeHighlightId(currentLeader.session.sessionId);
@@ -1031,9 +970,9 @@ export function LiveStadiumArena({
             role="status"
             aria-live="polite"
           >
-            <span className="arena-cutin-kicker font-en">{banner.kicker}</span>
-            <strong className="arena-cutin-headline">{banner.headline}</strong>
-            <span className="arena-cutin-sub">{banner.subline}</span>
+            <span className="arena-cutin-kicker">{banner.kicker}</span>
+            <strong className="arena-cutin-headline font-mono">{banner.headline}</strong>
+            {banner.subline && <span className="arena-cutin-sub">{banner.subline}</span>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -1089,26 +1028,12 @@ export function LiveStadiumArena({
                     isOvertakeGlow ? " is-overtake-glow" : ""
                   }`}
                 >
-                  {/* 終盤プレッシャー警戒リボン（15問目〜） */}
+                  {/* 終盤プレッシャー警戒バー（文字なしの動く斜めストライプ） */}
                   {p.pressureLevel >= 1 && !isCleared && !collapseEvent && (
-                    <div className={`arena-pressure-ribbon level-${p.pressureLevel}`}>
-                      {p.pressureLevel === 3 ? (
-                        <>
-                          <Skull size={12} />
-                          <span>FINAL 1!! 落とすなよ〜!!</span>
-                        </>
-                      ) : p.pressureLevel === 2 ? (
-                        <>
-                          <Flame size={12} />
-                          <span>あと{p.remaining}問!! 震えるな!!</span>
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle size={12} />
-                          <span>DANGER ZONE // 1ミスでゼロ</span>
-                        </>
-                      )}
-                    </div>
+                    <div
+                      className={`arena-pressure-bar level-${p.pressureLevel}`}
+                      aria-hidden="true"
+                    />
                   )}
                   {/* 上部：順位メダル ＋ 生徒名 ＋ 状態 */}
                   <div className="arena-card-head">

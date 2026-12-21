@@ -8966,54 +8966,47 @@ button:disabled {
   55% { transform: scale(1); }
 }
 
-.sg-hazard-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 5px 12px;
-  margin: -6px -6px 10px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #ffffff;
-  background-size: 28px 28px;
+/* --- プレイヤー側：文字なしの動く警戒ストライプバー --- */
+.sg-hazard-bar {
+  height: 6px;
+  margin: -6px -6px 9px;
+  border-radius: 6px;
+  background-size: 24px 24px;
   animation: hazard-stripe-move 1.4s linear infinite;
 }
 
-.sg-hazard-strip.level-1 {
+.sg-hazard-bar.level-1 {
   background-image: repeating-linear-gradient(
     -45deg,
     #c2410c,
-    #c2410c 10px,
-    #ea580c 10px,
-    #ea580c 20px
+    #c2410c 8px,
+    #fb923c 8px,
+    #fb923c 16px
   );
 }
 
-.sg-hazard-strip.level-2 {
+.sg-hazard-bar.level-2 {
+  height: 7px;
   background-image: repeating-linear-gradient(
     -45deg,
     #991b1b,
-    #991b1b 10px,
-    #dc2626 10px,
-    #dc2626 20px
+    #991b1b 8px,
+    #ef4444 8px,
+    #ef4444 16px
   );
-  animation-duration: 0.95s;
+  animation-duration: 0.9s;
 }
 
-.sg-hazard-strip.level-3 {
-  color: #fef08a;
+.sg-hazard-bar.level-3 {
+  height: 8px;
   background-image: repeating-linear-gradient(
     -45deg,
-    #7f1d1d,
-    #7f1d1d 10px,
-    #dc2626 10px,
-    #dc2626 20px
+    #dc2626,
+    #dc2626 8px,
+    #facc15 8px,
+    #facc15 16px
   );
-  border: 1px solid rgba(250, 204, 21, 0.75);
-  animation-duration: 0.65s;
+  animation-duration: 0.55s;
 }
 
 @keyframes hazard-stripe-move {
@@ -9180,55 +9173,47 @@ button:disabled {
   100% { opacity: 0; }
 }
 
-/* 実況カード上部：終盤プレッシャー警戒リボン */
-.arena-pressure-ribbon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 4px 8px;
+/* 実況カード上部：文字なしの動く警戒ストライプバー */
+.arena-pressure-bar {
+  height: 5px;
   margin: -4px -4px 0;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  background-size: 24px 24px;
+  border-radius: 5px;
+  background-size: 22px 22px;
   animation: hazard-stripe-move 1.2s linear infinite;
 }
 
-.arena-pressure-ribbon.level-1 {
+.arena-pressure-bar.level-1 {
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(194, 65, 12, 0.92),
-    rgba(194, 65, 12, 0.92) 8px,
-    rgba(234, 88, 12, 0.92) 8px,
-    rgba(234, 88, 12, 0.92) 16px
+    #c2410c,
+    #c2410c 7px,
+    #fb923c 7px,
+    #fb923c 14px
   );
 }
 
-.arena-pressure-ribbon.level-2 {
+.arena-pressure-bar.level-2 {
+  height: 6px;
   background-image: repeating-linear-gradient(
     -45deg,
-    rgba(153, 27, 27, 0.95),
-    rgba(153, 27, 27, 0.95) 8px,
-    rgba(220, 38, 38, 0.95) 8px,
-    rgba(220, 38, 38, 0.95) 16px
+    #991b1b,
+    #991b1b 7px,
+    #ef4444 7px,
+    #ef4444 14px
   );
-  animation-duration: 0.85s;
+  animation-duration: 0.8s;
 }
 
-.arena-pressure-ribbon.level-3 {
-  color: #fef08a;
-  border: 1px solid rgba(250, 204, 21, 0.8);
+.arena-pressure-bar.level-3 {
+  height: 7px;
   background-image: repeating-linear-gradient(
     -45deg,
-    #7f1d1d,
-    #7f1d1d 8px,
-    #dc2626 8px,
-    #dc2626 16px
+    #dc2626,
+    #dc2626 7px,
+    #facc15 7px,
+    #facc15 14px
   );
-  animation-duration: 0.55s;
+  animation-duration: 0.5s;
 }
 
 .arena-player-card.is-pressure-card-1 {

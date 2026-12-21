@@ -150,17 +150,16 @@ export function LiveStreakTower({
           })}
         </div>
 
-        {/* リーチ／ラスト1問／クリア時の上部オーラ */}
+        {/* ラスト1問／クリア時の上部アイコンバッジ（文字最小） */}
         {!isCleared && !collapseEvent && pressureLevel === 3 && (
           <div className="arena-reach-beacon is-final-one" aria-hidden="true">
             <Skull size={14} />
-            <span>落とすな!!</span>
+            <span>ラスト1</span>
           </div>
         )}
-        {!isCleared && !collapseEvent && pressureLevel !== 3 && (isReach || pressureLevel >= 1) && (
+        {!isCleared && !collapseEvent && pressureLevel === 2 && (
           <div className="arena-reach-beacon" aria-hidden="true">
             <Flame size={14} />
-            <span className="font-en">{pressureLevel >= 2 ? "REACH!!" : "DANGER"}</span>
           </div>
         )}
 
@@ -232,7 +231,7 @@ export function LiveStreakTower({
                 transition={{ duration: 0.7, delay: 0.35, ease: "easeOut" }}
               />
 
-              {/* 中央クラッシュスタンプ */}
+              {/* 中央クラッシュスタンプ（数字＋アイコンだけの超シンプル煽り） */}
               <motion.div
                 className={`arena-crash-stamp${collapseEvent.lostCount >= 10 ? " is-legend-crash" : ""}`}
                 initial={{ scale: 1.85, rotate: -10, opacity: 0 }}
@@ -240,24 +239,20 @@ export function LiveStreakTower({
                 exit={{ scale: 0.85, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 460, damping: 20 }}
               >
-                <span className="arena-crash-kicker font-en">
+                <span className="arena-crash-kicker">
                   {collapseEvent.lostCount >= 15
-                    ? "💀 悲 報 💀"
+                    ? "💀 悲報"
                     : collapseEvent.lostCount >= 10
-                      ? "😱 大 崩 壊 !!"
-                      : "CRASH!!"}
+                      ? "😱 全壊"
+                      : "💥"}
                 </span>
                 <strong className="arena-crash-num font-mono">
-                  {collapseEvent.lostCount}
-                  {collapseEvent.isVocabCombo ? " COMBO" : "連続"} → 0
+                  {collapseEvent.lostCount} → 0
                 </strong>
-                {collapseEvent.tauntTag && (
-                  <span className="arena-crash-taunt">{collapseEvent.tauntTag}</span>
-                )}
                 {collapseEvent.isVocabCombo && (
                   <span className="arena-crash-sub">
                     <RotateCcw size={11} />
-                    <span>リベンジ行き</span>
+                    <span>リベンジ</span>
                   </span>
                 )}
               </motion.div>

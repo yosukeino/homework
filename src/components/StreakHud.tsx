@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ArrowLeft, Flame, Skull, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { playSoundEffect } from "@/lib/sound";
 
 interface StageTheme {
@@ -10,7 +10,6 @@ interface StageTheme {
   name: string;
   color: string;
   soft: string;
-  msg: string;
 }
 
 const STAGE_THEMES: Record<1 | 2 | 3 | 4, StageTheme> = {
@@ -19,35 +18,31 @@ const STAGE_THEMES: Record<1 | 2 | 3 | 4, StageTheme> = {
     name: "STAGE 1",
     color: "#0284c7",
     soft: "rgba(2, 132, 199, 0.14)",
-    msg: "ウォームアップ！いいスタート",
   },
   2: {
     id: 2,
     name: "STAGE 2",
     color: "#059669",
     soft: "rgba(5, 150, 105, 0.14)",
-    msg: "リズムに乗ってきた！折り返しへ",
   },
   3: {
     id: 3,
     name: "STAGE 3",
     color: "#ea580c",
     soft: "rgba(234, 88, 12, 0.15)",
-    msg: "後半戦ヒートアップ！油断するな",
   },
   4: {
     id: 4,
-    name: "DANGER ZONE",
+    name: "FINAL",
     color: "#dc2626",
     soft: "rgba(220, 38, 38, 0.16)",
-    msg: "ここから1ミスで全部ゼロ!!",
   },
 };
 
 function getStageId(streak: number, target: number): 1 | 2 | 3 | 4 {
-  const q1 = Math.ceil(target * 0.25); // 5 (or 3)
-  const q2 = Math.ceil(target * 0.5); // 10 (or 5)
-  const q3 = Math.floor(target * 0.75); // 15 (or 7)
+  const q1 = Math.ceil(target * 0.25);
+  const q2 = Math.ceil(target * 0.5);
+  const q3 = Math.floor(target * 0.75);
   if (streak >= q3) return 4;
   if (streak > q2) return 3;
   if (streak > q1) return 2;
@@ -66,84 +61,20 @@ function getPressureLevel(streak: number, target: number): 0 | 1 | 2 | 3 {
   return 0;
 }
 
-function getPressureTauntText(streak: number, target: number): string {
-  const remaining = target - streak;
-  if (remaining === 1) {
-    return "💀 泣いても笑ってもラスト1問!! ここで外したら伝説になるぞ!!";
-  }
-  if (remaining === 2) {
-    return `🚨 あと2問!! 心臓バクバク!? ${streak}連続が吹き飛ぶまであと1ミス…`;
-  }
-  if (remaining === 3) {
-    return `🔥 あと3問!! 手が震えてきた…？ 絶対ここでミスるな!!`;
-  }
-  if (remaining === 4) {
-    return `⚠️ あと4問！ ここで落としたらめちゃくちゃ悔しいやつ!!`;
-  }
-  return `⚠️ ${streak}連続突破！ ここから1ミスで全部ゼロ… プレッシャーに勝てるか!?`;
-}
-
-function pickFailTaunt(
+function pickFailStamp(
   lost: number,
-  target: number,
-  seq: number
-): { tier: "legend" | "massive" | "mid" | "early"; badge: string; title: string; line: string } {
-  const remaining = Math.max(1, target - lost);
-
+  target: number
+): { tier: "legend" | "massive" | "mid" | "early"; badge: string } {
   if (lost >= Math.floor(target * 0.75)) {
-    const lines = [
-      `あと${remaining}問だったのに… 嘘でしょ!? 天国から0問目へようこそ！`,
-      `プレッシャーに飲まれたか!? ${lost}問分の努力、ただいま完全消滅!!`,
-      `これぞ歴史的大崩壊!! もう1回やり直すしかない!!`,
-      `手が滑った？それともビビった？ さあ1問目からリベンジだ！`,
-    ];
-    return {
-      tier: "legend",
-      badge: "💀 悲 報 💀",
-      title: `${lost}連続 → 0`,
-      line: lines[seq % lines.length],
-    };
+    return { tier: "legend", badge: "💀 悲報" };
   }
-
   if (lost >= Math.ceil(target * 0.5)) {
-    const lines = [
-      `せっかくの${lost}連続が一瞬で水の泡!! 油断したな!?`,
-      `うわぁぁぁ!! 今のは一番やっちゃいけないミス!!`,
-      `はい、1問目からやり直し〜！ 気持ち切り替えていこう！`,
-    ];
-    return {
-      tier: "massive",
-      badge: "😱 痛恨の大崩壊!!",
-      title: `${lost}連続が消滅…`,
-      line: lines[seq % lines.length],
-    };
+    return { tier: "massive", badge: "😱 全壊" };
   }
-
   if (lost >= 5) {
-    const lines = [
-      `いい調子だったのに〜！ ${lost}問分がゼロへ逆戻り！`,
-      `おっと足元すくわれた！ 油断大敵だぞ〜！`,
-      `そこまで積んでゼロ！ さあ倍返しで取り返そう！`,
-    ];
-    return {
-      tier: "mid",
-      badge: "💥 ゼロへ逆戻り！",
-      title: `${lost}連続 ストップ`,
-      line: lines[seq % lines.length],
-    };
+    return { tier: "mid", badge: "💥 崩壊" };
   }
-
-  const earlyLines = [
-    `おっと、まだ${lost}問目！ 今のうちに転んでおこう！`,
-    `えっ、もう!? ウォーミングアップ終了、さあ本番だ！`,
-    `出鼻をくじかれた！ 切り替えてここから連勝しよう！`,
-  ];
-  return {
-    tier: "early",
-    badge: "リセット！",
-    title: `${lost}連続ストップ`,
-    line: earlyLines[seq % earlyLines.length],
-  };
+  return { tier: "early", badge: "RESET" };
 }
 
 interface BurstEffect {
@@ -160,8 +91,6 @@ interface FailTauntState {
   lost: number;
   tier: "legend" | "massive" | "mid" | "early";
   badge: string;
-  title: string;
-  line: string;
 }
 
 interface StreakHudProps {
@@ -213,7 +142,7 @@ export function StreakHud({
   const [burst, setBurst] = useState<BurstEffect | null>(null);
   const [shakeKey, setShakeKey] = useState<number>(0);
   const [failTaunt, setFailTaunt] = useState<FailTauntState | null>(null);
-  const [lastFailLine, setLastFailLine] = useState<string>("");
+  const [lastLostCount, setLastLostCount] = useState<number>(0);
 
   // 終盤プレッシャー時の心臓鼓動音（17問目〜・回答待ち中のみ）
   useEffect(() => {
@@ -251,11 +180,9 @@ export function StreakHud({
         streak >= targetStreak
           ? "CLEAR!"
           : streak === targetStreak - 1
-            ? "FINAL 1!!"
+            ? "あと1!"
             : stageUp
-              ? nextStageId === 4
-                ? "DANGER!!"
-                : "STAGE UP!"
+              ? "UP!"
               : "+1";
 
       burstSeqRef.current += 1;
@@ -281,25 +208,24 @@ export function StreakHud({
       setShakeKey((k) => k + 1);
 
       const lost = Math.max(prevStreak, 0);
-      failSeqRef.current += 1;
-      const seq = failSeqRef.current;
-      const picked = pickFailTaunt(lost, targetStreak, seq);
-      setLastFailLine(picked.line);
+      setLastLostCount(lost);
 
       if (lost >= 3) {
-        const nextFail: FailTauntState = {
+        failSeqRef.current += 1;
+        const seq = failSeqRef.current;
+        const picked = pickFailStamp(lost, targetStreak);
+        setFailTaunt({
           id: seq,
           lost,
           ...picked,
-        };
-        setFailTaunt(nextFail);
+        });
 
-        // 5連続以上の崩壊時は煽りトロンボーン＆崩壊SEを発動！
+        // 5連続以上の崩壊時はサッド・トロンボーン＆崩壊SEを発動
         if (lost >= 5 && soundEnabled) {
           playSoundEffect("failTaunt", true, lost);
         }
 
-        const durationMs = picked.tier === "legend" ? 2600 : picked.tier === "massive" ? 2300 : 1850;
+        const durationMs = picked.tier === "legend" ? 2100 : 1650;
         const timer = window.setTimeout(() => {
           setFailTaunt((cur) => (cur && cur.id === seq ? null : cur));
         }, durationMs);
@@ -308,26 +234,30 @@ export function StreakHud({
     }
   }, [streak, missCount, targetStreak, soundEnabled]);
 
-  let progressMsg = `${targetStreak}問連続正解を目指そう！`;
+  let progressMsg = "";
   if (streak >= targetStreak) {
-    progressMsg = `${targetStreak}問連続達成！プレッシャー完全制覇！！`;
+    progressMsg = "CLEAR!!";
+  } else if (pressureLevel === 3) {
+    progressMsg = "ラスト1問!!";
   } else if (pressureLevel >= 1) {
-    progressMsg = getPressureTauntText(streak, targetStreak);
+    progressMsg = `あと ${remaining} 問`;
   } else if (streak > 0) {
-    progressMsg = `${stage.msg}（残り ${remaining} 問）`;
+    progressMsg = `残り ${remaining} 問`;
   } else if (missCount > 0) {
-    progressMsg = lastFailLine || "リセット！気持ちを切り替えて1問目から";
+    progressMsg = lastLostCount >= 5 ? `${lastLostCount} → 0` : "1問目から";
+  } else {
+    progressMsg = `${targetStreak}連続でクリア`;
   }
 
   const badgeText =
     streak === 0
       ? "READY"
       : streak >= targetStreak
-        ? "CLEAR!!"
+        ? "CLEAR"
         : pressureLevel === 3
-          ? "FINAL 1!!"
+          ? "💀 ラスト1"
           : pressureLevel === 2
-            ? `あと${remaining}問!!`
+            ? `🔥 あと${remaining}`
             : stage.name;
 
   const q1 = Math.ceil(targetStreak * 0.25);
@@ -336,7 +266,7 @@ export function StreakHud({
 
   return (
     <header className="play-header">
-      {/* 終盤プレッシャー：画面四隅の赤脈動ビネット（操作を一切ブロックしない） */}
+      {/* 終盤プレッシャー：画面四隅の赤脈動ビネット（文字なしで圧を伝える） */}
       {pressureLevel >= 1 && (
         <div
           className={`pressure-vignette level-${pressureLevel}`}
@@ -344,7 +274,7 @@ export function StreakHud({
         />
       )}
 
-      {/* 大崩壊時の画面赤フラッシュ＆煽りスタンプ（操作ブロックなし） */}
+      {/* 大崩壊時の最小テキスト・超巨大スタンプ（操作ブロックなし） */}
       <AnimatePresence>
         {failTaunt && (
           <motion.div
@@ -353,19 +283,20 @@ export function StreakHud({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             aria-live="assertive"
           >
             <motion.div
               className={`player-taunt-card tier-${failTaunt.tier}`}
-              initial={{ scale: 1.45, rotate: -6, y: -14 }}
+              initial={{ scale: 1.5, rotate: -6, y: -14 }}
               animate={{ scale: 1, rotate: -2, y: 0 }}
-              exit={{ scale: 0.88, y: -16, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 420, damping: 22 }}
+              exit={{ scale: 0.88, y: -14, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 440, damping: 22 }}
             >
               <span className="player-taunt-badge">{failTaunt.badge}</span>
-              <strong className="player-taunt-title font-mono">{failTaunt.title}</strong>
-              <p className="player-taunt-line">{failTaunt.line}</p>
+              <strong className="player-taunt-title font-mono">
+                {failTaunt.lost} → 0
+              </strong>
             </motion.div>
           </motion.div>
         )}
@@ -407,9 +338,7 @@ export function StreakHud({
             }}
             aria-live="polite"
           >
-            <span className="streak-readout-label font-mono">
-              {pressureLevel === 3 ? "FINAL" : "STREAK"}
-            </span>
+            <span className="streak-readout-label font-mono">STREAK</span>
             <span style={{ display: "inline-flex", overflow: "hidden", height: "23px" }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -437,26 +366,12 @@ export function StreakHud({
           isReach ? " sg-reach-glow" : ""
         }${pressureLevel >= 1 ? ` sg-pressure-${pressureLevel}` : ""}`}
       >
-        {/* 終盤プレッシャー警戒ハザード帯（15問目〜） */}
+        {/* 終盤プレッシャー：文字なしの動く警戒ストライプバー */}
         {pressureLevel >= 1 && (
-          <div className={`sg-hazard-strip level-${pressureLevel}`}>
-            <span className="sg-hazard-icon" aria-hidden="true">
-              {pressureLevel === 3 ? (
-                <Skull size={13} />
-              ) : pressureLevel === 2 ? (
-                <Flame size={13} />
-              ) : (
-                <AlertTriangle size={13} />
-              )}
-            </span>
-            <span className="sg-hazard-label font-en">
-              {pressureLevel === 3
-                ? "WARNING // 1 MISS = ZERO // FINAL QUESTION"
-                : pressureLevel === 2
-                  ? `EXTREME PRESSURE // あと ${remaining} 問でクリア`
-                  : `DANGER ZONE // ミス1回で ${streak} 連続が消滅`}
-            </span>
-          </div>
+          <div
+            className={`sg-hazard-bar level-${pressureLevel}`}
+            aria-hidden="true"
+          />
         )}
 
         <div className="sg-top-row">
@@ -472,7 +387,7 @@ export function StreakHud({
             </span>
             <span
               className={`sg-status-msg${isReach || pressureLevel >= 2 ? " is-reach" : ""}${
-                streak === 0 && missCount > 0 ? " is-taunt-msg" : ""
+                streak === 0 && missCount > 0 ? " is-taunt-msg font-mono" : ""
               }`}
             >
               {progressMsg}
@@ -480,7 +395,7 @@ export function StreakHud({
           </div>
 
           <span className="sg-mini-stats font-mono">
-            解答 {totalAnswered} / ミス {missCount}
+            {totalAnswered}問 / ミス{missCount}
           </span>
         </div>
 
@@ -523,7 +438,7 @@ export function StreakHud({
                     initial={{ y: 0, x: 0, rotate: 0, opacity: 1 }}
                     animate={{
                       y: [0, -8, 86 + (idx % 4) * 14],
-                      x: ((idx % 2 === 0 ? -1 : 1) * (10 + (idx % 5) * 5)),
+                      x: (idx % 2 === 0 ? -1 : 1) * (10 + (idx % 5) * 5),
                       rotate: (idx % 2 === 0 ? -1 : 1) * (95 + (idx % 4) * 45),
                       opacity: [1, 1, 0],
                     }}
@@ -569,7 +484,7 @@ export function StreakHud({
             <span className={streak >= q2 ? "is-passed" : undefined}>{q2}</span>
           </div>
           <div className="sg-tick-col">
-            <span className={streak >= q3 ? "is-passed" : undefined}>{q3} 🔥</span>
+            <span className={streak >= q3 ? "is-passed" : undefined}>{q3}</span>
           </div>
           <div className="sg-tick-col">
             <span className={streak >= targetStreak ? "is-passed" : undefined}>
