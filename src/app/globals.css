@@ -9520,3 +9520,182 @@ button:disabled {
   font-size: 16px;
   font-weight: 800;
 }
+
+
+/* ==========================================================================
+   QR Code Share Modal (Portal Top Header)
+   ========================================================================== */
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.qr-modal-dialog {
+  width: 100%;
+  max-width: 390px;
+  border-radius: 20px;
+  padding: 20px 22px 22px;
+  background: #ffffff;
+  border: 1.5px solid var(--line-strong);
+  box-shadow: 0 28px 70px -18px rgba(15, 23, 42, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.qr-modal-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qr-modal-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qr-modal-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.qr-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.qr-modal-close:hover {
+  background: var(--paper-tinted);
+  color: var(--ink);
+}
+
+.qr-target-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--paper-tinted);
+  border: 1px solid var(--line);
+}
+
+.qr-target-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.qr-target-tab.is-active {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.qr-frame {
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-image {
+  display: block;
+  width: 272px;
+  height: 272px;
+  max-width: 68vw;
+  max-height: 68vw;
+  border-radius: 6px;
+}
+
+.qr-skeleton {
+  width: 272px;
+  height: 272px;
+  max-width: 68vw;
+  max-height: 68vw;
+  border-radius: 8px;
+  background: var(--paper-subtle);
+}
+
+.qr-url-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 11px;
+  border-radius: 10px;
+  background: var(--paper-subtle);
+  border: 1px solid var(--line);
+}
+
+.qr-url-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qr-copy-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line-strong);
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qr-copy-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.qr-copy-btn.is-copied {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #ffffff;
+}

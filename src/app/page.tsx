@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Radio, Trophy } from "lucide-react";
 import { InoclassLogoMark } from "@/components/InoclassLogoMark";
 import { PortalCatalog } from "@/components/PortalCatalog";
+import { PortalQrShareButton } from "@/components/PortalQrShareButton";
 import { PortalHeaderAccountLink } from "@/components/PortalStudentBar";
 import { GRADE_SECTIONS, HOMEWORK_UNITS } from "@/lib/units";
 
@@ -19,6 +20,7 @@ export default function PortalHomePage() {
 
         <div className="inoclass-topbar-actions">
           <PortalHeaderAccountLink />
+          <PortalQrShareButton />
           <Link
             href="/live"
             prefetch={false}
