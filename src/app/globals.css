@@ -9268,3 +9268,255 @@ button:disabled {
   font-weight: 800;
   white-space: nowrap;
 }
+
+
+/* ==========================================================================
+   LIVE STADIUM — Latest Missed Question Panel & Card Mini-Miss Pill
+   ========================================================================== */
+.arena-card-lastmiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  background: rgba(127, 29, 29, 0.24);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.arena-card-lastmiss:hover,
+.arena-card-lastmiss.is-focused {
+  border-color: rgba(248, 113, 113, 0.72);
+  background: rgba(127, 29, 29, 0.42);
+}
+
+.arena-card-lastmiss-wrong {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #fca5a5;
+  text-decoration: line-through;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44%;
+}
+
+.arena-card-lastmiss-arrow {
+  color: #94a3b8;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.arena-card-lastmiss-ans {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #6ee7b7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 48%;
+}
+
+/* 下部：直前に間違った問題パネル */
+.arena-miss-panel {
+  border-radius: 14px;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, rgba(69, 10, 10, 0.42) 0%, rgba(15, 23, 42, 0.88) 45%);
+  border: 1.5px solid rgba(248, 113, 113, 0.42);
+  box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.arena-miss-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.arena-miss-panel-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arena-miss-badge {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.arena-miss-student {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.arena-miss-cat {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.arena-miss-lost {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.arena-miss-clock {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.arena-miss-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.arena-miss-tab {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.6);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arena-miss-tab.is-active {
+  background: #fca5a5;
+  border-color: #fecaca;
+  color: #450a0a;
+}
+
+.arena-miss-panel-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.arena-miss-main {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.arena-miss-sentence,
+.arena-miss-dialogue {
+  font-family: var(--font-en), var(--font-ja), sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #f8fafc;
+}
+
+.arena-miss-dialogue {
+  font-size: 16.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arena-miss-speaker {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.arena-miss-blank {
+  display: inline-block;
+  margin: 0 3px;
+  padding: 1px 10px;
+  border-radius: 7px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1.5px solid rgba(52, 211, 153, 0.72);
+  color: #6ee7b7;
+  font-weight: 800;
+}
+
+.arena-miss-meta-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.arena-miss-ja {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.arena-miss-exp {
+  color: #94a3b8;
+}
+
+.arena-miss-compare {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.arena-miss-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.arena-miss-pill.is-wrong {
+  background: rgba(220, 38, 38, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.arena-miss-pill.is-correct {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.6);
+  color: #a7f3d0;
+}
+
+.arena-miss-pill-label {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.arena-miss-pill strong {
+  font-size: 16px;
+  font-weight: 800;
+}

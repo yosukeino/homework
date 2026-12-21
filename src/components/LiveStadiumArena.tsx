@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
+  Check,
   Crown,
   Eye,
   EyeOff,
@@ -25,7 +26,7 @@ import {
   Zap,
 } from "lucide-react";
 import { playSoundEffect } from "@/lib/sound";
-import type { LiveSessionRecord } from "@/types/live";
+import type { LiveMissRecord, LiveQuestionSnapshot, LiveSessionRecord } from "@/types/live";
 import { LiveStreakTower, type TowerCollapseEvent } from "./LiveStreakTower";
 
 interface LiveStadiumArenaProps {
@@ -203,6 +204,86 @@ function rankSessions(list: LiveSessionRecord[]): RankedPlayer[] {
   }));
 }
 
+function formatMissClock(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function ArenaMissSentence({ question }: { question: LiveQuestionSnapshot }) {
+  const blank = <span className="arena-miss-blank">{question.answer}</span>;
+  const isDialogue = Boolean(
+    question.speaker || question.dialogueBefore || question.dialogueAfter
+  );
+
+  if (isDialogue) {
+    return (
+      <div className="arena-miss-dialogue">
+        {question.dialogueBefore && (
+          <div>
+            <span className="arena-miss-speaker font-mono">
+              {question.dialogueBefore.speaker}:
+            </span>{" "}
+            {question.dialogueBefore.text}
+          </div>
+        )}
+        <div>
+          {question.speaker && (
+            <>
+              <span className="arena-miss-speaker font-mono">{question.speaker}:</span>{" "}
+            </>
+          )}
+          {question.before}
+          {blank}
+          {question.after}
+        </div>
+        {question.dialogueAfter && (
+          <div>
+            <span className="arena-miss-speaker font-mono">
+              {question.dialogueAfter.speaker}:
+            </span>{" "}
+            {question.dialogueAfter.text}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="arena-miss-sentence">
+      {question.before}
+      {blank}
+      {question.after}
+    </div>
+  );
+}
+
+const DEMO_SAMPLE_MISSES: LiveQuestionSnapshot[] = [
+  {
+    id: 101,
+    category: "時・月",
+    badgeTone: "blue",
+    before: "We go to Okinawa ",
+    after: " August.",
+    answer: "in",
+    ja: "私たちは8月に沖縄へ行きます。",
+    choices: ["in", "on", "at", "for"],
+    explanation: "「月（August）」の前には枠を表す in を使います。",
+  },
+  {
+    id: 102,
+    category: "定番表現",
+    badgeTone: "emerald",
+    before: "Ken is good ",
+    after: " playing soccer.",
+    answer: "at",
+    ja: "ケンはサッカーをするのが得意です。",
+    choices: ["at", "in", "on", "with"],
+    explanation: "「〜が得意だ」は be good at 〜 の定番フレーズです。",
+  },
+];
+
 /**
  * 授業前の動作確認・デモ演出用 擬似バトルフレーム生成
  */
@@ -220,43 +301,52 @@ function makeDemoFrame(
   }>
 ): LiveSessionRecord[] {
   const nowIso = new Date().toISOString();
-  return players.map((p, idx) => ({
-    sessionId: `demo-${p.id}`,
-    unitSlug: "prepositions",
-    unitName: "中1英語・前置詞ドリル（デモバトル）",
-    studentName: p.name,
-    status: p.status,
-    streak: p.streak,
-    bestStreak: p.best,
-    targetStreak: 20,
-    totalAnswered: p.total,
-    missCount: p.miss,
-    startedAtIso: new Date(baseTimeMs - idx * 3000).toISOString(),
-    updatedAtIso: nowIso,
-    currentQuestion: null,
-    lastEvent:
-      p.lost && p.lost > 0
-        ? {
-            isCorrect: false,
-            selectedWord: "on",
-            lostStreak: p.lost,
-            answeredAtIso: nowIso,
-            questionNumber: p.total,
-            question: {
-              id: 1,
-              category: "時・場所",
-              badgeTone: "blue",
-              before: "",
-              after: "",
-              answer: "in",
-              ja: "",
-              choices: [],
-              explanation: "",
+  return players.map((p, idx) => {
+    const sampleQ = DEMO_SAMPLE_MISSES[idx % DEMO_SAMPLE_MISSES.length];
+    const wrongPick = sampleQ.choices.find((c) => c !== sampleQ.answer) || "on";
+    const missHistory: LiveMissRecord[] =
+      p.miss > 0
+        ? [
+            {
+              questionNumber: p.total,
+              selectedWord: wrongPick,
+              lostStreak: p.lost ?? 0,
+              missedAtIso: new Date(
+                p.lost && p.lost > 0 ? Date.now() : baseTimeMs + 15000 + idx * 1000
+              ).toISOString(),
+              question: sampleQ,
             },
-          }
-        : null,
-    missHistory: [],
-  }));
+          ]
+        : [];
+
+    return {
+      sessionId: `demo-${p.id}`,
+      unitSlug: "prepositions",
+      unitName: "中1英語・前置詞ドリル（デモバトル）",
+      studentName: p.name,
+      status: p.status,
+      streak: p.streak,
+      bestStreak: p.best,
+      targetStreak: 20,
+      totalAnswered: p.total,
+      missCount: p.miss,
+      startedAtIso: new Date(baseTimeMs - idx * 3000).toISOString(),
+      updatedAtIso: nowIso,
+      currentQuestion: null,
+      lastEvent:
+        p.lost && p.lost > 0
+          ? {
+              isCorrect: false,
+              selectedWord: wrongPick,
+              lostStreak: p.lost,
+              answeredAtIso: nowIso,
+              questionNumber: p.total,
+              question: sampleQ,
+            }
+          : null,
+      missHistory,
+    };
+  });
 }
 
 const CONFETTI_PIECES = Array.from({ length: 28 }).map((_, i) => ({
@@ -297,6 +387,7 @@ export function LiveStadiumArena({
   const [showConfetti, setShowConfetti] = useState(false);
   const [stadiumFlash, setStadiumFlash] = useState<"none" | "mid" | "massive">("none");
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
+  const [focusedMissSessionId, setFocusedMissSessionId] = useState<string | null>(null);
   const tauntSeedRef = useRef(0);
   const flashTimerRef = useRef<number | null>(null);
 
@@ -407,6 +498,38 @@ export function LiveStadiumArena({
   }, [activeSessions, effectiveFilter]);
 
   const rankedPlayers = useMemo(() => rankSessions(filteredSessions), [filteredSessions]);
+
+  // 表示中メンバーの「直前に間違った問題」一覧（新しいミス順）
+  const recentMissItems = useMemo(() => {
+    const items: Array<{
+      sessionId: string;
+      studentName: string;
+      unitName: string;
+      miss: LiveMissRecord;
+    }> = [];
+    for (const p of rankedPlayers) {
+      const latest = p.session.missHistory[0];
+      if (latest && latest.question) {
+        items.push({
+          sessionId: p.session.sessionId,
+          studentName: p.session.studentName,
+          unitName: p.session.unitName,
+          miss: latest,
+        });
+      }
+    }
+    items.sort((a, b) => b.miss.missedAtIso.localeCompare(a.miss.missedAtIso));
+    return items;
+  }, [rankedPlayers]);
+
+  const activeMissItem = useMemo(() => {
+    if (recentMissItems.length === 0) return null;
+    if (focusedMissSessionId) {
+      const found = recentMissItems.find((m) => m.sessionId === focusedMissSessionId);
+      if (found) return found;
+    }
+    return recentMissItems[0];
+  }, [recentMissItems, focusedMissSessionId]);
 
   const pushTicker = useCallback((kind: TickerEntry["kind"], text: string) => {
     const entry: TickerEntry = {
@@ -534,6 +657,9 @@ export function LiveStadiumArena({
           p.isVocab && prev.towerValue > 0 && p.towerValue === 0 && s.status === "wrong";
 
         if (missIncreased || streakDropped || vocabComboDropped) {
+          // 新しいミスが発生したら「直前のミス」パネルをその生徒に自動フォーカス
+          setFocusedMissSessionId(s.sessionId);
+
           const lostCount = Math.max(
             s.lastEvent?.lostStreak ?? 0,
             prev.towerValue,
@@ -1154,11 +1280,103 @@ export function LiveStadiumArena({
                       {formatShortElapsed(s.startedAtIso, s.updatedAtIso, s.status, nowMs)}
                     </span>
                   </div>
+
+                  {/* カード内ミニ直前ミス（クリックで下の直前ミス詳細へ切替） */}
+                  {s.missHistory[0] && (
+                    <button
+                      type="button"
+                      className={`arena-card-lastmiss${
+                        activeMissItem?.sessionId === s.sessionId ? " is-focused" : ""
+                      }`}
+                      onClick={() => setFocusedMissSessionId(s.sessionId)}
+                      title="直前に間違った問題を表示"
+                    >
+                      <span className="arena-card-lastmiss-wrong font-en">
+                        <X size={11} strokeWidth={3} />
+                        {s.missHistory[0].selectedWord}
+                      </span>
+                      <span className="arena-card-lastmiss-arrow">→</span>
+                      <span className="arena-card-lastmiss-ans font-en">
+                        <Check size={11} strokeWidth={3} />
+                        {s.missHistory[0].question.answer}
+                      </span>
+                    </button>
+                  )}
                 </motion.article>
               );
             })}
           </div>
         </LayoutGroup>
+      )}
+
+      {/* 直前に間違った問題パネル（クラス全員で即復習・ネタバレなし） */}
+      {activeMissItem && (
+        <section className="arena-miss-panel" aria-live="polite">
+          <div className="arena-miss-panel-head">
+            <div className="arena-miss-panel-title">
+              <span className="arena-miss-badge">直前のミス</span>
+              <strong className="arena-miss-student">{activeMissItem.studentName}</strong>
+              <span className="arena-miss-cat">{activeMissItem.miss.question.category}</span>
+              {activeMissItem.miss.lostStreak >= 3 && (
+                <span className="arena-miss-lost font-mono">
+                  {activeMissItem.miss.lostStreak} → 0
+                </span>
+              )}
+              <span className="arena-miss-clock font-mono">
+                {formatMissClock(activeMissItem.miss.missedAtIso)}
+              </span>
+            </div>
+
+            {recentMissItems.length > 1 && (
+              <div className="arena-miss-tabs" role="tablist" aria-label="直前ミスの生徒切替">
+                {recentMissItems.slice(0, 6).map((item) => {
+                  const isCurrent = item.sessionId === activeMissItem.sessionId;
+                  return (
+                    <button
+                      key={item.sessionId}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      className={`arena-miss-tab${isCurrent ? " is-active" : ""}`}
+                      onClick={() => setFocusedMissSessionId(item.sessionId)}
+                    >
+                      {item.studentName}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="arena-miss-panel-body">
+            <div className="arena-miss-main">
+              <ArenaMissSentence question={activeMissItem.miss.question} />
+              <div className="arena-miss-meta-lines">
+                {activeMissItem.miss.question.ja && (
+                  <span className="arena-miss-ja">{activeMissItem.miss.question.ja}</span>
+                )}
+                {activeMissItem.miss.question.explanation && (
+                  <span className="arena-miss-exp">
+                    {activeMissItem.miss.question.explanation}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="arena-miss-compare">
+              <div className="arena-miss-pill is-wrong">
+                <X size={14} strokeWidth={3} />
+                <span className="arena-miss-pill-label">解答</span>
+                <strong className="font-en">{activeMissItem.miss.selectedWord}</strong>
+              </div>
+              <div className="arena-miss-pill is-correct">
+                <Check size={14} strokeWidth={3} />
+                <span className="arena-miss-pill-label">正解</span>
+                <strong className="font-en">{activeMissItem.miss.question.answer}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* 下部スポーツ中継風・実況ニュースティッカー */}
