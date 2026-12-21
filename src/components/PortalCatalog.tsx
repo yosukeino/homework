@@ -19,6 +19,7 @@ import {
   Flame,
   GitCompare,
   Headphones,
+  HelpCircle,
   KeyRound,
   LayoutGrid,
   Puzzle,
@@ -163,6 +164,8 @@ function renderUnitIcon(iconKey: UnitIconKey) {
       return <Users size={21} strokeWidth={2.2} />;
     case "prepositions":
       return <Compass size={21} strokeWidth={2.2} />;
+    case "wh-questions":
+      return <HelpCircle size={21} strokeWidth={2.2} />;
     case "days-months":
       return <Calendar size={21} strokeWidth={2.2} />;
     case "marathon":

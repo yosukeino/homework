@@ -9699,3 +9699,122 @@ button:disabled {
   background: var(--brand);
   color: #ffffff;
 }
+
+
+/* ==========================================================================
+   Grade 1 Wh-Questions Drill (/drills/wh-questions)
+   ========================================================================== */
+.game-tile-emblem.icon-wh-questions {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.wh-dialogue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--paper-subtle);
+  border: 1.5px solid var(--line);
+}
+
+.wh-dialogue-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.wh-dialogue-row.is-reply {
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.wh-speaker-badge {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wh-speaker-badge.is-b {
+  background: var(--ochre);
+}
+
+.wh-dialogue-en {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.wh-dialogue-reply {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.wh-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.wh-rule-card {
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--paper-subtle);
+}
+
+.wh-rule-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wh-rule-word {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand);
+}
+
+.wh-rule-meaning {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.wh-rule-clue {
+  margin: 4px 0 3px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.wh-rule-ex {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 600px) {
+  .wh-dialogue-en {
+    font-size: 17.5px;
+  }
+
+  .wh-dialogue-reply {
+    font-size: 15px;
+  }
+}

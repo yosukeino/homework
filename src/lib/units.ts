@@ -50,6 +50,7 @@ export type UnitIconKey =
   | "general-verb"
   | "pronouns"
   | "prepositions"
+  | "wh-questions"
   | "days-months"
   | "marathon"
   | "infinitive"
@@ -183,6 +184,26 @@ export const HOMEWORK_UNITS: HomeworkUnitMeta[] = [
     summary:
       "in / on / at / under / to / from / with / by を「穴埋め・図解・ダブル空欄・2文共通」で徹底演習。",
     topics: ["図解イラスト", "ダブル空欄 ①②", "2文共通イメージ"],
+    poolCount: 50,
+    targetStreak: 20,
+  },
+  {
+    slug: "wh-questions",
+    href: "/drills/wh-questions",
+    grade: "中1英語",
+    gradeKeys: ["j1"],
+    category: "grammar",
+    iconKey: "wh-questions",
+    hasAudio: true,
+    unitName: "中1英語・疑問詞（4択30問＋語句整序20問）",
+    shortTitle: "疑問詞ドリル（単体・複合＋語句整序）",
+    cardTitle: "疑問詞",
+    cardTag: "4択＋語句整序",
+    formatTag: "4択＋整序ミックス",
+    formatTone: "tile",
+    summary:
+      "Who / What / Where / When や What time / How many friends などの複合疑問詞を、4択30問＋語句整序20問の計50問で徹底演習。",
+    topics: ["複合疑問詞", "対話4択30問", "語句整序20問"],
     poolCount: 50,
     targetStreak: 20,
   },
