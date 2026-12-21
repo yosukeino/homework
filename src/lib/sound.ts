@@ -47,7 +47,9 @@ export type SoundEffectKind =
   | "crumble"
   | "overtake"
   | "reach"
-  | "stadiumClear";
+  | "stadiumClear"
+  | "heartbeat"
+  | "failTaunt";
 
 function playNoiseHit(startOffset: number, duration: number, freq: number, volume: number) {
   const ctx = getAudioContext();
@@ -139,6 +141,45 @@ export function playSoundEffect(
       playTone(1046.5, 0.28, 0.52, "triangle", 0.17);
       playTone(1318.51, 0.34, 0.48, "triangle", 0.12);
       playTone(1567.98, 0.4, 0.46, "sine", 0.1);
+    } else if (kind === "heartbeat") {
+      // 終盤プレッシャー用の心臓鼓動「ドクン…」
+      const vol = Math.min(0.18, 0.08 + intensity * 0.025);
+      playTone(62, 0.0, 0.11, "sine", vol);
+      playTone(48, 0.04, 0.12, "triangle", vol * 0.55);
+      playTone(74, 0.16, 0.13, "sine", vol * 1.15);
+      playTone(52, 0.19, 0.15, "triangle", vol * 0.6);
+    } else if (kind === "failTaunt") {
+      // 痛恨ミス時の煽りSE：ブロック崩壊音 ＋ バラエティ風「プァ〜プァ〜プァ〜ァァァ…」
+      const hits = Math.min(9, Math.max(4, Math.round(intensity * 0.6)));
+      playNoiseHit(0, 0.13, 880, 0.16);
+      for (let i = 0; i < hits; i++) {
+        const offset = 0.045 + i * 0.052;
+        const pitch = Math.max(95, 380 - i * 32);
+        playTone(pitch, offset, 0.08, "triangle", 0.075);
+        playNoiseHit(offset, 0.06, Math.max(320, 1100 - i * 80), 0.09);
+      }
+      // サッド・トロンボーン降下（B♭3 → A3 → A♭3 → G3 揺れ）
+      const base = 0.18;
+      playTone(233.08, base, 0.24, "sawtooth", 0.075);
+      playTone(220.0, base + 0.26, 0.24, "sawtooth", 0.075);
+      playTone(207.65, base + 0.52, 0.24, "sawtooth", 0.078);
+      // ラスト音はピッチが下がるガックリ感
+      const ctx = getAudioContext();
+      if (ctx) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        const t0 = ctx.currentTime + base + 0.78;
+        osc.frequency.setValueAtTime(196.0, t0);
+        osc.frequency.exponentialRampToValueAtTime(164.81, t0 + 0.58);
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.085, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.64);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.66);
+      }
     }
   } catch {
     // 音声再生不可環境では無視

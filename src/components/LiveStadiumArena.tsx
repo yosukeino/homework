@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
+  AlertTriangle,
   Crown,
   Eye,
   EyeOff,
@@ -14,6 +15,7 @@ import {
   Radio,
   RefreshCw,
   RotateCcw,
+  Skull,
   Sparkles,
   Square,
   Trash2,
@@ -72,7 +74,66 @@ interface RankedPlayer {
   progressPct: number;
   remaining: number;
   isReach: boolean;
+  pressureLevel: 0 | 1 | 2 | 3;
   stageLabel: string | null;
+}
+
+function pickArenaCrashCopy(
+  name: string,
+  lost: number,
+  isVocab: boolean,
+  seed: number
+): { kicker: string; headline: string; subline: string; stampTag: string } {
+  const unitWord = isVocab ? " COMBO" : "連続";
+  if (lost >= 15) {
+    const subs = [
+      "天国から地獄へまっさかさま!! 教室中が叫んだ瞬間!!",
+      "あと少しだったのに… プレッシャーに完全に飲まれたか!?",
+      "これぞ歴史的大崩壊!! ライバル勢、今が一気に逆転するチャンス!!",
+    ];
+    const tags = ["天国から地獄!!", "あと少しだったのに…", "伝説の大崩壊!!"];
+    return {
+      kicker: "💀 LEGENDARY CRASH!! 💀",
+      headline: `💀 悲報！${name} ${lost}${unitWord}が瞬殺でゼロ!!`,
+      subline: subs[seed % subs.length],
+      stampTag: tags[seed % tags.length],
+    };
+  }
+  if (lost >= 10) {
+    const subs = [
+      `積み上げた${lost}問が一瞬でガラガラ崩壊！ はい1問目からやり直し〜！`,
+      "うわぁぁ痛恨のミス!! 後ろのライバル勢、追い抜く大チャンス!!",
+      "油断したな!? せっかくの2ケタ記録がただいま水の泡!!",
+    ];
+    const tags = ["全部水の泡!!", "はい1問目から!!", "痛恨の0リセット!!"];
+    return {
+      kicker: "😱 MASSIVE CRASH!!",
+      headline: `💥 ${name} ${lost}${unitWord}タワー全壊!!`,
+      subline: subs[seed % subs.length],
+      stampTag: tags[seed % tags.length],
+    };
+  }
+  if (lost >= 5) {
+    const subs = [
+      isVocab
+        ? "ミス単語はリベンジ戦へ！ ここから巻き返せるか!?"
+        : "いい調子だったのに〜！ はい1問目からやり直しだ！",
+      "おっと足元すくわれた！ 油断大敵だぞ〜！",
+    ];
+    const tags = ["はい1問目から!!", "うわぁやっちまった!!", "油断大敵!!"];
+    return {
+      kicker: "💥 TOWER CRASH!!",
+      headline: `💥 ${name} ${lost}${unitWord} 崩壊!!`,
+      subline: subs[seed % subs.length],
+      stampTag: tags[seed % tags.length],
+    };
+  }
+  return {
+    kicker: "💥 CRASH!!",
+    headline: `💥 ${name} ${lost}${unitWord} ストップ！`,
+    subline: isVocab ? "リベンジ行き！すぐ取り返そう！" : "足元すくわれた！さあリトライ！",
+    stampTag: "足元すくわれた！",
+  };
 }
 
 function isVocabUnit(slug: string): boolean {
@@ -120,6 +181,18 @@ function rankSessions(list: LiveSessionRecord[]): RankedPlayer[] {
       session.status !== "cleared" &&
       session.streak > 0 &&
       remaining <= (target <= 10 ? 2 : 3);
+
+    let pressureLevel: 0 | 1 | 2 | 3 = 0;
+    if (session.status !== "cleared" && session.streak > 0) {
+      if (remaining === 1) {
+        pressureLevel = 3;
+      } else if (remaining <= (target <= 10 ? 2 : 3)) {
+        pressureLevel = 2;
+      } else if (session.streak >= Math.floor(target * 0.75)) {
+        pressureLevel = 1;
+      }
+    }
+
     const stageLabel = isVocab
       ? session.lastEvent?.stageLabel || session.currentQuestion?.category || null
       : null;
@@ -133,6 +206,7 @@ function rankSessions(list: LiveSessionRecord[]): RankedPlayer[] {
       progressPct,
       remaining,
       isReach,
+      pressureLevel,
       stageLabel,
     };
   });
@@ -259,7 +333,10 @@ export function LiveStadiumArena({
   const [overtakeHighlightId, setOvertakeHighlightId] = useState<string | null>(null);
   const [banner, setBanner] = useState<BroadcastBanner | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [stadiumFlash, setStadiumFlash] = useState<"none" | "mid" | "massive">("none");
   const [ticker, setTicker] = useState<TickerEntry[]>([]);
+  const tauntSeedRef = useRef(0);
+  const flashTimerRef = useRef<number | null>(null);
 
   // 差分検知用リファレンス
   const prevStateRef = useRef<
@@ -271,6 +348,7 @@ export function LiveStadiumArena({
         missCount: number;
         status: LiveSessionRecord["status"];
         isReach: boolean;
+        pressureLevel: 0 | 1 | 2 | 3;
       }
     >
   >(new Map());
@@ -416,6 +494,7 @@ export function LiveStadiumArena({
       if (bannerTimerRef.current) window.clearTimeout(bannerTimerRef.current);
       if (confettiTimerRef.current) window.clearTimeout(confettiTimerRef.current);
       if (overtakeTimerRef.current) window.clearTimeout(overtakeTimerRef.current);
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
     };
   }, []);
 
@@ -438,6 +517,7 @@ export function LiveStadiumArena({
           missCount: p.session.missCount,
           status: p.session.status,
           isReach: p.isReach,
+          pressureLevel: p.pressureLevel,
         });
       }
       prevLeaderIdRef.current = rankedPlayers[0]?.session.sessionId ?? null;
@@ -502,6 +582,13 @@ export function LiveStadiumArena({
             1
           );
           if (lostCount >= 3) {
+            tauntSeedRef.current += 1;
+            const copy = pickArenaCrashCopy(
+              s.studentName,
+              lostCount,
+              p.isVocab,
+              tauntSeedRef.current
+            );
             const collapseId = `${s.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
 
             setCollapseMap((curr) => ({
@@ -510,6 +597,7 @@ export function LiveStadiumArena({
                 id: collapseId,
                 lostCount,
                 isVocabCombo: p.isVocab,
+                tauntTag: copy.stampTag,
               },
             }));
 
@@ -520,53 +608,76 @@ export function LiveStadiumArena({
                 delete next[s.sessionId];
                 return next;
               });
-            }, 1650);
+            }, 2100);
+
+            // 5連続以上崩壊時はスタジアム全体が赤くフラッシュ＆振動！
+            if (lostCount >= 5) {
+              setStadiumFlash(lostCount >= 10 ? "massive" : "mid");
+              if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+              flashTimerRef.current = window.setTimeout(
+                () => setStadiumFlash("none"),
+                lostCount >= 10 ? 900 : 550
+              );
+            }
 
             pushTicker(
               "collapse",
-              p.isVocab
-                ? `💥 ${s.studentName} ${lostCount} COMBO 崩壊！（リベンジ行き）`
-                : `💥 ${s.studentName} ${lostCount}連続タワー崩壊！！`
+              lostCount >= 15
+                ? `💀 悲報！${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"}が瞬殺でゼロ!!（${copy.stampTag}）`
+                : `💥 ${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"}崩壊！（${copy.stampTag}）`
             );
 
             considerBanner(
-              85,
+              lostCount >= 15 ? 95 : 85,
               {
                 kind: "collapse",
-                kicker: lostCount >= 10 ? "MASSIVE CRASH!!" : "TOWER CRASH!!",
-                headline: `💥 ${s.studentName} ${lostCount}${p.isVocab ? " COMBO" : "連続"} 崩壊!!`,
-                subline: p.isVocab
-                  ? "ミス単語はリベンジ戦へ！ここから巻き返せるか！？"
-                  : "積み上げたタワーがガラガラ崩れ落ちた！逆転のチャンス！",
+                kicker: copy.kicker,
+                headline: copy.headline,
+                subline: copy.subline,
               },
-              3100
+              lostCount >= 10 ? 3700 : 3000
             );
 
             if (!playedSound) {
-              playSoundEffect("crumble", soundEnabled, lostCount);
+              playSoundEffect(
+                lostCount >= 10 ? "failTaunt" : "crumble",
+                soundEnabled,
+                lostCount
+              );
               playedSound = true;
             }
           }
         }
 
-        // 3. リーチ突入検知
-        if (!prev.isReach && p.isReach) {
-          pushTicker("reach", `🔥 ${s.studentName} リーチ突入！あと ${p.remaining} 問！`);
-          if (p.remaining <= 2) {
+        // 3. 終盤プレッシャー段階アップ検知（15問目 DANGER / 17問目 緊張MAX / 19問目 ラスト1問!!）
+        if (p.pressureLevel > prev.pressureLevel) {
+          if (p.pressureLevel === 3) {
+            pushTicker("reach", `💀 ${s.studentName} 泣いても笑ってもラスト1問!! ミスるなよ〜!!`);
             considerBanner(
-              60,
+              72,
               {
                 kind: "reach",
-                kicker: "FINAL REACH!!",
-                headline: `🔥 ${s.studentName} あと ${p.remaining} 問！`,
-                subline: "クリア目前！プレッシャーに打ち勝てるか！？",
+                kicker: "💀 FINAL QUESTION — DO OR DIE!!",
+                headline: `🔥 ${s.studentName} あと1問!! 教室全員で注目!!`,
+                subline: "ここで外したら全部ゼロ!! プレッシャーに打ち勝てるか!?",
               },
-              2600
+              3200
             );
-          }
-          if (!playedSound) {
-            playSoundEffect("reach", soundEnabled);
-            playedSound = true;
+            if (!playedSound) {
+              playSoundEffect("reach", soundEnabled);
+              playedSound = true;
+            }
+          } else if (p.pressureLevel === 2) {
+            pushTicker("reach", `🔥 ${s.studentName} あと${p.remaining}問!! 手が震えていないか!?`);
+            if (!playedSound) {
+              playSoundEffect("reach", soundEnabled);
+              playedSound = true;
+            }
+          } else if (p.pressureLevel === 1) {
+            pushTicker(
+              "reach",
+              `⚠️ ${s.studentName} ${s.streak}問突破！ここから1ミスで地獄の0問目…`
+            );
           }
         }
       }
@@ -577,6 +688,7 @@ export function LiveStadiumArena({
         missCount: s.missCount,
         status: s.status,
         isReach: p.isReach,
+        pressureLevel: p.pressureLevel,
       });
     }
 
@@ -741,7 +853,15 @@ export function LiveStadiumArena({
         : " density-compact";
 
   return (
-    <div className={`live-stadium-root${isFullscreen ? " is-fullscreen" : ""}`}>
+    <div
+      className={`live-stadium-root${isFullscreen ? " is-fullscreen" : ""}${
+        stadiumFlash !== "none" ? ` is-stadium-flash-${stadiumFlash}` : ""
+      }`}
+    >
+      {/* 大崩壊時のスタジアム赤衝撃フラッシュ */}
+      {stadiumFlash !== "none" && (
+        <div className={`arena-screen-flash kind-${stadiumFlash}`} aria-hidden="true" />
+      )}
       {/* 紙吹雪パーティクル（クリア達成時） */}
       {showConfetti && (
         <div className="arena-confetti-layer" aria-hidden="true">
@@ -963,10 +1083,33 @@ export function LiveStadiumArena({
                   }}
                   className={`arena-player-card rank-${Math.min(p.rank, 4)}${
                     collapseEvent ? " is-shaking" : ""
-                  }${p.isReach ? " is-reach-card" : ""}${
-                    isCleared ? " is-cleared-card" : ""
-                  }${isOvertakeGlow ? " is-overtake-glow" : ""}`}
+                  }${p.pressureLevel >= 1 && !isCleared ? ` is-pressure-card-${p.pressureLevel}` : ""}${
+                    p.isReach ? " is-reach-card" : ""
+                  }${isCleared ? " is-cleared-card" : ""}${
+                    isOvertakeGlow ? " is-overtake-glow" : ""
+                  }`}
                 >
+                  {/* 終盤プレッシャー警戒リボン（15問目〜） */}
+                  {p.pressureLevel >= 1 && !isCleared && !collapseEvent && (
+                    <div className={`arena-pressure-ribbon level-${p.pressureLevel}`}>
+                      {p.pressureLevel === 3 ? (
+                        <>
+                          <Skull size={12} />
+                          <span>FINAL 1!! 落とすなよ〜!!</span>
+                        </>
+                      ) : p.pressureLevel === 2 ? (
+                        <>
+                          <Flame size={12} />
+                          <span>あと{p.remaining}問!! 震えるな!!</span>
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle size={12} />
+                          <span>DANGER ZONE // 1ミスでゼロ</span>
+                        </>
+                      )}
+                    </div>
+                  )}
                   {/* 上部：順位メダル ＋ 生徒名 ＋ 状態 */}
                   <div className="arena-card-head">
                     <div className="arena-card-identity">
@@ -1033,6 +1176,7 @@ export function LiveStadiumArena({
                     value={p.towerValue}
                     maxBlocks={p.towerMax}
                     isReach={p.isReach}
+                    pressureLevel={p.pressureLevel}
                     isCleared={isCleared}
                     isVocabMode={p.isVocab}
                     collapseEvent={collapseEvent}

@@ -2,18 +2,20 @@
 
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Flame, RotateCcw, Trophy } from "lucide-react";
+import { Flame, RotateCcw, Skull, Trophy } from "lucide-react";
 
 export interface TowerCollapseEvent {
   id: string;
   lostCount: number;
   isVocabCombo?: boolean;
+  tauntTag?: string;
 }
 
 interface LiveStreakTowerProps {
   value: number;
   maxBlocks: number;
   isReach: boolean;
+  pressureLevel?: 0 | 1 | 2 | 3;
   isCleared: boolean;
   isVocabMode?: boolean;
   collapseEvent: TowerCollapseEvent | null;
@@ -40,6 +42,7 @@ export function LiveStreakTower({
   value,
   maxBlocks,
   isReach,
+  pressureLevel = 0,
   isCleared,
   isVocabMode = false,
   collapseEvent,
@@ -96,7 +99,9 @@ export function LiveStreakTower({
 
   return (
     <div
-      className={`arena-tower-wrap ${tierClass}${collapseEvent ? " is-collapsing" : ""}`}
+      className={`arena-tower-wrap ${tierClass}${collapseEvent ? " is-collapsing" : ""}${
+        pressureLevel >= 1 && !isCleared ? ` is-pressure-${pressureLevel}` : ""
+      }`}
       aria-label={isVocabMode ? `コンボ ${value}` : `連続正解 ${value}/${maxBlocks}`}
     >
       {/* 左目盛り */}
@@ -145,11 +150,17 @@ export function LiveStreakTower({
           })}
         </div>
 
-        {/* リーチ／クリア時の上部オーラ */}
-        {isReach && !isCleared && !collapseEvent && (
+        {/* リーチ／ラスト1問／クリア時の上部オーラ */}
+        {!isCleared && !collapseEvent && pressureLevel === 3 && (
+          <div className="arena-reach-beacon is-final-one" aria-hidden="true">
+            <Skull size={14} />
+            <span>落とすな!!</span>
+          </div>
+        )}
+        {!isCleared && !collapseEvent && pressureLevel !== 3 && (isReach || pressureLevel >= 1) && (
           <div className="arena-reach-beacon" aria-hidden="true">
             <Flame size={14} />
-            <span className="font-en">REACH!</span>
+            <span className="font-en">{pressureLevel >= 2 ? "REACH!!" : "DANGER"}</span>
           </div>
         )}
 
@@ -223,17 +234,26 @@ export function LiveStreakTower({
 
               {/* 中央クラッシュスタンプ */}
               <motion.div
-                className="arena-crash-stamp"
-                initial={{ scale: 1.75, rotate: -9, opacity: 0 }}
+                className={`arena-crash-stamp${collapseEvent.lostCount >= 10 ? " is-legend-crash" : ""}`}
+                initial={{ scale: 1.85, rotate: -10, opacity: 0 }}
                 animate={{ scale: 1, rotate: -4, opacity: 1 }}
                 exit={{ scale: 0.85, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 460, damping: 20 }}
               >
-                <span className="arena-crash-kicker font-en">CRASH!!</span>
+                <span className="arena-crash-kicker font-en">
+                  {collapseEvent.lostCount >= 15
+                    ? "💀 悲 報 💀"
+                    : collapseEvent.lostCount >= 10
+                      ? "😱 大 崩 壊 !!"
+                      : "CRASH!!"}
+                </span>
                 <strong className="arena-crash-num font-mono">
                   {collapseEvent.lostCount}
-                  {collapseEvent.isVocabCombo ? " COMBO" : "連続"} 崩壊
+                  {collapseEvent.isVocabCombo ? " COMBO" : "連続"} → 0
                 </strong>
+                {collapseEvent.tauntTag && (
+                  <span className="arena-crash-taunt">{collapseEvent.tauntTag}</span>
+                )}
                 {collapseEvent.isVocabCombo && (
                   <span className="arena-crash-sub">
                     <RotateCcw size={11} />
